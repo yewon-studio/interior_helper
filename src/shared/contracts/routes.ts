@@ -36,6 +36,8 @@ export const routes = {
       `/app/${enc(company)}/projects/${enc(project)}/designs/${enc(designId)}`,
     material: (company: string, project: string, materialId: string) =>
       `/app/${enc(company)}/projects/${enc(project)}/materials/${enc(materialId)}`,
+    materialEdit: (company: string, project: string, materialId: string) =>
+      `/app/${enc(company)}/projects/${enc(project)}/materials/${enc(materialId)}/edit`,
     request: (company: string, project: string, requestId: string) =>
       `/app/${enc(company)}/projects/${enc(project)}/requests/${enc(requestId)}`,
     photo: (company: string, project: string, photoId: string) =>

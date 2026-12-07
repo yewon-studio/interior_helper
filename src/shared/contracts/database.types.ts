@@ -136,12 +136,80 @@ export type Database = {
           },
         ]
       }
+      portfolio_main_photos: {
+        Row: {
+          id: string
+          company_id: string
+          zone: Database["public"]["Enums"]["portfolio_main_zone"]
+          also_case: boolean
+          path: string
+          thumb_path: string
+          width: number
+          height: number
+          thumb_width: number
+          thumb_height: number
+          caption: string
+          sort_order: number
+          created_by: string
+          created_at: string
+          updated_at: string
+          version: number
+          archived_at: string | null
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          zone?: Database["public"]["Enums"]["portfolio_main_zone"]
+          also_case?: boolean
+          path: string
+          thumb_path: string
+          width: number
+          height: number
+          thumb_width: number
+          thumb_height: number
+          caption?: string
+          sort_order?: number
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          version?: number
+          archived_at?: string | null
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          zone?: Database["public"]["Enums"]["portfolio_main_zone"]
+          also_case?: boolean
+          path?: string
+          thumb_path?: string
+          width?: number
+          height?: number
+          thumb_width?: number
+          thumb_height?: number
+          caption?: string
+          sort_order?: number
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          version?: number
+          archived_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_main_photos_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolio_images: {
         Row: {
           id: string
           company_id: string
           work_id: string
-          source_file_id: string
+          source_file_id: string | null
           path: string
           thumb_path: string
           width: number
@@ -163,7 +231,7 @@ export type Database = {
           id?: string
           company_id: string
           work_id: string
-          source_file_id: string
+          source_file_id?: string | null
           path: string
           thumb_path: string
           width: number
@@ -185,7 +253,7 @@ export type Database = {
           id?: string
           company_id?: string
           work_id?: string
-          source_file_id?: string
+          source_file_id?: string | null
           path?: string
           thumb_path?: string
           width?: number
@@ -2480,12 +2548,13 @@ export type Database = {
       confirm_state: "none" | "confirmed" | "needs_reconfirm"
       file_kind: "design_original" | "design_preview" | "material_image" | "estimate_pdf" | "photo_original" | "photo_thumb" | "company_logo"
       file_status: "pending" | "ready" | "rejected"
-      material_space: "living" | "kitchen" | "bathroom" | "bedroom" | "entrance" | "balcony" | "utility" | "common" | "other"
+      material_space: "living" | "kitchen" | "bathroom" | "bedroom" | "entrance" | "balcony" | "utility" | "common" | "other" | "bedroom_a" | "bedroom_b" | "bedroom_c" | "bedroom_d" | "bathroom_a" | "bathroom_b" | "bathroom_c" | "dressing" | "all_bedrooms" | "all"
       member_role: "owner" | "manager" | "pm"
       participant_role: "pm" | "customer" | "field"
       portfolio_image_role: "gallery" | "before" | "after"
+      portfolio_main_zone: "slide" | "case" | "unsorted"
       portfolio_status: "draft" | "published"
-      photo_phase: "demolition" | "plumbing" | "electrical" | "carpentry" | "tile" | "paint" | "film" | "wallpaper" | "flooring" | "furniture" | "lighting" | "finishing" | "other"
+      photo_phase: "before_demolition" | "demolition" | "plumbing" | "electrical" | "carpentry" | "tile" | "paint" | "film" | "wallpaper" | "flooring" | "furniture" | "lighting" | "finishing" | "other"
       project_status: "planned" | "active" | "on_hold" | "completed"
       request_status: "open" | "in_progress" | "resolved"
     }
@@ -2508,12 +2577,13 @@ export const Constants = {
       confirm_state: ["none", "confirmed", "needs_reconfirm"],
       file_kind: ["design_original", "design_preview", "material_image", "estimate_pdf", "photo_original", "photo_thumb", "company_logo"],
       file_status: ["pending", "ready", "rejected"],
-      material_space: ["living", "kitchen", "bathroom", "bedroom", "entrance", "balcony", "utility", "common", "other"],
+      material_space: ["living", "kitchen", "bathroom", "bedroom", "entrance", "balcony", "utility", "common", "other", "bedroom_a", "bedroom_b", "bedroom_c", "bedroom_d", "bathroom_a", "bathroom_b", "bathroom_c", "dressing", "all_bedrooms", "all"],
       member_role: ["owner", "manager", "pm"],
       participant_role: ["pm", "customer", "field"],
       portfolio_image_role: ["gallery", "before", "after"],
+      portfolio_main_zone: ["slide", "case", "unsorted"],
       portfolio_status: ["draft", "published"],
-      photo_phase: ["demolition", "plumbing", "electrical", "carpentry", "tile", "paint", "film", "wallpaper", "flooring", "furniture", "lighting", "finishing", "other"],
+      photo_phase: ["before_demolition", "demolition", "plumbing", "electrical", "carpentry", "tile", "paint", "film", "wallpaper", "flooring", "furniture", "lighting", "finishing", "other"],
       project_status: ["planned", "active", "on_hold", "completed"],
       request_status: ["open", "in_progress", "resolved"],
     },

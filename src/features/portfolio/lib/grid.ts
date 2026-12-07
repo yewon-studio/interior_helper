@@ -2,6 +2,7 @@
 // 목록: 공간 거르기·칩·대표 사례 나누기·한 줄 정보 / 상세: 비포·애프터 짝·공간 탭·사진 넘기기
 import type { BodyFont, TitleFont, TitleWeight } from '../brand';
 import type { PageLabels } from './labels';
+import { SPACE_GROUPS } from '@/shared/contracts/domain';
 import { PORTFOLIO_SPACES, type PortfolioSpace } from '../schema';
 
 export interface PublicImage {
@@ -103,16 +104,63 @@ export const clampFeaturedLimit = (n: unknown) => {
  * DB enum 순서(욕실이 침실보다 앞)와 다르다. 칩·탭 모두 이 순서.
  */
 export const SPACE_DISPLAY_ORDER = [
+  'entrance',
   'living',
   'kitchen',
-  'bedroom',
-  'bathroom',
-  'entrance',
+  'bedroom_a',
+  'bedroom_b',
+  'bedroom_c',
+  'bedroom_d',
+  'bathroom_a',
+  'bathroom_b',
+  'bathroom_c',
+  'dressing',
   'balcony',
   'utility',
   'common',
   'other',
 ] as const satisfies readonly PortfolioSpace[];
+
+/**
+ * 사진 탭 순서 — 위 목록 + 옛 값(bedroom·bathroom). 옛 데이터의 사진이 탭에서 사라지지 않게
+ * 같은 묶음(침실·욕실) 맨 앞에 둔다.
+ */
+export const SPACE_TAB_ORDER = [
+  'entrance',
+  'living',
+  'kitchen',
+  'bedroom',
+  'bedroom_a',
+  'bedroom_b',
+  'bedroom_c',
+  'bedroom_d',
+  'bathroom',
+  'bathroom_a',
+  'bathroom_b',
+  'bathroom_c',
+  'dressing',
+  'balcony',
+  'utility',
+  'common',
+  'other',
+] as const satisfies readonly PortfolioSpace[];
+
+/** 공개 필터 칩 — 침실 A~D 는 '침실' 하나로, 욕실 A~C 는 '욕실' 하나로 묶는다 */
+export const SPACE_CHIP_ORDER = [
+  'entrance',
+  'living',
+  'kitchen',
+  'bedroom',
+  'bathroom',
+  'dressing',
+  'balcony',
+  'utility',
+  'common',
+  'other',
+] as const satisfies readonly PortfolioSpace[];
+
+const chipMembers = (chip: PortfolioSpace): readonly string[] =>
+  (SPACE_GROUPS as Record<string, readonly string[]>)[chip] ?? [chip];
 
 export function isPortfolioSpace(v: unknown): v is PortfolioSpace {
   return typeof v === 'string' && (PORTFOLIO_SPACES as readonly string[]).includes(v);
@@ -125,14 +173,16 @@ export function parseSpace(raw: string | string[] | undefined): PortfolioSpace |
 }
 
 export function filterBySpace(works: PublicWorkCard[], space: PortfolioSpace | null) {
-  return space ? works.filter((w) => w.spaces.includes(space)) : works;
+  if (!space) return works;
+  const members = chipMembers(space);
+  return works.filter((w) => w.spaces.some((s) => members.includes(s)));
 }
 
-/** 칩에 보여 줄 공간 — 사례가 1개 이상 있는 공간만, SPACE_DISPLAY_ORDER 순서 */
+/** 칩에 보여 줄 공간 — 사례가 1개 이상 있는 공간(묶음)만, SPACE_CHIP_ORDER 순서 */
 export function spaceCounts(works: PublicWorkCard[]): { space: PortfolioSpace; count: number }[] {
-  return SPACE_DISPLAY_ORDER.map((space) => ({
+  return SPACE_CHIP_ORDER.map((space) => ({
     space,
-    count: works.filter((w) => w.spaces.includes(space)).length,
+    count: filterBySpace(works, space).length,
   })).filter((x) => x.count > 0);
 }
 
@@ -188,12 +238,12 @@ export interface SpaceTab {
 /**
  * 2) 공간 탭 — [전체] + 공간·이름별 (거실 / 침실A / 침실B / 욕실A …).
  * 비포 사진은 슬라이더에만 쓰고 탭에는 넣지 않는다. 공간 없는 사진은 맨 뒤 '그 밖의 사진'.
- * 순서: SPACE_DISPLAY_ORDER → 같은 공간 안에서는 이름 가나다순.
+ * 순서: SPACE_TAB_ORDER → 같은 공간 안에서는 이름 가나다순.
  */
 export function buildSpaceTabs(images: PublicWorkImage[]): SpaceTab[] {
   const shown = images.filter((i) => i.role !== 'before');
   const tabs: SpaceTab[] = [];
-  for (const space of [...SPACE_DISPLAY_ORDER, null] as const) {
+  for (const space of [...SPACE_TAB_ORDER, null] as const) {
     const inSpace = shown.filter((i) => i.space === space);
     const labels = [...new Set(inSpace.map((i) => i.spaceLabel.trim()))].sort((a, b) =>
       a.localeCompare(b, 'ko'),

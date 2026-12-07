@@ -8,14 +8,12 @@ import { dbFail, parseInput } from '@/shared/lib/action';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import {
   addImagesSchema,
-  consentSchema,
   createWorkSchema,
   weeksBetween,
   imageRefSchema,
   updateImageSchema,
   portfolioSettingsSchema,
   updateWorkSchema,
-  workRefSchema,
   workStatusSchema,
 } from '../schema';
 import { FEATURED_LIMIT_DEFAULT } from '../lib/grid';
@@ -134,29 +132,7 @@ export async function updateWork(raw: unknown): Promise<ActionResult<{ version: 
   return ok({ version: data.version });
 }
 
-/** 고객 동의 기록 — 누가(서버가 auth.uid 로 강제)·언제·어떻게 받았는지 */
-export async function recordConsent(raw: unknown): Promise<ActionResult<{ version: number }>> {
-  const parsed = parseInput(consentSchema, raw);
-  if (!parsed.ok) return parsed.result;
-  const v = parsed.data;
-  const auth = await managerOf(v.companyId, 'works');
-  if (!auth.ok) return auth.error;
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase
-    .from('portfolio_works')
-    .update({ consent_at: new Date().toISOString(), consent_note: v.note })
-    .eq('id', v.workId)
-    .eq('company_id', v.companyId)
-    .eq('version', v.baseVersion)
-    .select('version')
-    .maybeSingle();
-  if (error) return dbFail('portfolio.consent.failed', error, { objectId: v.workId });
-  if (!data) return fail('VERSION_CONFLICT');
-  refresh(auth.m.slug, v.workId);
-  return ok({ version: data.version });
-}
-
-/** 공개·비공개 — 공개는 동의 기록이 있어야 한다 (DB check portfolio_works_publish_consent 가 다시 막음) */
+/** 공개·비공개 — 공개하려면 대표 사진이 있어야 한다 (고객 동의 기록은 수정1차에서 없앴다) */
 export async function setWorkStatus(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = parseInput(workStatusSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -167,13 +143,10 @@ export async function setWorkStatus(raw: unknown): Promise<ActionResult<{ versio
   if (v.status === 'published') {
     const { data: w } = await supabase
       .from('portfolio_works')
-      .select('consent_at, cover_image_id')
+      .select('cover_image_id')
       .eq('id', v.workId)
       .maybeSingle();
     if (!w) return fail('NOT_FOUND');
-    if (!w.consent_at) {
-      return fail('VALIDATION_FAILED', { fieldErrors: { consent: ['field.consentRequired'] } });
-    }
     if (!w.cover_image_id) {
       return fail('VALIDATION_FAILED', { fieldErrors: { cover: ['field.coverRequired'] } });
     }
@@ -188,41 +161,6 @@ export async function setWorkStatus(raw: unknown): Promise<ActionResult<{ versio
     .maybeSingle();
   if (error) return dbFail('portfolio.work.status_failed', error, { objectId: v.workId });
   if (!data) return fail('VERSION_CONFLICT');
-  refresh(auth.m.slug, v.workId);
-  return ok({ version: data.version });
-}
-
-/**
- * 동의 철회 — 비공개로 돌리고, 공개용 사본을 모두 보관 + 공개 버킷에서 지운다.
- * (원본 사진·도안은 그대로. DB 행은 보관만 하고 지우지 않는다: POL-020)
- */
-export async function withdrawConsent(raw: unknown): Promise<ActionResult<{ version: number }>> {
-  const parsed = parseInput(workRefSchema, raw);
-  if (!parsed.ok) return parsed.result;
-  const v = parsed.data;
-  const auth = await managerOf(v.companyId, 'works');
-  if (!auth.ok) return auth.error;
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase
-    .from('portfolio_works')
-    .update({ status: 'draft', consent_at: null, consent_note: null, cover_image_id: null })
-    .eq('id', v.workId)
-    .eq('company_id', v.companyId)
-    .eq('version', v.baseVersion)
-    .select('version')
-    .maybeSingle();
-  if (error) return dbFail('portfolio.consent.withdraw_failed', error, { objectId: v.workId });
-  if (!data) return fail('VERSION_CONFLICT');
-
-  const { data: images, error: imgError } = await supabase
-    .from('portfolio_images')
-    .update({ archived_at: new Date().toISOString() })
-    .eq('work_id', v.workId)
-    .is('archived_at', null)
-    .select('path, thumb_path');
-  if (imgError)
-    return dbFail('portfolio.consent.archive_images_failed', imgError, { objectId: v.workId });
-  await removePublicObjects((images ?? []).flatMap((i) => [i.path, i.thumb_path]));
   refresh(auth.m.slug, v.workId);
   return ok({ version: data.version });
 }

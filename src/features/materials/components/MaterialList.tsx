@@ -1,9 +1,8 @@
 // PM-05 / CL-05 자재 목록 (REQ-110) — 사양·수량·단가·확정 상태. 고객은 공개분만(RLS)
 import Link from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
-import { formatWon } from '@/shared/lib/money';
 import {
   ArchivedBadge,
   ConfirmStateBadge,
@@ -20,7 +19,6 @@ export async function MaterialList({
 }) {
   const t = await getTranslations('materials');
   const tc = await getTranslations('common');
-  const locale = (await getLocale()) === 'en' ? 'en' : 'ko';
   const editor = viewer.as === 'editor';
   return (
     <ul className="flex flex-col gap-2">
@@ -74,10 +72,6 @@ export async function MaterialList({
                 <p className="text-meta" data-numeric>
                   {m.quantity !== null
                     ? `${t('field.quantity')} ${m.quantity}${m.unit ? ` ${m.unit}` : ''}`
-                    : null}
-                  {m.quantity !== null && m.unitPrice !== null ? ' · ' : null}
-                  {m.unitPrice !== null
-                    ? `${t('field.unitPrice')} ${formatWon(m.unitPrice, locale)}`
                     : null}
                 </p>
               </div>

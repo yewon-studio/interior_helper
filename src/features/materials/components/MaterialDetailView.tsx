@@ -4,7 +4,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
 import { formatDateTime } from '@/shared/lib/dates';
-import { formatWon } from '@/shared/lib/money';
 import { ArchiveToggle, PublishToggle } from '@/shared/ui/record-actions';
 import { Notice } from '@/shared/ui/notice';
 import { ConfirmButton } from '@/features/designs/components/ConfirmButton';
@@ -16,17 +15,17 @@ import {
 } from '@/features/designs/components/StateBadges';
 import { ReconfirmRequestButton } from '@/features/designs/components/ReconfirmRequestButton';
 import { setMaterialArchived, setMaterialPublic } from '@/features/materials/server/actions';
-import { MaterialFormSheet } from '@/features/materials/components/MaterialFormSheet';
+import { Pencil } from 'lucide-react';
+import { ButtonLink } from '@/shared/ui/button-link';
 import type { MaterialDetail } from '@/features/materials/types';
 
 export async function MaterialDetailView({
   material: m,
   viewer,
-  categories,
 }: {
   material: MaterialDetail;
   viewer: ProjectAccess;
-  categories: string[];
+  categories?: string[];
 }) {
   const t = await getTranslations('materials');
   const tc = await getTranslations('common');
@@ -72,28 +71,15 @@ export async function MaterialDetailView({
             <div className="flex flex-wrap gap-2">
               {m.archivedAt ? null : (
                 <>
-                  <MaterialFormSheet
-                    mode="edit"
-                    projectId={viewer.projectId}
-                    companyId={viewer.companyId}
-                    companySlug={viewer.companySlug}
-                    categories={categories}
-                    initial={{
-                      id: m.id,
-                      name: m.name,
-                      category: m.category,
-                      space: m.space,
-                      spec: m.spec,
-                      quantity: m.quantity,
-                      unit: m.unit,
-                      unitPrice: m.unitPrice,
-                      imageFileId: m.imageFileId,
-                      locationNote: m.locationNote,
-                      description: m.description,
-                    }}
-                    baseVersion={m.version}
-                    confirmState={m.confirmState}
-                  />
+                  <ButtonLink
+                    href={routes.app.materialEdit(viewer.companySlug, viewer.projectId, m.id)}
+                    variant="outline"
+                    size="sm"
+                    data-ui-key="material-edit-open"
+                  >
+                    <Pencil aria-hidden />
+                    {tc('action.edit')}
+                  </ButtonLink>
                   <PublishToggle
                     action={setMaterialPublic}
                     payload={versioned}
@@ -156,10 +142,6 @@ export async function MaterialDetailView({
             </dd>
             <dt className="text-muted-foreground">{t('field.quantity')}</dt>
             <dd data-numeric>{quantity ?? '—'}</dd>
-            <dt className="text-muted-foreground">{t('field.unitPrice')}</dt>
-            <dd data-numeric data-ui-key="material-detail-unit-price">
-              {m.unitPrice !== null ? formatWon(m.unitPrice, locale) : '—'}
-            </dd>
             <dt className="text-muted-foreground">{t('field.locationNote')}</dt>
             <dd>{m.locationNote || '—'}</dd>
             {m.description ? (
@@ -180,14 +162,7 @@ export async function MaterialDetailView({
             targetId={m.id}
             revision={m.revision}
             state={m.confirmState}
-            summary={[
-              m.name,
-              m.spec,
-              quantity,
-              m.unitPrice !== null ? formatWon(m.unitPrice, locale) : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            summary={[m.name, m.spec, quantity].filter(Boolean).join(' · ')}
             confirmedLine={await confirmedLine(m.confirmations)}
           />
         ) : null}

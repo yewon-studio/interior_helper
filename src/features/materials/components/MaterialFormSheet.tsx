@@ -5,8 +5,8 @@ import { useCallback, useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Pencil, Plus, X } from 'lucide-react';
-import { MATERIAL_SPACES, type ConfirmState } from '@/shared/contracts/domain';
+import { Plus, X } from 'lucide-react';
+import { MATERIAL_SPACE_OPTIONS, type ConfirmState } from '@/shared/contracts/domain';
 import type { AppError } from '@/shared/contracts/errors';
 import { routes } from '@/shared/contracts/routes';
 import { Button } from '@/shared/ui/button';
@@ -26,7 +26,7 @@ import {
 } from '@/features/materials/schema';
 
 type FormText = Record<
-  'name' | 'category' | 'spec' | 'quantity' | 'unit' | 'unitPrice' | 'locationNote' | 'description',
+  'name' | 'category' | 'spec' | 'quantity' | 'unit' | 'locationNote' | 'description',
   string
 > & { space: MaterialFields['space']; imageFileId: string | null };
 
@@ -37,7 +37,6 @@ const toText = (m?: MaterialFields): FormText => ({
   spec: m?.spec ?? '',
   quantity: m?.quantity === null || m?.quantity === undefined ? '' : String(m.quantity),
   unit: m?.unit ?? '',
-  unitPrice: m?.unitPrice === null || m?.unitPrice === undefined ? '' : String(m.unitPrice),
   imageFileId: m?.imageFileId ?? null,
   locationNote: m?.locationNote ?? '',
   description: m?.description ?? '',
@@ -108,7 +107,6 @@ export function MaterialFormSheet({
     spec: form.spec,
     quantity: toNumber(form.quantity),
     unit: form.unit,
-    unitPrice: toNumber(form.unitPrice),
     imageFileId: form.imageFileId,
     locationNote: form.locationNote,
     description: form.description,
@@ -165,17 +163,10 @@ export function MaterialFormSheet({
 
   return (
     <>
-      {mode === 'create' ? (
-        <Button onClick={openSheet} data-ui-key="material-create-open">
-          <Plus aria-hidden />
-          {title}
-        </Button>
-      ) : (
-        <Button variant="outline" size="sm" onClick={openSheet} data-ui-key="material-edit-open">
-          <Pencil aria-hidden />
-          {title}
-        </Button>
-      )}
+      <Button onClick={openSheet} data-ui-key="material-create-open">
+        <Plus aria-hidden />
+        {title}
+      </Button>
       <FormSheet
         open={open}
         onOpenChange={(o) => (o ? setOpen(true) : setOpen(false))}
@@ -249,7 +240,7 @@ export function MaterialFormSheet({
               onChange={(e) => set('space', e.target.value as FormText['space'])}
               data-ui-key="material-form-space"
             >
-              {MATERIAL_SPACES.map((s) => (
+              {MATERIAL_SPACE_OPTIONS.map((s) => (
                 <option key={s} value={s}>
                   {t(`space.${s}`)}
                 </option>
@@ -283,18 +274,6 @@ export function MaterialFormSheet({
               />
             </FormField>
           </div>
-          <FormField
-            label={t('field.unitPrice')}
-            hint={t('form.priceHint')}
-            error={fe('unitPrice')}
-          >
-            <Input
-              inputMode="numeric"
-              value={form.unitPrice}
-              onChange={(e) => set('unitPrice', e.target.value)}
-              data-ui-key="material-form-unit-price"
-            />
-          </FormField>
           <UploadField label={t('field.image')} error={fe('imageFileId')}>
             <div className="flex flex-col gap-2">
               {form.imageFileId ? (

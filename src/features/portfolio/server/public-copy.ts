@@ -205,3 +205,52 @@ export async function createPublicLogoCopy(
   }
   return ok({ logoPath });
 }
+
+/**
+ * 직접 올린 사진(브라우저가 줄여 보낸 바이트) → 공개용 사본 2장(본·썸네일)을 공개 버킷에 올린다 (수정1차).
+ * folder 는 사례 id 또는 'main'(메인 사진 보드). 행 저장은 호출자가 사용자 권한으로 한다 — 실패하면 removePublicObjects.
+ */
+export async function uploadDirectVariants(
+  companyId: string,
+  folder: string,
+  bytes: Buffer,
+): Promise<
+  ActionResult<{
+    imageId: string;
+    path: string;
+    thumbPath: string;
+    width: number;
+    height: number;
+    thumbWidth: number;
+    thumbHeight: number;
+  }>
+> {
+  const variants = await buildPublicVariants(bytes);
+  if (variants.status === 'rejected')
+    return fail(variants.reason === 'pixels' ? 'FILE_TOO_LARGE' : 'FILE_CORRUPT');
+  const admin = createAdminSupabase();
+  const imageId = randomUUID();
+  const { path, thumbPath } = publicPaths(companyId, folder, imageId);
+  const up1 = await upload(admin, path, variants.display);
+  if (up1.error) {
+    const ref = newRef();
+    logger.error('portfolio.direct.upload_failed', { ref, objectId: imageId });
+    return fail('INTERNAL', { ref });
+  }
+  const up2 = await upload(admin, thumbPath, variants.thumb);
+  if (up2.error) {
+    await removePublicObjects([path]);
+    const ref = newRef();
+    logger.error('portfolio.direct.upload_failed', { ref, objectId: imageId });
+    return fail('INTERNAL', { ref });
+  }
+  return ok({
+    imageId,
+    path,
+    thumbPath,
+    width: variants.display.width,
+    height: variants.display.height,
+    thumbWidth: variants.thumb.width,
+    thumbHeight: variants.thumb.height,
+  });
+}

@@ -43,7 +43,6 @@
     "sameAsTemp": "Choose a password different from the temporary one.",
     "staffEmail": "That's a designer account in your company. Use a different email for customers and field crews.",
     "areaTooDetailed": "Neighborhood name only. Street or unit numbers are not allowed.",
-    "consentRequired": "Record client consent before publishing.",
     "coverRequired": "Choose a cover photo first.",
     "httpsOnly": "Only addresses starting with https:// are allowed.",
     "featuredLimit": "The featured limit is reached. Unfeature another project or raise the limit.",
@@ -51,6 +50,7 @@
     "businessRegNo": "Use the 000-00-00000 format.",
     "portfolioOwnProject": "With project-upload access you can only add projects you manage.",
     "snsMax": "Up to 5 social links.",
-    "snsInvalid": "A social link is not valid."
+    "snsInvalid": "A social link is not valid.",
+    "mainPhotoLimit": "You can show up to 20 photos on the main page (40 uploaded in total)."
   }
 }

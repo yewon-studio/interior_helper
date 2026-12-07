@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { MATERIAL_SPACES } from '@/shared/contracts/domain';
+import { MATERIAL_SPACE_OPTIONS } from '@/shared/contracts/domain';
 import type { MaterialFilter } from '@/features/materials/schema';
 import { RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -71,7 +71,7 @@ export function MaterialFilters({
           data-ui-key="material-filter-space"
         >
           <option value="">{tc('filter.all')}</option>
-          {MATERIAL_SPACES.map((s) => (
+          {[...MATERIAL_SPACE_OPTIONS, 'bedroom' as const, 'bathroom' as const].map((s) => (
             <option key={s} value={s}>
               {t(`space.${s}`)}
             </option>

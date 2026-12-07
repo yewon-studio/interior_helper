@@ -6,6 +6,7 @@
     "upload": "Upload photos"
   },
   "phase": {
+    "before_demolition": "Before demolition",
     "demolition": "Demolition",
     "plumbing": "Plumbing",
     "electrical": "Electrical",
@@ -50,7 +51,7 @@
     "apply": "Apply"
   },
   "summary": {
-    "phase": "{phase, select, demolition {Demolition} plumbing {Plumbing} electrical {Electrical} carpentry {Carpentry} tile {Tile} paint {Painting} film {Film} wallpaper {Wallpaper} flooring {Flooring} furniture {Furniture} lighting {Lighting} finishing {Finishing} other {Other}}"
+    "phase": "{phase, select, before_demolition {Before demolition} demolition {Demolition} plumbing {Plumbing} electrical {Electrical} carpentry {Carpentry} tile {Tile} paint {Painting} film {Film} wallpaper {Wallpaper} flooring {Flooring} furniture {Furniture} lighting {Lighting} finishing {Finishing} other {Other}}"
   },
   "list": {
     "empty": "No site photos yet. Upload photos to record progress.",

@@ -127,7 +127,7 @@ export function DesignEditButton({
             <Input {...register('title')} maxLength={120} />
           </FormField>
           <FormField label={t('field.space')} hint={t('field.spaceHint')}>
-            <DesignSpaceSelect {...register('space', { setValueAs: spaceValue })} />
+            <DesignSpaceSelect legacy={space} {...register('space', { setValueAs: spaceValue })} />
           </FormField>
           <FormField label={t('field.description')} error={fieldErr('description')}>
             <Textarea {...register('description')} rows={4} maxLength={2000} />

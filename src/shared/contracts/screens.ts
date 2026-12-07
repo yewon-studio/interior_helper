@@ -223,6 +223,17 @@ export const SCREENS = [
     titleKey: 'materials.screen.detail',
   },
   {
+    id: 'PM-22',
+    parent: 'PM-15',
+    depth: 4,
+    area: 'app',
+    route: `${P}/materials/[materialId]/edit`,
+    owner: 'B',
+    reqs: ['REQ-111'],
+    status: 'active',
+    titleKey: 'materials.editPage.title',
+  },
+  {
     id: 'PM-06',
     parent: 'PM-02',
     depth: 3,

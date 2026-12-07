@@ -39,7 +39,17 @@ describe('TC-908 TS 열거형 = DB 열거형', () => {
   const sql = readFileSync('supabase/migrations/20261006000100_a_foundation.sql', 'utf8');
   const dbEnum = (name: string) => {
     const m = new RegExp(`create type public\\.${name}\\s+as enum \\(([^;]+)\\);`).exec(sql);
-    return m ? [...(m[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((x) => x[1]) : null;
+    const base = m ? [...(m[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((x) => x[1]) : null;
+    if (!base) return null;
+    // 뒤 마이그레이션의 `alter type … add value` 로 늘어난 값 (수정1차 공간·공정)
+    const added = readdirSync('supabase/migrations').flatMap((f) =>
+      [
+        ...readFileSync(`supabase/migrations/${f}`, 'utf8').matchAll(
+          new RegExp(`alter type public\\.${name} add value (?:if not exists )?'([a-z_]+)'`, 'g'),
+        ),
+      ].map((x) => x[1]),
+    );
+    return [...base, ...added].sort();
   };
   const pairs: [string, readonly string[]][] = [
     ['member_role', domain.MEMBER_ROLES],
@@ -52,6 +62,6 @@ describe('TC-908 TS 열거형 = DB 열거형', () => {
     ['file_kind', domain.FILE_KINDS],
   ];
   it.each(pairs)('TC-908 %s', (name, values) => {
-    expect(dbEnum(name)).toEqual([...values]);
+    expect(dbEnum(name)).toEqual([...values].sort());
   });
 });

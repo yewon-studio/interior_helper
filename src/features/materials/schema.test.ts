@@ -17,22 +17,18 @@ const base: MaterialFields = {
   spec: '300x600 무광',
   quantity: 12.5,
   unit: '㎡',
-  unitPrice: 45000,
   imageFileId: null,
   locationNote: '욕실 벽면',
   description: '',
 };
 
 describe('TC-111 자재 입력 검증 (REQ-111)', () => {
-  it('수량은 0 이상·소수 2자리, 단가는 원 단위 정수', () => {
+  it('수량은 0 이상·소수 2자리', () => {
     expect(materialFieldsSchema.safeParse(base).success).toBe(true);
     expect(materialFieldsSchema.safeParse({ ...base, quantity: -1 }).success).toBe(false);
     expect(materialFieldsSchema.safeParse({ ...base, quantity: 1.234 }).success).toBe(false);
     expect(materialFieldsSchema.safeParse({ ...base, quantity: 0.1 + 0.2 }).success).toBe(true);
-    expect(materialFieldsSchema.safeParse({ ...base, unitPrice: 100.5 }).success).toBe(false);
-    expect(
-      materialFieldsSchema.safeParse({ ...base, quantity: null, unitPrice: null }).success,
-    ).toBe(true);
+    expect(materialFieldsSchema.safeParse({ ...base, quantity: null }).success).toBe(true);
     expect(materialFieldsSchema.safeParse({ ...base, name: '  ' }).success).toBe(false);
   });
 
@@ -40,7 +36,7 @@ describe('TC-111 자재 입력 검증 (REQ-111)', () => {
     expect(
       coreFieldsChanged(base, { ...base, locationNote: '다른 위치', description: '메모' }),
     ).toBe(false);
-    expect(coreFieldsChanged(base, { ...base, unitPrice: 46000 })).toBe(true);
+    expect(coreFieldsChanged(base, { ...base, spec: '다른 사양' })).toBe(true);
     expect(
       coreFieldsChanged(base, { ...base, imageFileId: '00000000-0000-4000-8000-000000000001' }),
     ).toBe(true);

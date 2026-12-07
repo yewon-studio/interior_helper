@@ -14,7 +14,16 @@ export const PORTFOLIO_SPACES = [
   'utility',
   'common',
   'other',
-] as const; // DB enum material_space 와 같은 값
+  // 수정1차 — 침실·욕실 구분, 드레스룸 (자재 전용 범위 값 all_bedrooms·all 은 제외)
+  'bedroom_a',
+  'bedroom_b',
+  'bedroom_c',
+  'bedroom_d',
+  'bathroom_a',
+  'bathroom_b',
+  'bathroom_c',
+  'dressing',
+] as const; // DB enum material_space 의 부분집합
 export type PortfolioSpace = (typeof PORTFOLIO_SPACES)[number];
 
 const uuid = z.uuid();
@@ -56,20 +65,6 @@ export const updateWorkSchema = workFieldsSchema.partial().extend({
   sortOrder: z.number().int().min(0).max(9999).optional(),
   /** 대표 사례 (업체당 최대 3) */
   isFeatured: z.boolean().optional(),
-});
-
-export const consentSchema = z.object({
-  companyId: uuid,
-  workId: uuid,
-  baseVersion: version,
-  /** 동의를 받은 방법 (예: "카카오톡 메시지 10/30") */
-  note: z
-    .string()
-    .trim()
-    .min(1, { message: 'field.required' })
-    .max(200, { message: 'field.tooLong' }),
-  /** 화면의 "고객에게 동의를 받았습니다" 체크 — true 여야 기록 */
-  confirmed: z.literal(true, { message: 'field.consentRequired' }),
 });
 
 export const workStatusSchema = z.object({
@@ -208,3 +203,26 @@ export const adminSiteNameSchema = z.object({
 });
 /** 사이트 관리자: 대표자·사업자등록번호 잠금 */
 export const adminBusinessLockSchema = z.object({ companyId: uuid, locked: z.boolean() });
+
+// ── 메인 사진 보드 · 사례 직접 사진 (수정1차) ─────────────────────────────
+
+export const MAIN_PHOTO_ZONES = ['slide', 'case', 'unsorted'] as const;
+
+export const mainPhotoRefSchema = z.object({
+  companyId: uuid,
+  photoId: uuid,
+  baseVersion: version,
+});
+
+export const updateMainPhotoSchema = mainPhotoRefSchema.extend({
+  zone: z.enum(MAIN_PHOTO_ZONES).optional(),
+  /** 슬라이드 사진을 사례 구역에도 보일지 (slide 일 때만 true 가능) */
+  alsoCase: z.boolean().optional(),
+  caption: z.string().trim().max(120, { message: 'field.tooLong' }).optional(),
+});
+
+export const moveMainPhotoSchema = z.object({
+  companyId: uuid,
+  photoId: uuid,
+  direction: z.enum(['earlier', 'later']),
+});

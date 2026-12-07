@@ -8,6 +8,7 @@ import {
   normalizeMobileLayout,
   normalizeWorksLayout,
   type PublicCompany,
+  type PublicImage,
   type PublicWorkCard,
   type PublicWorkImage,
 } from './grid';
@@ -158,13 +159,37 @@ function toCards(raw: unknown): PublicWorkCard[] {
 }
 
 /** get_public_portfolio(slug) 결과 */
-export function parsePortfolio(
-  raw: unknown,
-): { company: PortfolioCompany; works: PublicWorkCard[] } | null {
+export function parsePortfolio(raw: unknown): {
+  company: PortfolioCompany;
+  works: PublicWorkCard[];
+  /** 메인 사진 보드 — 위 슬라이드 · 아래 사례 사진 (수정1차. 예전 RPC 에는 없어 빈 배열) */
+  mainSlides: PublicImage[];
+  mainCases: PublicImage[];
+} | null {
   if (!raw || typeof raw !== 'object') return null;
-  const r = raw as { company?: unknown; works?: unknown };
+  const r = raw as {
+    company?: unknown;
+    works?: unknown;
+    mainSlides?: unknown;
+    mainCases?: unknown;
+  };
   const company = toCompany(r.company);
-  return company ? { company, works: toCards(r.works) } : null;
+  return company
+    ? {
+        company,
+        works: toCards(r.works),
+        mainSlides: toImages(r.mainSlides),
+        mainCases: toImages(r.mainCases),
+      }
+    : null;
+}
+
+function toImages(raw: unknown): PublicImage[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((i) => {
+    const p = imageBase.safeParse(i);
+    return p.success ? [p.data] : [];
+  });
 }
 
 export interface PublicWorkDetail extends Omit<PublicWorkCard, 'cover' | 'isFeatured'> {

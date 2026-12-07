@@ -46,7 +46,7 @@ export function PortfolioShell({
     >
       {banner}
       <header className="border-border border-b">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-3 px-5 md:h-[72px] md:px-10">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 md:h-[72px] md:px-8">
           <Link
             href={homeHref}
             className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-3"
@@ -87,7 +87,7 @@ export function PortfolioShell({
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-[1120px] px-5 md:px-10">{children}</div>
+      <div className="mx-auto max-w-[1600px] px-4 md:px-8">{children}</div>
       {/* 바닥 칸은 화면 끝까지 칠한다 (안쪽 폭은 본문과 같음) */}
       <PortfolioFooter company={company} />
       {contactBar ? <PortfolioContactBar company={company} /> : null}

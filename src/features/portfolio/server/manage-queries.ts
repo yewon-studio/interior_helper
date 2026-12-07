@@ -68,6 +68,16 @@ export interface ManageSettings {
   logoHidden: boolean;
 }
 
+export interface ManageMainPhoto {
+  id: string;
+  version: number;
+  zone: 'slide' | 'case' | 'unsorted';
+  alsoCase: boolean;
+  thumbPath: string;
+  caption: string;
+  sortOrder: number;
+}
+
 export interface ManageProject {
   id: string;
   name: string;
@@ -83,25 +93,33 @@ export async function getPortfolioManage(
     true,
 ) {
   const supabase = await createServerSupabase();
-  const [{ data: company }, { data: p }, { data: works }, { data: projects }] = await Promise.all([
-    supabase.from('companies').select('slug, name').eq('id', companyId).maybeSingle(),
-    supabase.from('company_portfolios').select('*').eq('company_id', companyId).maybeSingle(),
-    supabase
-      .from('portfolio_works')
-      .select(
-        'id, version, project_id, title, area_label, size_pyeong, duration_weeks, completed_on, status, consent_at, is_featured, cover_image_id, sort_order',
-      )
-      .eq('company_id', companyId)
-      .is('archived_at', null)
-      .order('sort_order')
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('projects')
-      .select('id, name, status, start_date, end_date')
-      .eq('company_id', companyId)
-      .is('archived_at', null)
-      .order('end_date', { ascending: false, nullsFirst: false }),
-  ]);
+  const [{ data: company }, { data: p }, { data: works }, { data: projects }, { data: mains }] =
+    await Promise.all([
+      supabase.from('companies').select('slug, name').eq('id', companyId).maybeSingle(),
+      supabase.from('company_portfolios').select('*').eq('company_id', companyId).maybeSingle(),
+      supabase
+        .from('portfolio_works')
+        .select(
+          'id, version, project_id, title, area_label, size_pyeong, duration_weeks, completed_on, status, is_featured, cover_image_id, sort_order',
+        )
+        .eq('company_id', companyId)
+        .is('archived_at', null)
+        .order('sort_order')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('projects')
+        .select('id, name, status, start_date, end_date')
+        .eq('company_id', companyId)
+        .is('archived_at', null)
+        .order('end_date', { ascending: false, nullsFirst: false }),
+      supabase
+        .from('portfolio_main_photos')
+        .select('id, version, zone, also_case, thumb_path, caption, sort_order')
+        .eq('company_id', companyId)
+        .is('archived_at', null)
+        .order('sort_order')
+        .order('created_at'),
+    ]);
   if (!company) return null;
 
   const rows = works ?? [];
@@ -165,7 +183,6 @@ export async function getPortfolioManage(
     durationWeeks: w.duration_weeks,
     completedOn: w.completed_on,
     status: w.status,
-    hasConsent: !!w.consent_at,
     isFeatured: w.is_featured,
     coverThumbPath: w.cover_image_id ? (thumbById.get(w.cover_image_id) ?? null) : null,
     photoCount: countByWork.get(w.id) ?? 0,
@@ -180,11 +197,22 @@ export async function getPortfolioManage(
     endDate: x.end_date,
   }));
 
+  const mainPhotos: ManageMainPhoto[] = (mains ?? []).map((m) => ({
+    id: m.id,
+    version: m.version,
+    zone: m.zone,
+    alsoCase: m.also_case,
+    thumbPath: m.thumb_path,
+    caption: m.caption,
+    sortOrder: m.sort_order,
+  }));
+
   return {
     slug: String(company.slug),
     name: company.name,
     settings,
     works: list,
     projects: projectList,
+    mainPhotos,
   };
 }

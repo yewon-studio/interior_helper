@@ -10,7 +10,6 @@ export interface MaterialListItem {
   spec: string;
   quantity: number | null;
   unit: string;
-  unitPrice: number | null;
   imageFileId: string | null;
   isPublic: boolean;
   confirmState: ConfirmState;

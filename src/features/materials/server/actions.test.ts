@@ -31,7 +31,6 @@ const fields = {
   spec: '',
   quantity: null,
   unit: '',
-  unitPrice: null,
   imageFileId: null,
   locationNote: '',
   description: '',

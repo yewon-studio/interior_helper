@@ -2,7 +2,7 @@
 // PM-65 사례 수정 Sheet — [기본 정보] 이름·지역·평수·기간·완공일·공간·설명 / [사진] 추가·삭제·공간·공간 이름·역할·설명·대표 사진
 // 쓰기는 각 액션이 권한 단계를 다시 확인하고 RLS 가 막는다 ('사례 올리기'는 자기 담당 프로젝트의 초안만)
 // 사진 칸은 고치는 즉시 저장 (칸마다 version 으로 낙관적 잠금). 저장할 때마다 최신을 다시 불러온다
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -18,7 +18,9 @@ import { routes } from '@/shared/contracts/routes';
 import { cn } from '@/shared/lib/utils';
 import { SPACE_DISPLAY_ORDER } from '@/features/portfolio/lib/grid';
 import { numOrNull, workPatch, type WorkFields } from '@/features/portfolio/lib/manage';
+import { PHOTO_ACCEPT, shrinkPhoto } from '@/features/portfolio/lib/photo-prep';
 import { publicImageUrl } from '@/features/portfolio/routes';
+import { uploadWorkPhoto } from '@/features/portfolio/server/photo-actions';
 import type { PortfolioSpace } from '@/features/portfolio/schema';
 import {
   addPortfolioImages,
@@ -202,6 +204,43 @@ export function EditWorkSheet({
       const used = new Set(work.images.map((i) => i.sourceFileId));
       setOptions(res.data.filter((o) => !used.has(o.fileId)));
       setPicks([]);
+    });
+  };
+
+  const directInput = useRef<HTMLInputElement>(null);
+  /** 프로젝트 없이 직접 만든 사례 — 사진을 바로 올린다 */
+  const addDirect = (list: FileList | null) => {
+    if (!work || !list?.length) return;
+    const files = [...list].slice(0, 20);
+    start(async () => {
+      let failed = 0;
+      let firstId: string | null = null;
+      for (const f of files) {
+        const fd = new FormData();
+        fd.set('companyId', companyId);
+        fd.set('workId', work.id);
+        fd.set('space', '');
+        fd.set('spaceLabel', '');
+        fd.set('role', 'gallery');
+        fd.set('file', await shrinkPhoto(f), f.name);
+        const r = await uploadWorkPhoto(fd);
+        if (r.ok) firstId ??= r.data.imageId;
+        else failed += 1;
+      }
+      if (directInput.current) directInput.current.value = '';
+      if (failed) toast.warning(tp('direct.failedCount', { n: failed }));
+      else toast.success(te('added', { n: files.length }));
+      const w = await reload(work.id);
+      if (w && !w.coverImageId && firstId) {
+        await updateWork({
+          companyId,
+          workId: w.id,
+          baseVersion: w.version,
+          coverImageId: firstId,
+        });
+        await reload(w.id);
+      }
+      router.refresh();
     });
   };
 
@@ -533,7 +572,26 @@ export function EditWorkSheet({
 
               {/* 사진 추가 — 원본 프로젝트 사진에서 */}
               {!work.projectId ? (
-                <p className="text-muted-foreground text-meta">{te('noProject')}</p>
+                <>
+                  <input
+                    ref={directInput}
+                    type="file"
+                    accept={PHOTO_ACCEPT}
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => addDirect(e.target.files)}
+                    data-ui-key="portfolio-edit-direct-files"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => directInput.current?.click()}
+                    disabled={pending}
+                    data-ui-key="portfolio-edit-add-direct"
+                  >
+                    <ImagePlus aria-hidden />
+                    {te('addDirect')}
+                  </Button>
+                </>
               ) : options === null ? (
                 <Button
                   variant="outline"

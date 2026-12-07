@@ -26,11 +26,10 @@ import { cleanSnsList } from '../lib/sns';
 
 export type PreviewWorkCard = PublicWorkCard & {
   status: 'draft' | 'published';
-  hasConsent: boolean;
 };
 
 const WORK_COLS =
-  'id, title, area_label, size_pyeong, spaces, completed_on, duration_weeks, is_featured, cover_image_id, status, consent_at, summary';
+  'id, title, area_label, size_pyeong, spaces, completed_on, duration_weeks, is_featured, cover_image_id, status, summary';
 const IMG_COLS =
   'id, path, thumb_path, width, height, thumb_width, thumb_height, space, space_label, caption, role';
 
@@ -45,7 +44,6 @@ type WorkRow = {
   is_featured: boolean;
   cover_image_id: string | null;
   status: 'draft' | 'published';
-  consent_at: string | null;
   summary: string;
 };
 type ImgRow = {
@@ -174,10 +172,28 @@ export async function getPortfolioPreview(companyId: string) {
           }
         : null,
       status: w.status,
-      hasConsent: !!w.consent_at,
     };
   });
-  return { ...head, works: cards };
+  // 메인 사진 보드 — 공개 RPC 와 같은 규칙(슬라이드 / 사례 + '사례에도' 켠 슬라이드)
+  const { data: mains } = await supabase
+    .from('portfolio_main_photos')
+    .select('zone, also_case, path, thumb_path, width, height, caption')
+    .eq('company_id', companyId)
+    .is('archived_at', null)
+    .order('sort_order')
+    .order('created_at');
+  const toImg = (m: NonNullable<typeof mains>[number]) => ({
+    path: m.path,
+    thumbPath: m.thumb_path,
+    width: m.width,
+    height: m.height,
+    caption: m.caption,
+  });
+  const mainSlides = (mains ?? []).filter((m) => m.zone === 'slide').map(toImg);
+  const mainCases = (mains ?? [])
+    .filter((m) => m.zone === 'case' || (m.zone === 'slide' && m.also_case))
+    .map(toImg);
+  return { ...head, works: cards, mainSlides, mainCases };
 }
 
 export async function getPortfolioPreviewWork(

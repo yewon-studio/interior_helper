@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowUp, Star } from 'lucide-react';
-import { MATERIAL_SPACES } from '@/shared/contracts/domain';
+import { DESIGN_SPACE_OPTIONS } from '@/shared/contracts/domain';
 import { Button } from '@/shared/ui/button';
 import { NativeSelect } from '@/shared/ui/native-fields';
 import { useActionErrorText } from '@/shared/ui/action-error';
@@ -13,13 +13,20 @@ import { moveDesign, moveDesignSpace, setMainDesign } from '@/features/designs/s
 import type { Space } from '@/features/designs/lib/order';
 
 /** 공간 선택 (빈 값 = 전체). react-hook-form register 결과를 그대로 펼쳐 넣는다 */
-export function DesignSpaceSelect(props: ComponentProps<typeof NativeSelect>) {
+export function DesignSpaceSelect({
+  legacy,
+  ...props
+}: ComponentProps<typeof NativeSelect> & { legacy?: string | null }) {
   const t = useTranslations('designs');
   const tm = useTranslations('materials');
   return (
     <NativeSelect data-ui-key="design-space-select" {...props}>
       <option value="">{t('space.all')}</option>
-      {MATERIAL_SPACES.map((s) => (
+      {/* 옛 값(침실·욕실)이 들어 있는 도안은 그 값을 그대로 보여 준다 */}
+      {legacy === 'bedroom' || legacy === 'bathroom' || legacy === 'common' ? (
+        <option value={legacy}>{tm(`space.${legacy}`)}</option>
+      ) : null}
+      {DESIGN_SPACE_OPTIONS.map((s) => (
         <option key={s} value={s}>
           {tm(`space.${s}`)}
         </option>

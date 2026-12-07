@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PortfolioGrid } from '@/features/portfolio/components/PortfolioGrid';
 import { PortfolioIntro } from '@/features/portfolio/components/PortfolioHeads';
+import { PortfolioMainCases } from '@/features/portfolio/components/PortfolioMainCases';
 import { PortfolioSlideshow } from '@/features/portfolio/components/PortfolioSlideshow';
 import { slideshowWorks } from '@/features/portfolio/lib/grid';
 import { shareCover } from '@/features/portfolio/lib/parse';
@@ -58,14 +59,19 @@ export default async function PublicPortfolioPage({ params, searchParams }: Prop
       <div>
         <PortfolioIntro company={data.company} />
         <PortfolioSlideshow
-          slides={slideshowWorks(data.works, data.company.featuredLimit).map((w) => ({
-            id: w.id,
-            title: w.title,
-            href: portfolioRoutes.work(data.company.slug, w.id),
-            image: w.cover,
-          }))}
+          slides={
+            data.mainSlides.length
+              ? data.mainSlides.map((m) => ({ id: m.path, title: m.caption, image: m }))
+              : slideshowWorks(data.works, data.company.featuredLimit).map((w) => ({
+                  id: w.id,
+                  title: w.title,
+                  href: portfolioRoutes.work(data.company.slug, w.id),
+                  image: w.cover,
+                }))
+          }
         />
       </div>
+      <PortfolioMainCases photos={data.mainCases} />
       <PortfolioGrid
         slug={data.company.slug}
         works={data.works}

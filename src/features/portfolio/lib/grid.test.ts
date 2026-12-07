@@ -46,7 +46,20 @@ describe('목록', () => {
   });
   it('칩·탭 순서는 집을 둘러보는 순서 (침실이 욕실보다 앞)', () => {
     const r = spaceCounts([work('x', ['bathroom', 'bedroom', 'entrance', 'living'])]);
-    expect(r.map((c) => c.space)).toEqual(['living', 'bedroom', 'bathroom', 'entrance']);
+    expect(r.map((c) => c.space)).toEqual(['entrance', 'living', 'bedroom', 'bathroom']);
+  });
+  it('침실 A~D·욕실 A~C 는 칩 하나(침실·욕실)로 묶여 거른다', () => {
+    const ws = [
+      work('a', ['bedroom_a']),
+      work('b', ['bedroom_c', 'bathroom_b']),
+      work('c', ['kitchen']),
+    ];
+    expect(spaceCounts(ws)).toEqual([
+      { space: 'kitchen', count: 1 },
+      { space: 'bedroom', count: 2 },
+      { space: 'bathroom', count: 1 },
+    ]);
+    expect(filterBySpace(ws, 'bedroom').map((w) => w.id)).toEqual(['a', 'b']);
   });
   it('공간 거르기와 칩', () => {
     expect(filterBySpace(works, 'living').map((w) => w.id)).toEqual(['a', 'c']);

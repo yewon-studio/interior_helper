@@ -100,7 +100,7 @@ function WorkCard({
         ) : null}
       </div>
       {wide ? (
-        <div className="flex flex-col gap-2 pt-[18px] md:gap-2.5 md:pt-7">
+        <div className="flex flex-col gap-2 pt-[18px] md:gap-2.5">
           <h3
             className={cn(
               serif,
@@ -294,7 +294,7 @@ function GridBody({
     return (
       <section
         aria-labelledby="portfolio-works-title"
-        className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-[72px] md:pt-16 md:pb-20"
+        className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-12 md:px-2 md:pt-[60px] md:pb-[60px]"
       >
         <Heading />
         <div
@@ -349,7 +349,7 @@ function Heading({ action, sfx = '' }: { action?: ReactNode; sfx?: string }) {
       <div>
         {kicker ? (
           <p
-            className="text-muted-foreground mb-2 text-[11px] tracking-[0.24em] uppercase"
+            className="text-muted-foreground mb-4 text-xs font-semibold tracking-[0.2em] uppercase"
             aria-hidden
             data-ui-key="portfolio-works-kicker"
           >
@@ -390,7 +390,7 @@ function Gallery({
   return (
     <section
       aria-labelledby={`portfolio-works-title${sfx}`}
-      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-[72px] md:pt-16 md:pb-20"
+      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-12 md:px-2 md:pt-[60px] md:pb-[60px]"
       data-layout="gallery"
       data-cols={cols}
     >
@@ -458,7 +458,7 @@ function List({
   return (
     <section
       aria-labelledby={`portfolio-works-title${sfx}`}
-      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-[72px] md:pt-16 md:pb-20"
+      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-12 md:px-2 md:pt-[60px] md:pb-[60px]"
       data-layout="list"
     >
       <Heading sfx={sfx} />
@@ -556,7 +556,7 @@ function Carousel({
   return (
     <section
       aria-labelledby={`portfolio-works-title${sfx}`}
-      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-[72px] md:pt-16 md:pb-20"
+      className="flex flex-col gap-11 pt-8 pb-3.5 md:gap-12 md:px-2 md:pt-[60px] md:pb-[60px]"
       data-layout="carousel"
       data-per={per}
     >

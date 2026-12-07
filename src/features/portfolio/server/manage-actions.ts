@@ -112,7 +112,7 @@ export async function reorderWorks(raw: unknown): Promise<ActionResult<void>> {
 export interface EditImage {
   id: string;
   version: number;
-  sourceFileId: string;
+  sourceFileId: string | null;
   thumbPath: string;
   space: string | null;
   spaceLabel: string;

@@ -4,22 +4,8 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import {
-  ArrowDown,
-  ArrowUp,
-  CircleCheck,
-  Eye,
-  EyeOff,
-  ImageIcon,
-  Pencil,
-  Star,
-  TriangleAlert,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, ImageIcon, Pencil, Star } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
-import { FormSheet } from '@/shared/ui/form-sheet';
-import { FormRow } from '@/shared/ui/form-parts';
-import { Input } from '@/shared/ui/input';
 import { useActionErrorText } from '@/shared/ui/action-error';
 import { cn } from '@/shared/lib/utils';
 import type { ActionResult } from '@/shared/contracts/errors';
@@ -30,12 +16,7 @@ import {
   type ManageWork,
 } from '@/features/portfolio/lib/manage';
 import { publicImageUrl } from '@/features/portfolio/routes';
-import {
-  recordConsent,
-  setWorkStatus,
-  updateWork,
-  withdrawConsent,
-} from '@/features/portfolio/server/actions';
+import { setWorkStatus, updateWork } from '@/features/portfolio/server/actions';
 import { reorderWorks } from '@/features/portfolio/server/manage-actions';
 import { EditWorkSheet } from './EditWorkSheet';
 
@@ -83,7 +64,6 @@ export function PortfolioWorksTable({
   const router = useRouter();
   const errText = useActionErrorText();
   const [pending, start] = useTransition();
-  const [consentFor, setConsentFor] = useState<ManageWork | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const fs = featuredState(works, featuredLimit);
 
@@ -189,15 +169,6 @@ export function PortfolioWorksTable({
 
   const Status = ({ w }: { w: ManageWork }) => (
     <div className="flex flex-wrap gap-1.5">
-      {w.hasConsent ? (
-        <Badge tone="positive" icon={<CircleCheck aria-hidden />}>
-          {t('manage.consent.done')}
-        </Badge>
-      ) : (
-        <Badge tone="attention" icon={<TriangleAlert aria-hidden />}>
-          {t('manage.consent.needed')}
-        </Badge>
-      )}
       {w.status === 'published' ? (
         <Badge tone="brand" icon={<Eye aria-hidden />}>
           {t('manage.status.published')}
@@ -253,15 +224,6 @@ export function PortfolioWorksTable({
         <span className="text-muted-foreground text-meta" data-ui-key="portfolio-work-readonly">
           {t('permission.readOnly')}
         </span>
-      ) : !w.hasConsent ? (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setConsentFor(w)}
-          data-ui-key="portfolio-consent-open"
-        >
-          {t('manage.consent.record')}
-        </Button>
       ) : (
         <>
           {full ? (
@@ -282,16 +244,6 @@ export function PortfolioWorksTable({
               {t('permission.awaitingPublish')}
             </span>
           )}
-          <ConfirmDialog
-            title={t('manage.consent.withdraw')}
-            body={t('manage.consent.withdrawConfirm')}
-            confirmLabel={t('manage.consent.withdraw')}
-            uiKey="portfolio-consent-withdraw"
-            trigger={t('manage.consent.withdraw')}
-            triggerVariant="ghost"
-            triggerSize="sm"
-            action={() => withdrawConsent({ companyId, workId: w.id, baseVersion: w.version })}
-          />
         </>
       )}
     </div>
@@ -382,96 +334,7 @@ export function PortfolioWorksTable({
         ))}
       </ul>
 
-      <ConsentSheet companyId={companyId} work={consentFor} onClose={() => setConsentFor(null)} />
       <EditWorkSheet companyId={companyId} workId={editId} onClose={() => setEditId(null)} />
     </div>
-  );
-}
-
-/** 고객 동의 기록 — 체크 + 받은 방법. 누가·언제는 서버가 남긴다 */
-function ConsentSheet({
-  companyId,
-  work,
-  onClose,
-}: {
-  companyId: string;
-  work: ManageWork | null;
-  onClose: () => void;
-}) {
-  const t = useTranslations('portfolio');
-  const router = useRouter();
-  const errText = useActionErrorText();
-  const [checked, setChecked] = useState(false);
-  const [note, setNote] = useState('');
-  const [pending, start] = useTransition();
-  const submit = () =>
-    work &&
-    start(async () => {
-      const res = await recordConsent({
-        companyId,
-        workId: work.id,
-        baseVersion: work.version,
-        note,
-        confirmed: checked,
-      });
-      if (res.ok) {
-        toast.success(t('manage.consent.recorded'));
-        setChecked(false);
-        setNote('');
-        onClose();
-        router.refresh();
-      } else toast.error(errText(res.error));
-    });
-  return (
-    <FormSheet
-      title={t('manage.consent.title')}
-      description={work?.title}
-      open={!!work}
-      onOpenChange={(o) => (!o ? onClose() : undefined)}
-      busy={pending}
-      uiKey="portfolio-consent-sheet"
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={pending}>
-            {t('manage.cancel')}
-          </Button>
-          <Button
-            onClick={submit}
-            disabled={!checked || !note.trim() || pending}
-            aria-busy={pending}
-            data-ui-key="portfolio-consent-submit"
-          >
-            {t('manage.consent.record')}
-          </Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <label className="flex items-start gap-3 rounded-md border p-3 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4"
-            checked={checked}
-            onChange={(e) => setChecked(e.target.checked)}
-            data-ui-key="portfolio-consent-check"
-          />
-          <span>
-            {t('manage.consent.check')}
-            <span className="text-muted-foreground text-meta mt-1 block">
-              {t('manage.consent.private')}
-            </span>
-          </span>
-        </label>
-        <FormRow label={t('manage.consent.note')} htmlFor="pf-consent-note" required>
-          <Input
-            id="pf-consent-note"
-            value={note}
-            maxLength={200}
-            placeholder={t('manage.consent.notePlaceholder')}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </FormRow>
-      </div>
-    </FormSheet>
   );
 }

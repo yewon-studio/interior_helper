@@ -35,10 +35,58 @@ export const MATERIAL_SPACES = [
   'utility',
   'common',
   'other',
+  // 수정1차 — 침실·욕실 구분, 드레스룸, 자재 범위(각 침실·전체)
+  'bedroom_a',
+  'bedroom_b',
+  'bedroom_c',
+  'bedroom_d',
+  'bathroom_a',
+  'bathroom_b',
+  'bathroom_c',
+  'dressing',
+  'all_bedrooms',
+  'all',
 ] as const;
 export type MaterialSpace = (typeof MATERIAL_SPACES)[number];
 
+/**
+ * 공간 선택 목록(화면 순서). DB enum 의 옛 값 bedroom·bathroom 은 기존 데이터 표시용으로만 남기고
+ * 새로 고르는 목록에는 넣지 않는다.
+ */
+export const DESIGN_SPACE_OPTIONS = [
+  'entrance',
+  'living',
+  'kitchen',
+  'bedroom_a',
+  'bedroom_b',
+  'bedroom_c',
+  'bedroom_d',
+  'bathroom_a',
+  'bathroom_b',
+  'bathroom_c',
+  'dressing',
+  'balcony',
+  'utility',
+  'other',
+] as const satisfies readonly MaterialSpace[];
+
+/** 자재 공간 목록 = 공간 14개 + 범위(각 침실·공용부·전체) 3개 */
+export const MATERIAL_SPACE_OPTIONS = [
+  ...DESIGN_SPACE_OPTIONS.slice(0, -1),
+  'all_bedrooms',
+  'common',
+  'all',
+  'other',
+] as const satisfies readonly MaterialSpace[];
+
+/** 옛 값(bedroom·bathroom)을 새 선택 목록에서 어떻게 묶어 보여 줄지 — 공개 필터 칩용 그룹 */
+export const SPACE_GROUPS = {
+  bedroom: ['bedroom', 'bedroom_a', 'bedroom_b', 'bedroom_c', 'bedroom_d'],
+  bathroom: ['bathroom', 'bathroom_a', 'bathroom_b', 'bathroom_c'],
+} as const satisfies Record<string, readonly MaterialSpace[]>;
+
 export const PHOTO_PHASES = [
+  'before_demolition',
   'demolition',
   'plumbing',
   'electrical',

@@ -17,13 +17,6 @@ export const materialFieldsSchema = z.object({
     .refine(twoDecimals, 'decimal2')
     .nullable(),
   unit: z.string().trim().max(20, 'tooLong:20'),
-  /** 원 단위 정수 (POL-015·D12) */
-  unitPrice: z
-    .number('number')
-    .int('integer')
-    .min(0, 'nonNegative')
-    .max(99_999_999_999_999, 'invalid')
-    .nullable(),
   /** B-14: 메시지 없는 검증기는 원시 키가 화면에 보인다 → 규약 키 부여 */
   imageFileId: z.uuid('invalid').nullable(),
   locationNote: z.string().trim().max(200, 'tooLong:200'),
@@ -68,7 +61,6 @@ export const MATERIAL_CORE_FIELDS = [
   'spec',
   'quantity',
   'unit',
-  'unitPrice',
   'imageFileId',
 ] as const satisfies readonly (keyof MaterialFields)[];
 

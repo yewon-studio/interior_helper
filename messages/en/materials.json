@@ -12,7 +12,17 @@
     "balcony": "Balcony",
     "utility": "Utility room",
     "common": "Common area",
-    "other": "Other"
+    "other": "Other",
+    "bedroom_a": "Bedroom A",
+    "bedroom_b": "Bedroom B",
+    "bedroom_c": "Bedroom C",
+    "bedroom_d": "Bedroom D",
+    "bathroom_a": "Bathroom A",
+    "bathroom_b": "Bathroom B",
+    "bathroom_c": "Bathroom C",
+    "dressing": "Dressing room",
+    "all_bedrooms": "All bedrooms",
+    "all": "Whole home"
   },
   "confirmState": {
     "none": "Not confirmed",
@@ -26,7 +36,6 @@
     "spec": "Specification",
     "quantity": "Quantity",
     "unit": "Unit",
-    "unitPrice": "Unit price",
     "image": "Image",
     "locationNote": "Location note",
     "description": "Description",
@@ -59,13 +68,12 @@
     "reconfirmRequested": "Reconfirmation requested."
   },
   "form": {
-    "coreChangeWarning": "Changing the name, category, space, specification, quantity, unit, unit price, or image will mark a confirmed material as needing reconfirmation.",
-    "priceHint": "Unit price is in whole Korean won. Note in the description whether VAT is included.",
+    "coreChangeWarning": "Changing the name, category, space, spec, quantity, unit or image sets a confirmed material back to “needs reconfirm”.",
     "categoryHint": "Pick an existing category or type a new one (up to 40 characters)."
   },
   "confirm": {
     "title": "Confirm this material?",
-    "body": "This records your agreement to the specification, quantity, and price shown. You can’t undo a confirmation yourself.",
+    "body": "This records your agreement to the specification and quantity shown. You can’t undo a confirmation yourself.",
     "stale": "The content has changed. Refresh and review it again."
   },
   "state": {
@@ -81,6 +89,19 @@
   },
   "publish": {
     "title": "Share this material with the customer?",
-    "body": "The customer will see the spec, quantity and unit price. Sharing is not confirmation."
+    "body": "The customer will see the spec and quantity. Sharing is not confirmation."
+  },
+  "editPage": {
+    "title": "Edit material",
+    "crumbList": "Materials",
+    "crumbEdit": "Edit",
+    "basic": "Basics",
+    "specQty": "Spec & quantity",
+    "locDesc": "Location & notes",
+    "imageHint": "JPG · PNG · WebP, up to 10MB · 1200px wide or more recommended",
+    "imageReplace": "Replace image",
+    "imageRemove": "Remove",
+    "publicLabel": "Visible to the customer",
+    "back": "Back to material"
   }
 }

@@ -14,7 +14,6 @@ export interface ManageWork {
   durationWeeks: number | null;
   completedOn: string | null;
   status: 'draft' | 'published';
-  hasConsent: boolean;
   isFeatured: boolean;
   coverThumbPath: string | null;
   photoCount: number;

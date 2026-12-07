@@ -70,7 +70,7 @@ export function PortfolioFooter({ company }: { company: PortfolioCompany }) {
       data-ui-key="portfolio-footer"
       data-footer-tone={tone}
     >
-      <div className="mx-auto max-w-[1120px] px-5 pt-14 pb-8 md:px-10 md:pt-16">
+      <div className="mx-auto max-w-[1600px] px-4 pt-14 pb-8 md:px-8 md:pt-16">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
           <div>
             <p

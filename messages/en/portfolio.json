@@ -70,7 +70,8 @@
     "countShown": "{n} projects",
     "carouselPrev": "Previous projects",
     "carouselNext": "Next projects",
-    "carouselLabel": "Projects (scroll sideways)"
+    "carouselLabel": "Projects (scroll sideways)",
+    "mainCasesTitle": "Project photos"
   },
   "manage": {
     "pageSection": "Public page",
@@ -96,20 +97,6 @@
       "after": "After"
     },
     "setCover": "Set as cover",
-    "consent": {
-      "title": "Client consent",
-      "done": "Consent received",
-      "needed": "Consent needed",
-      "check": "The client agreed to this project being shown publicly.",
-      "note": "How consent was received",
-      "notePlaceholder": "e.g. KakaoTalk message, Nov 2",
-      "record": "Record consent",
-      "withdraw": "Withdraw consent",
-      "withdrawConfirm": "This unpublishes the project and deletes all public photos. Originals stay unchanged.",
-      "recorded": "Client consent recorded.",
-      "private": "Client name, unit number, prices and notes never appear on the public page.",
-      "optional": "(can be done later)"
-    },
     "status": {
       "draft": "Private",
       "published": "Public"
@@ -119,7 +106,6 @@
     "column": {
       "work": "Project",
       "photos": "Photos",
-      "consent": "Client consent",
       "status": "Status",
       "order": "Order",
       "actions": "Manage"
@@ -165,10 +151,10 @@
     "photoCount": "{n} photos",
     "cancel": "Cancel",
     "create": "Create project",
-    "created": "Project created. Record consent, then publish.",
-    "addWorkHint": "Import from a completed project. Saving does not publish it.",
+    "created": "Case created. Check the cover photo, then publish.",
+    "addWorkHint": "Import from a project, or upload photos directly. Saving does not publish it right away.",
     "step": {
-      "basic": "Project and details"
+      "basic": "Basics"
     },
     "selectProject": "Choose a project (optional)",
     "title": "Project name",
@@ -193,10 +179,10 @@
     },
     "copyFailedCount": "{n} photos could not be added. You can add them again from the list.",
     "progress": {
-      "idle": "Create project",
-      "creating": "Creating project…",
-      "copying": "Making public copies…",
-      "finishing": "Recording consent…"
+      "idle": "Create case",
+      "creating": "Creating the case…",
+      "copying": "Making public photos…",
+      "uploading": "Uploading photos…"
     },
     "edit": {
       "open": "Edit",
@@ -231,7 +217,8 @@
       "pickTitle": "Photos to add",
       "allUsed": "All photos from this project are already added.",
       "addN": "Add {n}",
-      "added": "Added {n} photos."
+      "added": "Added {n} photos.",
+      "addDirect": "Upload photos"
     },
     "footer": {
       "title": "Footer",
@@ -340,6 +327,65 @@
         "followUs": "FOLLOW US",
         "contact": "CONTACT"
       }
+    },
+    "mode": {
+      "label": "How to create",
+      "project": "From a project",
+      "direct": "Create directly",
+      "directDisabled": "At the project-manager level you can only create from a project."
+    },
+    "direct": {
+      "pickTitle": "Upload photos",
+      "pickHint": "Photos are resized and GPS/device info is removed. Up to 20 at a time.",
+      "choose": "Choose photos",
+      "remove": "Remove",
+      "empty": "Choose photos to upload.",
+      "failedCount": "{n} photo(s) could not be uploaded."
+    },
+    "main": {
+      "tab": "Main photos",
+      "tabPage": "Page settings",
+      "tabWorks": "Cases",
+      "title": "Main photo board",
+      "hint": "Photos uploaded straight to the main page — no project needed.",
+      "counter": "Shown on main {n} / {max}",
+      "counterAll": "Uploaded {n} / {max}",
+      "upload": "Upload photos",
+      "uploadTo": "Upload to {zone}",
+      "uploading": "Uploading… {done}/{total}",
+      "zoneSlide": "Top slideshow",
+      "zoneCase": "Cases below",
+      "zoneUnsorted": "Unsorted",
+      "zoneSlideHint": "Photos that slide automatically at the top",
+      "zoneCaseHint": "Case photos in a row below the slideshow",
+      "zoneUnsortedHint": "Uploaded but not used yet (not shown on the main page)",
+      "slideEmptyNote": "If the slideshow zone is empty, photos of featured cases are used instead.",
+      "caseEmptyNote": "If the case zone is empty, that row is hidden on the main page.",
+      "moveToSlide": "To slideshow",
+      "moveToCase": "To cases",
+      "moveToUnsorted": "To unsorted",
+      "alsoCase": "Also show in cases",
+      "earlier": "Earlier",
+      "later": "Later",
+      "remove": "Remove",
+      "caption": "Caption",
+      "captionPlaceholder": "Photo caption (optional)",
+      "empty": "No photos uploaded yet.",
+      "removed": "Photo removed.",
+      "uploaded": "Photos uploaded.",
+      "failed": "{n} photo(s) could not be uploaded.",
+      "removeConfirm": "Remove this photo? It will disappear from the public page too."
+    },
+    "sub": {
+      "photos": "Main photos",
+      "page": "Page settings",
+      "works": "Cases"
+    },
+    "group": {
+      "basic": "Basics · contact · labels",
+      "look": "Colors · fonts",
+      "works": "Cases · featured cases",
+      "footer": "Business info · footer"
     }
   },
   "preview": {

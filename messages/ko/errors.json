@@ -43,7 +43,6 @@
     "sameAsTemp": "임시 비밀번호와 다른 비밀번호를 정하세요.",
     "staffEmail": "우리 업체 디자이너 계정입니다. 고객·시공팀은 다른 이메일로 만드세요.",
     "areaTooDetailed": "동네 이름까지만 적어 주세요. 번지·동호수는 쓸 수 없어요.",
-    "consentRequired": "공개하려면 고객 동의를 먼저 기록해 주세요.",
     "coverRequired": "대표 사진을 먼저 골라 주세요.",
     "httpsOnly": "https:// 로 시작하는 주소만 쓸 수 있어요.",
     "featuredLimit": "대표 사례가 정한 수만큼 차 있어요. 다른 대표를 해제하거나 대표 사례 수를 늘려 주세요.",
@@ -51,6 +50,7 @@
     "businessRegNo": "000-00-00000 형식으로 적어 주세요.",
     "portfolioOwnProject": "사례 올리기 권한으로는 내가 담당한 프로젝트에서만 사례를 만들 수 있어요.",
     "snsMax": "SNS 는 5개까지 넣을 수 있어요.",
-    "snsInvalid": "SNS 주소 모양이 맞지 않아요."
+    "snsInvalid": "SNS 주소 모양이 맞지 않아요.",
+    "mainPhotoLimit": "메인에 보이는 사진은 20장까지, 올려 둔 사진은 모두 40장까지예요."
   }
 }

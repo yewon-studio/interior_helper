@@ -9,7 +9,7 @@ import { materialSearchFilter, type MaterialFilter } from '@/features/materials/
 import type { MaterialDetail, MaterialListItem } from '@/features/materials/types';
 
 const LIST_COLUMNS =
-  'id, name, category, space, spec, quantity, unit, unit_price, image_file_id, is_public, confirm_state, archived_at';
+  'id, name, category, space, spec, quantity, unit, image_file_id, is_public, confirm_state, archived_at';
 
 type ListRow = {
   id: string;
@@ -19,7 +19,6 @@ type ListRow = {
   spec: string;
   quantity: number | null;
   unit: string;
-  unit_price: number | null;
   image_file_id: string | null;
   is_public: boolean;
   confirm_state: MaterialListItem['confirmState'];
@@ -37,7 +36,6 @@ function toListItem(r: ListRow): MaterialListItem {
     spec: r.spec,
     quantity: num(r.quantity),
     unit: r.unit,
-    unitPrice: num(r.unit_price),
     imageFileId: r.image_file_id,
     isPublic: r.is_public,
     confirmState: r.confirm_state,

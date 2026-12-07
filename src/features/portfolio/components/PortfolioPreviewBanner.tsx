@@ -21,7 +21,7 @@ export function PortfolioPreviewBanner({
       className="bg-foreground text-background"
       data-ui-key="portfolio-preview-banner"
     >
-      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm md:px-10">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm md:px-8">
         <span className="font-semibold">{t('preview.banner')}</span>
         <span className="inline-flex items-center gap-1.5 opacity-90">
           {isPublic ? (

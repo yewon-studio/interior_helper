@@ -24,7 +24,6 @@ function toDbColumns(f: MaterialFields) {
     spec: f.spec,
     quantity: f.quantity,
     unit: f.unit,
-    unit_price: f.unitPrice,
     image_file_id: f.imageFileId,
     location_note: f.locationNote,
     description: f.description,

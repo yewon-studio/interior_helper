@@ -20,7 +20,6 @@ const w = (id: string, o: Partial<ManageWork> = {}): ManageWork => ({
   durationWeeks: null,
   completedOn: null,
   status: 'published',
-  hasConsent: true,
   isFeatured: false,
   coverThumbPath: 'x.webp',
   photoCount: 3,

@@ -15,7 +15,8 @@ import { publicImageUrl } from '../routes';
 export interface Slide {
   id: string;
   title: string;
-  href: string;
+  /** 없으면 링크 없이 제목(설명)만 — 메인 사진 보드에서 직접 올린 사진 */
+  href?: string;
   image: PublicImage;
 }
 
@@ -78,7 +79,7 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
       }}
       data-ui-key="portfolio-slideshow"
     >
-      <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-[4px] md:aspect-[21/9]">
+      <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-[4px] md:aspect-[21/9] md:max-h-[640px]">
         {/* 자동 넘김 중에는 알리지 않고(off), 멈췄을 때만 바뀐 사진을 알린다(polite) */}
         <div aria-live={running ? 'off' : 'polite'} className="absolute inset-0">
           {slides.map((s, i) => {
@@ -116,22 +117,30 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
         {/* 아래 40% 먹색 그라데이션 위 사례 이름 (Stitch 인증 사진 패널과 같은 처리) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/55 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white md:p-8">
-          <Link
-            href={current.href}
-            className="group pointer-events-auto rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-white/70"
-            data-ui-key="portfolio-slide-link"
-          >
+          {current.href ? (
+            <Link
+              href={current.href}
+              className="group pointer-events-auto rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+              data-ui-key="portfolio-slide-link"
+            >
+              <span className={cn(serifOnPhoto, 'block text-xl md:text-[28px] md:leading-tight')}>
+                {current.title}
+              </span>
+              <span className="mt-1.5 inline-flex items-center gap-1 text-sm text-white/90 group-hover:underline">
+                {t('slideshow.viewDetail')}
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none"
+                />
+              </span>
+            </Link>
+          ) : current.title ? (
             <span className={cn(serifOnPhoto, 'block text-xl md:text-[28px] md:leading-tight')}>
               {current.title}
             </span>
-            <span className="mt-1.5 inline-flex items-center gap-1 text-sm text-white/90 group-hover:underline">
-              {t('slideshow.viewDetail')}
-              <ArrowRight
-                aria-hidden
-                className="size-4 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none"
-              />
-            </span>
-          </Link>
+          ) : (
+            <span />
+          )}
           {multi ? (
             <div className="flex shrink-0 items-center gap-1">
               <SlideButton
