@@ -95,6 +95,15 @@ describe('머리', () => {
     expect(screen.getByRole('heading', { level: 1, name: '킹왕짱인테리어' })).toBeInTheDocument();
     expect(screen.getByText(company.intro)).toBeInTheDocument();
   });
+  it('큰 제목 로고: 켜고 로고가 있으면 h1 안에 로고 이미지 (alt = 업체 이름)', () => {
+    wrap(<PortfolioIntro company={{ ...company, logoPath: 'c/logo.png', titleLogo: true }} />);
+    const h1 = screen.getByRole('heading', { level: 1, name: '킹왕짱인테리어' });
+    expect(h1.querySelector('img')).toHaveAttribute('alt', '킹왕짱인테리어');
+    cleanup();
+    wrap(<PortfolioIntro company={{ ...company, titleLogo: true }} />);
+    // 로고가 없으면 켜도 이름 글자
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('킹왕짱인테리어');
+  });
   it('상세 머리: 평·주·완공 숫자, 없는 값은 칸째 빼고, 뒤로 링크', () => {
     const work = {
       id: 'w',

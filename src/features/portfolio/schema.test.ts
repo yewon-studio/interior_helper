@@ -49,6 +49,7 @@ describe('입력 검사', () => {
     pageLabels: {} as Record<string, unknown>,
     logoHidden: false,
     logoOnly: false,
+    titleLogo: false,
   };
   it('글꼴: 제목 4가지 · 본문 3가지(명조 본문 없음)', () => {
     expect(

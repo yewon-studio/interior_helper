@@ -112,6 +112,10 @@ const companySchema = z.object({
     .unknown()
     .optional()
     .transform((v) => v === true),
+  titleLogo: z
+    .unknown()
+    .optional()
+    .transform((v) => v === true),
 });
 
 const workCardSchema = z.object({

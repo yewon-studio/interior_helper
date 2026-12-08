@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/utils';
 import { serif } from '../brand';
 import { labelText } from '../lib/labels';
 import type { PortfolioCompany, PublicWorkDetail } from '../lib/parse';
+import { publicImageUrl } from '../routes';
 
 export function PortfolioIntro({ company }: { company: PortfolioCompany }) {
   const t = useTranslations('portfolio');
@@ -24,7 +25,18 @@ export function PortfolioIntro({ company }: { company: PortfolioCompany }) {
         id="portfolio-title"
         className={cn(serif, 'text-[32px] leading-tight md:text-[52px] md:leading-[1.2]')}
       >
-        {company.name}
+        {company.titleLogo && !company.logoHidden && company.logoPath ? (
+          // 큰 제목 자리에 로고 이미지 — 이름은 alt 로 읽힘 (h1 은 그대로)
+          // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소(로고 공개용 사본)
+          <img
+            src={publicImageUrl(company.logoPath)}
+            alt={company.name}
+            className="h-11 w-auto max-w-full object-contain object-left md:h-16"
+            data-ui-key="portfolio-intro-logo"
+          />
+        ) : (
+          company.name
+        )}
       </h1>
       {company.intro ? (
         <p className="text-muted-foreground mt-4 max-w-[34em] text-base md:text-[17px] md:leading-[30px]">

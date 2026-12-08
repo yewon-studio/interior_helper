@@ -68,6 +68,8 @@ export interface ManageSettings {
   logoHidden: boolean;
   /** 이름 대신 로고만 크게 */
   logoOnly: boolean;
+  /** 큰 제목(슬라이드 위 업체 이름)을 로고로 */
+  titleLogo: boolean;
 }
 
 export interface ManageMainPhoto {
@@ -173,6 +175,7 @@ export async function getPortfolioManage(
     companyLogoPath: p?.logo_path ?? null,
     logoHidden: p?.logo_hidden ?? false,
     logoOnly: p?.logo_only ?? false,
+    titleLogo: p?.title_logo ?? false,
   };
 
   const list: ManageWork[] = rows.map((w) => ({

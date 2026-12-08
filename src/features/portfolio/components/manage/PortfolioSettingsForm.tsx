@@ -118,6 +118,7 @@ export function PortfolioSettingsForm({
         pageLabels: v.labels,
         logoHidden: v.logoHidden,
         logoOnly: v.logoOnly,
+        titleLogo: v.titleLogo,
       });
       if (res.ok) {
         toast.success(t('portfolio.manage.saved'));
@@ -211,6 +212,8 @@ export function PortfolioSettingsForm({
               onHiddenChange={(h) => set('logoHidden', h)}
               logoOnly={v.logoOnly}
               onLogoOnlyChange={(o) => set('logoOnly', o)}
+              titleLogo={v.titleLogo}
+              onTitleLogoChange={(o) => set('titleLogo', o)}
             />
           </div>
         </fieldset>

@@ -48,6 +48,7 @@ export type Database = {
           custom_logo_path: string | null
           logo_hidden: boolean
           logo_only: boolean
+          title_logo: boolean
           created_at: string
           updated_at: string
           version: number
@@ -86,6 +87,7 @@ export type Database = {
           custom_logo_path?: string | null
           logo_hidden?: boolean
           logo_only?: boolean
+          title_logo?: boolean
           created_at?: string
           updated_at?: string
           version?: number
@@ -124,6 +126,7 @@ export type Database = {
           custom_logo_path?: string | null
           logo_hidden?: boolean
           logo_only?: boolean
+          title_logo?: boolean
           created_at?: string
           updated_at?: string
           version?: number

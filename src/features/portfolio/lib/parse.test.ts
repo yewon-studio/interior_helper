@@ -182,6 +182,15 @@ describe('로고 숨기기', () => {
   });
 });
 
+describe('큰 제목 로고', () => {
+  it('true 일 때만 켜짐', () => {
+    expect(
+      parsePortfolio({ company: { ...company, titleLogo: true }, works: [] })?.company.titleLogo,
+    ).toBe(true);
+    expect(parsePortfolio({ company, works: [] })?.company.titleLogo).toBe(false);
+  });
+});
+
 describe('로고만 크게', () => {
   it('true 일 때만 켜짐', () => {
     expect(

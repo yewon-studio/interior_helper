@@ -313,6 +313,8 @@
       "logoHide": "Hide logo (name only)",
       "logoOnly": "Show a large logo instead of the name",
       "logoOnlyNote": "When a logo exists, only the logo shows, large, with no name text. Works best with wide wordmark logos. Upload a transparent PNG.",
+      "titleLogo": "Show the logo as the large title",
+      "titleLogoNote": "The logo replaces the large title (company name) above the slideshow. Without a logo, the name text stays.",
       "logoOnlyNeedLogo": "Upload a logo first for this to apply.",
       "logoHiddenNote": "Only the site name shows at the top left, with no logo box. Press Save to apply it to the public page."
     },

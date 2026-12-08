@@ -79,6 +79,8 @@ export interface PublicCompany {
   logoHidden?: boolean;
   /** 이름 글자 없이 로고만 크게 */
   logoOnly?: boolean;
+  /** 큰 제목(슬라이드 위 업체 이름)을 로고 이미지로 */
+  titleLogo?: boolean;
 }
 
 /** 시공 사례 배열 — gallery(C 세로 격자 + 공간 필터) / carousel(D 가로 넘김) */

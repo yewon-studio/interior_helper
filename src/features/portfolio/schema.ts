@@ -165,6 +165,7 @@ export const portfolioSettingsSchema = z.object({
   // 업체가 고치는 작은 문구 (DB 20261108000900 page_labels). 글자 = 직접 쓴 문구 / false = 숨김 / 없음 = 기본
   logoHidden: z.boolean(),
   logoOnly: z.boolean(),
+  titleLogo: z.boolean(),
   pageLabels: z
     .object(
       Object.fromEntries(

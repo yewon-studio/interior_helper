@@ -37,6 +37,8 @@ export function LogoField({
   onHiddenChange,
   logoOnly,
   onLogoOnlyChange,
+  titleLogo,
+  onTitleLogoChange,
 }: {
   companyId: string;
   name: string;
@@ -48,6 +50,9 @@ export function LogoField({
   /** 이름 대신 로고만 크게 — 폼 값 ([저장] 으로 반영) */
   logoOnly: boolean;
   onLogoOnlyChange: (logoOnly: boolean) => void;
+  /** 큰 제목(슬라이드 위 업체 이름)을 로고로 — 폼 값 */
+  titleLogo: boolean;
+  onTitleLogoChange: (titleLogo: boolean) => void;
 }) {
   const t = useTranslations('portfolio.manage.identity');
   const te = useTranslations('errors');
@@ -115,6 +120,19 @@ export function LogoField({
           <p className="text-muted-foreground text-meta">
             {t('logoOnlyNote')}
             {logoOnly && !shown ? ` ${t('logoOnlyNeedLogo')}` : ''}
+          </p>
+          <label className="flex w-max items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={titleLogo}
+              onChange={(e) => onTitleLogoChange(e.target.checked)}
+              data-ui-key="portfolio-settings-title-logo"
+            />
+            {t('titleLogo')}
+          </label>
+          <p className="text-muted-foreground text-meta">
+            {t('titleLogoNote')}
+            {titleLogo && !shown ? ` ${t('logoOnlyNeedLogo')}` : ''}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <div className="bg-muted grid size-16 shrink-0 place-items-center overflow-hidden rounded-md border">
