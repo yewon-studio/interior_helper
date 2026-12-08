@@ -269,6 +269,7 @@ export function PhotoUploadSheet({
         open={open}
         onOpenChange={(next) => setParam(next ? openValue : null)}
         uiKey="photo-upload-sheet"
+        wide
         title={t('photos.screen.upload')}
         description={t('photos.upload.batchHint', {
           max: PHOTO_BATCH_MAX,

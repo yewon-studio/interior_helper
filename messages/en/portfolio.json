@@ -345,6 +345,9 @@
     "direct": {
       "pickTitle": "Upload photos",
       "pickHint": "Photos are resized and GPS/device info is removed. Up to 20 at a time.",
+      "dropTitle": "Drop photos here",
+      "dropSub": "or click to choose · up to 20 at a time",
+      "dropHere": "Drop to add",
       "choose": "Choose photos",
       "remove": "Remove",
       "empty": "Choose photos to upload.",

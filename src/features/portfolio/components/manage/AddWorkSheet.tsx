@@ -252,6 +252,7 @@ export function AddWorkSheet({
         if (!o) reset();
       }}
       busy={busy}
+      wide
       uiKey="portfolio-work-add"
       footer={
         <>
@@ -332,7 +333,7 @@ export function AddWorkSheet({
               onChange={(e) => setTitle(e.target.value)}
             />
           </FormRow>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FormRow label={tp('area')} htmlFor="pf-add-area" hint={tp('areaHint')}>
               <Input
                 id="pf-add-area"
@@ -408,6 +409,7 @@ export function AddWorkSheet({
             className="flex flex-col gap-3 border-t pt-5"
             aria-labelledby="pf-add-s2d"
             disabled={direct.length >= 20 || busy}
+            hint={tp('direct.dropHere')}
             onFiles={addFiles}
           >
             <h3 id="pf-add-s2d" className="text-sm font-semibold">
@@ -425,26 +427,45 @@ export function AddWorkSheet({
               onChange={(e) => addFiles(e.target.files)}
               data-ui-key="portfolio-work-add-files"
             />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={direct.length >= 20 || busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              <ImagePlus aria-hidden />
-              {tp('direct.choose')}
-            </Button>
             {!direct.length ? (
-              <p className="text-muted-foreground text-meta">{tp('direct.empty')}</p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+                className="border-input hover:bg-muted focus-visible:ring-ring/50 flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center outline-none focus-visible:ring-3 disabled:opacity-50 motion-safe:transition-colors"
+                data-ui-key="portfolio-work-add-dropzone"
+              >
+                <ImagePlus aria-hidden className="text-muted-foreground size-8" />
+                <span className="text-base font-semibold">{tp('direct.dropTitle')}</span>
+                <span className="text-muted-foreground text-meta">{tp('direct.dropSub')}</span>
+              </button>
             ) : (
-              <ul className="flex flex-col gap-2" aria-label={tp('pickedList')}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={direct.length >= 20 || busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                <ImagePlus aria-hidden />
+                {tp('direct.choose')}
+              </Button>
+            )}
+            {!direct.length ? null : (
+              <ul
+                className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                aria-label={tp('pickedList')}
+              >
                 {direct.map((d) => (
                   <li
                     key={d.key}
-                    className="grid grid-cols-[48px_1fr_1fr_1fr_auto] items-center gap-2"
+                    className="bg-card relative flex flex-col gap-2 rounded-lg border p-2"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 미리보기(blob) */}
-                    <img src={d.url} alt="" className="bg-muted h-9 w-12 rounded object-cover" />
+                    <img
+                      src={d.url}
+                      alt=""
+                      className="bg-muted aspect-[4/3] w-full rounded object-cover"
+                    />
                     <NativeSelect
                       aria-label={tp('spaceOf', { name: d.file.name })}
                       value={d.space ?? ''}
@@ -479,8 +500,9 @@ export function AddWorkSheet({
                     </NativeSelect>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="secondary"
                       size="icon-sm"
+                      className="absolute top-3 right-3"
                       aria-label={tp('direct.remove')}
                       disabled={busy}
                       onClick={() => removeDirect(d.key)}

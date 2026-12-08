@@ -315,6 +315,7 @@ export function EditWorkSheet({
       open={!!workId}
       onOpenChange={(o) => (!o ? onClose() : undefined)}
       busy={pending}
+      wide
       uiKey="portfolio-work-edit"
       footer={
         tab === 'info' ? (
@@ -452,7 +453,7 @@ export function EditWorkSheet({
                   {te('noPhotos')}
                 </p>
               ) : (
-                <ul className="flex flex-col gap-3" aria-label={te('photoList')}>
+                <ul className="grid gap-3 lg:grid-cols-2" aria-label={te('photoList')}>
                   {work.images.map((img, i) => {
                     const cover = work.coverImageId === img.id;
                     const label = te('photoN', { n: i + 1 });

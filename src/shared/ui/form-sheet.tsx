@@ -40,6 +40,8 @@ export type FormSheetProps = {
   uiKey?: string;
   closeLabel?: string;
   className?: string;
+  /** 사진 위주 시트: PC 에서 화면 전체로 열고, 본문·아래 버튼은 가운데 880px 폭으로 모은다 */
+  wide?: boolean;
 };
 
 export function FormSheet({
@@ -59,6 +61,7 @@ export function FormSheet({
   uiKey,
   closeLabel,
   className,
+  wide = false,
 }: FormSheetProps) {
   const t = useTranslations('common');
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
@@ -92,7 +95,8 @@ export function FormSheet({
         showCloseButton={false}
         data-ui-key={uiKey}
         className={cn(
-          'bg-card gap-0 data-[side=right]:w-full data-[side=right]:max-w-none data-[side=right]:sm:max-w-3xl data-[side=right]:lg:max-w-[min(1100px,92vw)]',
+          'bg-card gap-0 data-[side=right]:w-full data-[side=right]:max-w-none data-[side=right]:sm:max-w-lg',
+          wide && 'data-[side=right]:sm:max-w-none',
           className,
         )}
       >
@@ -119,10 +123,19 @@ export function FormSheet({
             <XIcon aria-hidden />
           </SheetClose>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          {wide ? <div className="mx-auto w-full max-w-[880px]">{children}</div> : children}
+        </div>
         {footer ? (
-          <div className="flex flex-wrap justify-end gap-2 border-t px-4 py-3 sm:px-6">
-            {footer}
+          <div className="border-t px-4 py-3 sm:px-6">
+            <div
+              className={cn(
+                'flex flex-wrap justify-end gap-2',
+                wide && 'mx-auto w-full max-w-[880px]',
+              )}
+            >
+              {footer}
+            </div>
           </div>
         ) : null}
       </SheetContent>
