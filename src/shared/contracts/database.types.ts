@@ -47,6 +47,7 @@ export type Database = {
           page_labels: Json
           custom_logo_path: string | null
           logo_hidden: boolean
+          logo_only: boolean
           created_at: string
           updated_at: string
           version: number
@@ -84,6 +85,7 @@ export type Database = {
           page_labels?: Json
           custom_logo_path?: string | null
           logo_hidden?: boolean
+          logo_only?: boolean
           created_at?: string
           updated_at?: string
           version?: number
@@ -121,6 +123,7 @@ export type Database = {
           page_labels?: Json
           custom_logo_path?: string | null
           logo_hidden?: boolean
+          logo_only?: boolean
           created_at?: string
           updated_at?: string
           version?: number

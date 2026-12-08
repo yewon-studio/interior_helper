@@ -66,6 +66,8 @@ export interface ManageSettings {
   companyLogoPath: string | null;
   /** 로고 숨기기 (이름만) */
   logoHidden: boolean;
+  /** 이름 대신 로고만 크게 */
+  logoOnly: boolean;
 }
 
 export interface ManageMainPhoto {
@@ -170,6 +172,7 @@ export async function getPortfolioManage(
     customLogoPath: p?.custom_logo_path ?? null,
     companyLogoPath: p?.logo_path ?? null,
     logoHidden: p?.logo_hidden ?? false,
+    logoOnly: p?.logo_only ?? false,
   };
 
   const list: ManageWork[] = rows.map((w) => ({

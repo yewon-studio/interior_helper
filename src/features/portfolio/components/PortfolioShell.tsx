@@ -52,7 +52,16 @@ export function PortfolioShell({
             className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-3"
             data-ui-key="portfolio-home-link"
           >
-            {company.logoHidden ? null : company.logoPath ? (
+            {company.logoOnly && !company.logoHidden && company.logoPath ? (
+              // 이름 글자 없이 로고만 크게 — 이름은 alt 로 읽힘
+              // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소(로고 공개용 사본)
+              <img
+                src={publicImageUrl(company.logoPath)}
+                alt={company.name}
+                className="h-[30px] w-auto max-w-[220px] object-contain md:h-[40px] md:max-w-[320px]"
+                data-ui-key="portfolio-home-logo-only"
+              />
+            ) : company.logoHidden ? null : company.logoPath ? (
               // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소(로고 공개용 사본)
               <img
                 src={publicImageUrl(company.logoPath)}
@@ -72,7 +81,9 @@ export function PortfolioShell({
                 {company.name.slice(0, 1)}
               </span>
             )}
-            <span className="truncate font-semibold">{company.name}</span>
+            {company.logoOnly && !company.logoHidden && company.logoPath ? null : (
+              <span className="truncate font-semibold">{company.name}</span>
+            )}
           </Link>
           <div className="ml-auto flex items-center gap-2">
             {/* 2026-11: 머리 오른쪽은 '상담 신청(누르면 바닥 연락처로) · 로그인(계정)' 두 개만 */}

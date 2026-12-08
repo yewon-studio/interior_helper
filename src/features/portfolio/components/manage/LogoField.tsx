@@ -35,6 +35,8 @@ export function LogoField({
   companyLogoPath,
   hidden,
   onHiddenChange,
+  logoOnly,
+  onLogoOnlyChange,
 }: {
   companyId: string;
   name: string;
@@ -43,6 +45,9 @@ export function LogoField({
   /** 로고 숨기기 — 폼 값 ([저장] 으로 반영) */
   hidden: boolean;
   onHiddenChange: (hidden: boolean) => void;
+  /** 이름 대신 로고만 크게 — 폼 값 ([저장] 으로 반영) */
+  logoOnly: boolean;
+  onLogoOnlyChange: (logoOnly: boolean) => void;
 }) {
   const t = useTranslations('portfolio.manage.identity');
   const te = useTranslations('errors');
@@ -97,70 +102,85 @@ export function LogoField({
           {t('logoHiddenNote')}
         </p>
       ) : (
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="bg-muted grid size-16 shrink-0 place-items-center overflow-hidden rounded-md border">
-            {shown ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소
-              <img
-                src={publicImageUrl(shown)}
-                alt={t('logoAlt', { name })}
-                className="size-full object-contain"
-              />
-            ) : (
-              <span aria-hidden className="text-muted-foreground text-xl font-semibold">
-                {name.slice(0, 1)}
-              </span>
-            )}
-          </div>
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <p className="text-muted-foreground text-meta" aria-live="polite">
-              {busy
-                ? t('logoProcessing')
-                : customLogoPath
-                  ? t('logoCustom')
-                  : companyLogoPath
-                    ? t('logoFromCompany')
-                    : t('logoNone')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={input}
-                type="file"
-                accept={LOGO_ACCEPT}
-                className="sr-only"
-                id="pf-logo-file"
-                onChange={(e) => pick(e.target.files?.[0])}
-                disabled={pending}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => input.current?.click()}
-                disabled={pending}
-                aria-busy={pending}
-                data-ui-key="portfolio-settings-logo-upload"
-              >
-                <ImagePlus aria-hidden />
-                {customLogoPath ? t('logoChange') : t('logoUpload')}
-              </Button>
-              {customLogoPath ? (
+        <>
+          <label className="flex w-max items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={logoOnly}
+              onChange={(e) => onLogoOnlyChange(e.target.checked)}
+              data-ui-key="portfolio-settings-logo-only"
+            />
+            {t('logoOnly')}
+          </label>
+          <p className="text-muted-foreground text-meta">
+            {t('logoOnlyNote')}
+            {logoOnly && !shown ? ` ${t('logoOnlyNeedLogo')}` : ''}
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="bg-muted grid size-16 shrink-0 place-items-center overflow-hidden rounded-md border">
+              {shown ? (
+                // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소
+                <img
+                  src={publicImageUrl(shown)}
+                  alt={t('logoAlt', { name })}
+                  className="size-full object-contain"
+                />
+              ) : (
+                <span aria-hidden className="text-muted-foreground text-xl font-semibold">
+                  {name.slice(0, 1)}
+                </span>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <p className="text-muted-foreground text-meta" aria-live="polite">
+                {busy
+                  ? t('logoProcessing')
+                  : customLogoPath
+                    ? t('logoCustom')
+                    : companyLogoPath
+                      ? t('logoFromCompany')
+                      : t('logoNone')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={input}
+                  type="file"
+                  accept={LOGO_ACCEPT}
+                  className="sr-only"
+                  id="pf-logo-file"
+                  onChange={(e) => pick(e.target.files?.[0])}
+                  disabled={pending}
+                />
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  onClick={remove}
+                  onClick={() => input.current?.click()}
                   disabled={pending}
-                  data-ui-key="portfolio-settings-logo-remove"
+                  aria-busy={pending}
+                  data-ui-key="portfolio-settings-logo-upload"
                 >
-                  <Trash2 aria-hidden />
-                  {t('logoRemove')}
+                  <ImagePlus aria-hidden />
+                  {customLogoPath ? t('logoChange') : t('logoUpload')}
                 </Button>
-              ) : null}
+                {customLogoPath ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={remove}
+                    disabled={pending}
+                    data-ui-key="portfolio-settings-logo-remove"
+                  >
+                    <Trash2 aria-hidden />
+                    {t('logoRemove')}
+                  </Button>
+                ) : null}
+              </div>
+              <p className="text-muted-foreground text-meta">{t('logoHint')}</p>
             </div>
-            <p className="text-muted-foreground text-meta">{t('logoHint')}</p>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

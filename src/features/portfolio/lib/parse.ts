@@ -108,6 +108,10 @@ const companySchema = z.object({
     .unknown()
     .optional()
     .transform((v) => v === true),
+  logoOnly: z
+    .unknown()
+    .optional()
+    .transform((v) => v === true),
 });
 
 const workCardSchema = z.object({

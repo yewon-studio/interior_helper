@@ -181,3 +181,12 @@ describe('로고 숨기기', () => {
     expect(parsePortfolio({ company, works: [] })?.company.logoHidden).toBe(false);
   });
 });
+
+describe('로고만 크게', () => {
+  it('true 일 때만 켜짐', () => {
+    expect(
+      parsePortfolio({ company: { ...company, logoOnly: true }, works: [] })?.company.logoOnly,
+    ).toBe(true);
+    expect(parsePortfolio({ company, works: [] })?.company.logoOnly).toBe(false);
+  });
+});

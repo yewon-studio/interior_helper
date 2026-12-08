@@ -117,6 +117,7 @@ export function PortfolioSettingsForm({
         mobileGalleryCols: v.mobileGalleryCols,
         pageLabels: v.labels,
         logoHidden: v.logoHidden,
+        logoOnly: v.logoOnly,
       });
       if (res.ok) {
         toast.success(t('portfolio.manage.saved'));
@@ -208,6 +209,8 @@ export function PortfolioSettingsForm({
               companyLogoPath={value.companyLogoPath}
               hidden={v.logoHidden}
               onHiddenChange={(h) => set('logoHidden', h)}
+              logoOnly={v.logoOnly}
+              onLogoOnlyChange={(o) => set('logoOnly', o)}
             />
           </div>
         </fieldset>

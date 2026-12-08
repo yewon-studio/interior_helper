@@ -156,3 +156,30 @@ describe('로고 숨기기', () => {
     ).toHaveLength(2); // 첫 글자 칸 + 이름
   });
 });
+
+describe('로고만 크게', () => {
+  it('켜고 로고가 있으면 이름 글자 없이 로고만 (alt = 업체 이름)', () => {
+    wrap(
+      <PortfolioShell
+        company={{ ...company, logoPath: 'c/logo.png', logoOnly: true }}
+        homeHref="/c/kingwang"
+      >
+        <main />
+      </PortfolioShell>,
+    );
+    const home = document.querySelector('[data-ui-key="portfolio-home-link"]')!;
+    const img = home.querySelector('img')!;
+    expect(img).toHaveAttribute('alt', '킹왕짱인테리어');
+    expect(home.querySelectorAll('span')).toHaveLength(0);
+    cleanup();
+    wrap(
+      <PortfolioShell company={{ ...company, logoOnly: true }} homeHref="/c/kingwang">
+        <main />
+      </PortfolioShell>,
+    );
+    // 로고가 없으면 켜도 기존처럼 첫 글자 칸 + 이름
+    expect(
+      document.querySelector('[data-ui-key="portfolio-home-link"]')!.querySelectorAll('span'),
+    ).toHaveLength(2);
+  });
+});

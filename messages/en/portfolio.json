@@ -308,6 +308,9 @@
       "logoHint": "PNG, JPG or WebP. A transparent PNG works best. Used on the site only; the company logo stays the same.",
       "logoAlt": "{name} logo",
       "logoHide": "Hide logo (name only)",
+      "logoOnly": "Show a large logo instead of the name",
+      "logoOnlyNote": "When a logo exists, only the logo shows, large, with no name text. Works best with wide wordmark logos. Upload a transparent PNG.",
+      "logoOnlyNeedLogo": "Upload a logo first for this to apply.",
       "logoHiddenNote": "Only the site name shows at the top left, with no logo box. Press Save to apply it to the public page."
     },
     "labels": {

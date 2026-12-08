@@ -83,7 +83,7 @@ async function loadCompany(
     supabase
       .from('company_portfolios')
       .select(
-        'is_public, intro, contact_phone, contact_url, contact_email, page_tone, logo_path, business_name, representative, business_reg_no, mail_order_no, address, cs_hours, featured_limit, footer_slogan, footer_tone, sns_links, works_layout, gallery_filter, carousel_per, title_font, body_font, title_weight, site_name, page_labels, custom_logo_path, logo_hidden, mobile_works_layout, mobile_gallery_cols',
+        'is_public, intro, contact_phone, contact_url, contact_email, page_tone, logo_path, business_name, representative, business_reg_no, mail_order_no, address, cs_hours, featured_limit, footer_slogan, footer_tone, sns_links, works_layout, gallery_filter, carousel_per, title_font, body_font, title_weight, site_name, page_labels, custom_logo_path, logo_hidden, logo_only, mobile_works_layout, mobile_gallery_cols',
       )
       .eq('company_id', companyId)
       .maybeSingle(),
@@ -102,6 +102,7 @@ async function loadCompany(
       pageTone: normalizePortfolioTone(p?.page_tone),
       logoPath: p?.logo_hidden ? null : (p?.custom_logo_path ?? p?.logo_path ?? null),
       logoHidden: p?.logo_hidden ?? false,
+      logoOnly: p?.logo_only ?? false,
       businessName: p?.business_name ?? '',
       representative: p?.representative ?? '',
       businessRegNo: p?.business_reg_no ?? null,

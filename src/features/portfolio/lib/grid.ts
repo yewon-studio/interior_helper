@@ -77,6 +77,8 @@ export interface PublicCompany {
   labels?: PageLabels;
   /** 로고 숨기기 — 로고 칸(첫 글자 포함) 없이 이름만 */
   logoHidden?: boolean;
+  /** 이름 글자 없이 로고만 크게 */
+  logoOnly?: boolean;
 }
 
 /** 시공 사례 배열 — gallery(C 세로 격자 + 공간 필터) / carousel(D 가로 넘김) */

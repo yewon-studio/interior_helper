@@ -333,6 +333,7 @@ export async function updatePortfolioSettings(
     mobile_gallery_cols: v.mobileGalleryCols,
     page_labels: v.pageLabels,
     logo_hidden: v.logoHidden,
+    logo_only: v.logoOnly,
   };
   // 사이트 관리자가 잠근 대표자·사업자등록번호는 보내지 않는다 (DB 트리거 business_locked 가 다시 막음)
   const saveFields: Partial<typeof fields> = { ...fields };
