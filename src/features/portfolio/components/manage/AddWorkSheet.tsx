@@ -121,9 +121,11 @@ export function AddWorkSheet({
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
+    // 입력칸을 비우면 FileList 도 같이 비워진다 — 상태 갱신 함수는 나중에 실행되므로 먼저 배열로 복사해 둔다
+    const picked = [...list];
     setDirect((prev) => {
       const room = 20 - prev.length;
-      const added = [...list].slice(0, Math.max(0, room)).map((file) => ({
+      const added = picked.slice(0, Math.max(0, room)).map((file) => ({
         key: crypto.randomUUID(),
         file,
         url: URL.createObjectURL(file),
