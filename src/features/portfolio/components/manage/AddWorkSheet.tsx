@@ -416,10 +416,6 @@ export function AddWorkSheet({
                 {tp('picked', { n: direct.length })}
               </span>
             </h3>
-            <p className="bg-tone-info-bg text-tone-info-fg flex gap-2 rounded-md p-3 text-[13px]">
-              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {tp('direct.pickHint')}
-            </p>
             <input
               ref={fileInput}
               type="file"
