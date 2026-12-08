@@ -18,9 +18,10 @@ import {
   mainPhotoRefSchema,
   moveMainPhotoSchema,
   updateMainPhotoSchema,
+  workPhotoToSlideSchema,
 } from '../schema';
 import { requirePortfolioLevel } from './access';
-import { removePublicObjects, uploadDirectVariants } from './public-copy';
+import { readPublicObject, removePublicObjects, uploadDirectVariants } from './public-copy';
 
 function refresh(slug: string, workId?: string) {
   revalidatePath(portfolioRoutes.settings(slug));
@@ -290,4 +291,60 @@ export async function uploadWorkPhoto(form: FormData): Promise<ActionResult<{ im
   }
   refresh(auth.a.slug, v.workId);
   return ok({ imageId: d.imageId });
+}
+
+/** 사례 사진을 메인 위 슬라이드에도 쓴다 — 공개 사본을 다시 만들어 슬라이드 구역에 새 사진으로 둔다 (사례 사진은 그대로) */
+export async function copyWorkPhotoToSlide(raw: unknown): Promise<ActionResult<{ id: string }>> {
+  const parsed = parseInput(workPhotoToSlideSchema, raw);
+  if (!parsed.ok) return parsed.result;
+  const { companyId, imageId } = parsed.data;
+  const auth = await requirePortfolioLevel(companyId, 'full');
+  if (!auth.ok) return auth.error;
+  const supabase = await createServerSupabase();
+  const { data: img } = await supabase
+    .from('portfolio_images')
+    .select('path, caption')
+    .eq('id', imageId)
+    .eq('company_id', companyId)
+    .is('archived_at', null)
+    .maybeSingle();
+  if (!img) return fail('NOT_FOUND');
+
+  const { data: rows, error: listError } = await supabase
+    .from('portfolio_main_photos')
+    .select('zone, sort_order')
+    .eq('company_id', companyId)
+    .is('archived_at', null);
+  if (listError) return dbFail('portfolio.main.list_failed', listError, { companyId });
+  const all = rows ?? [];
+  const visible = all.filter((r) => r.zone !== 'unsorted').length;
+  if (all.length >= MAIN_ALL_MAX || visible >= MAIN_VISIBLE_MAX)
+    return fail('CONFLICT', { fieldErrors: { zone: ['field.mainPhotoLimit'] } });
+  const nextOrder =
+    Math.max(-1, ...all.filter((r) => r.zone === 'slide').map((r) => r.sort_order)) + 1;
+
+  const bytes = await readPublicObject(img.path);
+  if (!bytes) return fail('NOT_FOUND');
+  const up = await uploadDirectVariants(companyId, 'main', bytes);
+  if (!up.ok) return up;
+  const v = up.data;
+  const { error } = await supabase.from('portfolio_main_photos').insert({
+    id: v.imageId,
+    company_id: companyId,
+    zone: 'slide',
+    caption: img.caption ?? '',
+    path: v.path,
+    thumb_path: v.thumbPath,
+    width: v.width,
+    height: v.height,
+    thumb_width: v.thumbWidth,
+    thumb_height: v.thumbHeight,
+    sort_order: nextOrder,
+  });
+  if (error) {
+    await removePublicObjects([v.path, v.thumbPath]);
+    return dbFail('portfolio.main.insert_failed', error, { companyId, objectId: v.imageId });
+  }
+  refresh(auth.a.slug);
+  return ok({ id: v.imageId });
 }

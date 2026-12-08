@@ -75,6 +75,9 @@
   },
   "manage": {
     "pageSection": "Public page",
+    "toSlide": "Use in main slideshow",
+    "toSlideDone": "Added to the main slideshow. You can reorder it on the main photo board.",
+    "toSlideFor": "Use {name} in the main slideshow",
     "isPublic": "Publish portfolio",
     "isPublicHint": "When on, anyone can view it at the address below without signing in.",
     "address": "Business address",
@@ -350,7 +353,7 @@
       "tabPage": "Page settings",
       "tabWorks": "Cases",
       "title": "Main photo board",
-      "hint": "Photos uploaded straight to the main page — no project needed.",
+      "hint": "Upload photos for the slideshow at the top of the main page. Cases show below it.",
       "counter": "Shown on main {n} / {max}",
       "counterAll": "Uploaded {n} / {max}",
       "upload": "Upload photos",

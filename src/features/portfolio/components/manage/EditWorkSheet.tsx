@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Check, ImagePlus, Star, Trash2 } from 'lucide-react';
+import { Check, ImagePlus, Images, Star, Trash2 } from 'lucide-react';
 import { FileDropArea } from '@/shared/ui/file-drop-area';
 import { Button } from '@/shared/ui/button';
 import { FormSheet } from '@/shared/ui/form-sheet';
@@ -21,7 +21,7 @@ import { SPACE_DISPLAY_ORDER } from '@/features/portfolio/lib/grid';
 import { numOrNull, workPatch, type WorkFields } from '@/features/portfolio/lib/manage';
 import { PHOTO_ACCEPT, shrinkPhoto } from '@/features/portfolio/lib/photo-prep';
 import { publicImageUrl } from '@/features/portfolio/routes';
-import { uploadWorkPhoto } from '@/features/portfolio/server/photo-actions';
+import { copyWorkPhotoToSlide, uploadWorkPhoto } from '@/features/portfolio/server/photo-actions';
 import type { PortfolioSpace } from '@/features/portfolio/schema';
 import {
   addPortfolioImages,
@@ -196,6 +196,17 @@ export function EditWorkSheet({
       router.refresh();
     });
 
+  /** 이 사진을 메인 위 슬라이드에도 쓴다 (사본) */
+  const toSlide = (img: EditImage) =>
+    start(async () => {
+      const res = await copyWorkPhotoToSlide({ companyId, imageId: img.id });
+      if (!res.ok) toast.error(errText(res.error));
+      else {
+        toast.success(tp('toSlideDone'));
+        router.refresh();
+      }
+    });
+
   const openPicker = () => {
     const projectId = work?.projectId;
     if (!work || !projectId) return;
@@ -305,7 +316,6 @@ export function EditWorkSheet({
       onOpenChange={(o) => (!o ? onClose() : undefined)}
       busy={pending}
       uiKey="portfolio-work-edit"
-      className="data-[side=right]:sm:max-w-xl"
       footer={
         tab === 'info' ? (
           <>
@@ -529,7 +539,18 @@ export function EditWorkSheet({
                               saveImage(img, { caption: e.target.value })
                             }
                           />
-                          <div className="flex justify-end sm:col-span-2">
+                          <div className="flex flex-wrap justify-end gap-1.5 sm:col-span-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={pending}
+                              aria-label={tp('toSlideFor', { name: label })}
+                              onClick={() => toSlide(img)}
+                              data-ui-key="portfolio-edit-to-slide"
+                            >
+                              <Images aria-hidden />
+                              {tp('toSlide')}
+                            </Button>
                             {confirmDelete === img.id ? (
                               <span className="flex items-center gap-1.5 text-sm">
                                 {te('removeConfirm')}

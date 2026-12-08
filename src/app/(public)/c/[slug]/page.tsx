@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PortfolioGrid } from '@/features/portfolio/components/PortfolioGrid';
 import { PortfolioIntro } from '@/features/portfolio/components/PortfolioHeads';
-import { PortfolioMainCases } from '@/features/portfolio/components/PortfolioMainCases';
 import { PortfolioSlideshow } from '@/features/portfolio/components/PortfolioSlideshow';
 import { slideshowWorks } from '@/features/portfolio/lib/grid';
 import { shareCover } from '@/features/portfolio/lib/parse';
@@ -71,7 +70,6 @@ export default async function PublicPortfolioPage({ params, searchParams }: Prop
           }
         />
       </div>
-      <PortfolioMainCases photos={data.mainCases} />
       <PortfolioGrid
         slug={data.company.slug}
         works={data.works}

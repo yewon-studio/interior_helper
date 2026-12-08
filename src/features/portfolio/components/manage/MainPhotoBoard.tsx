@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, Copy, ImagePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useActionErrorText } from '@/shared/ui/action-error';
 import { FileDropArea } from '@/shared/ui/file-drop-area';
@@ -27,7 +27,9 @@ import {
 } from '@/features/portfolio/server/photo-actions';
 import type { ManageMainPhoto } from '@/features/portfolio/server/manage-queries';
 
-const ZONES: MainZone[] = ['slide', 'case', 'unsorted'];
+// 아래 사례 구역은 없어졌다 (아래쪽은 시공 사례가 맡는다). 예전에 '사례'로 올린 사진은 미분류로 보인다
+const ZONES: MainZone[] = ['slide', 'unsorted'];
+const zoneOf = (p: ManageMainPhoto): MainZone => (p.zone === 'case' ? 'unsorted' : p.zone);
 const ZONE_KEY = { slide: 'zoneSlide', case: 'zoneCase', unsorted: 'zoneUnsorted' } as const;
 const HINT_KEY = {
   slide: 'zoneSlideHint',
@@ -50,7 +52,7 @@ export function MainPhotoBoard({
   const [activeId, setActiveId] = useState<string | null>(null);
   const inputs = useRef<Partial<Record<MainZone, HTMLInputElement | null>>>({});
 
-  const visible = photos.filter((p) => p.zone !== 'unsorted').length;
+  const visible = photos.filter((p) => zoneOf(p) !== 'unsorted').length;
   const busy = pending || progress !== null;
 
   const run = (
@@ -125,7 +127,7 @@ export function MainPhotoBoard({
       ) : null}
 
       {ZONES.map((zone) => {
-        const list = photos.filter((p) => p.zone === zone);
+        const list = photos.filter((p) => zoneOf(p) === zone);
         const key = `zone-${zone}`;
         return (
           <FileDropArea
@@ -172,11 +174,7 @@ export function MainPhotoBoard({
             </div>
             {list.length === 0 ? (
               <p className="text-muted-foreground text-meta">
-                {zone === 'slide'
-                  ? t('slideEmptyNote')
-                  : zone === 'case'
-                    ? t('caseEmptyNote')
-                    : t('empty')}
+                {zone === 'slide' ? t('slideEmptyNote') : t('empty')}
               </p>
             ) : (
               <ul className="grid grid-cols-5 gap-1.5 sm:grid-cols-8 lg:grid-cols-10">
@@ -206,14 +204,6 @@ export function MainPhotoBoard({
                       >
                         {i + 1}
                       </span>
-                      {p.alsoCase ? (
-                        <span
-                          className="absolute top-0.5 right-0.5 grid h-4 place-items-center rounded bg-white/90 px-1 text-[10px]"
-                          title={t('alsoCase')}
-                        >
-                          <Copy aria-hidden className="size-2.5" />
-                        </span>
-                      ) : null}
                       <div
                         className={cn(
                           'absolute inset-0 grid grid-cols-2 content-end gap-0.5 rounded bg-black/65 p-0.5 text-white',
@@ -230,39 +220,9 @@ export function MainPhotoBoard({
                             className="h-5 rounded bg-white/20 px-0.5 text-[10px] leading-none hover:bg-white/35 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                             data-ui-key={`portfolio-main-to-${z}`}
                           >
-                            {t(
-                              z === 'slide'
-                                ? 'moveToSlide'
-                                : z === 'case'
-                                  ? 'moveToCase'
-                                  : 'moveToUnsorted',
-                            )}
+                            {t(z === 'slide' ? 'moveToSlide' : 'moveToUnsorted')}
                           </button>
                         ))}
-                        {zone === 'slide' ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            aria-pressed={p.alsoCase}
-                            onClick={() =>
-                              run(
-                                updateMainPhoto({
-                                  companyId,
-                                  photoId: p.id,
-                                  baseVersion: p.version,
-                                  alsoCase: !p.alsoCase,
-                                }),
-                              )
-                            }
-                            className={cn(
-                              'col-span-2 h-5 rounded px-0.5 text-[10px] leading-none focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none',
-                              p.alsoCase ? 'bg-white text-black' : 'bg-white/20 hover:bg-white/35',
-                            )}
-                            data-ui-key="portfolio-main-also-case"
-                          >
-                            {t('alsoCase')}
-                          </button>
-                        ) : null}
                         <div className="col-span-2 flex items-center justify-between gap-0.5">
                           <button
                             type="button"

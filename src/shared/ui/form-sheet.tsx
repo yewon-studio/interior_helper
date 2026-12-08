@@ -92,7 +92,7 @@ export function FormSheet({
         showCloseButton={false}
         data-ui-key={uiKey}
         className={cn(
-          'bg-card gap-0 data-[side=right]:w-full data-[side=right]:max-w-none data-[side=right]:sm:max-w-lg',
+          'bg-card gap-0 data-[side=right]:w-full data-[side=right]:max-w-none data-[side=right]:sm:max-w-3xl data-[side=right]:lg:max-w-[min(1100px,92vw)]',
           className,
         )}
       >

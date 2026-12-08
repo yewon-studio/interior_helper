@@ -251,7 +251,6 @@ export function AddWorkSheet({
       }}
       busy={busy}
       uiKey="portfolio-work-add"
-      className="data-[side=right]:sm:max-w-xl"
       footer={
         <>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>

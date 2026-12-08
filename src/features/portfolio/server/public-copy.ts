@@ -55,6 +55,13 @@ async function upload(admin: Admin, path: string, v: PublicVariant) {
   });
 }
 
+/** 공개 버킷의 사진 바이트 읽기 (사례 사진을 메인 슬라이드 사본으로 만들 때). 실패하면 null */
+export async function readPublicObject(path: string): Promise<Buffer | null> {
+  const { data, error } = await createAdminSupabase().storage.from(PUBLIC_BUCKET).download(path);
+  if (error || !data) return null;
+  return Buffer.from(await data.arrayBuffer());
+}
+
 export async function removePublicObjects(paths: string[]): Promise<void> {
   if (!paths.length) return;
   const { error } = await createAdminSupabase().storage.from(PUBLIC_BUCKET).remove(paths);

@@ -6,7 +6,6 @@ import { requireCompanyStaff } from '@/features/core';
 import { PortfolioGrid } from '@/features/portfolio/components/PortfolioGrid';
 import { PortfolioIntro } from '@/features/portfolio/components/PortfolioHeads';
 import { PortfolioSampleSlideshow } from '@/features/portfolio/components/PortfolioSampleSlideshow';
-import { PortfolioMainCases } from '@/features/portfolio/components/PortfolioMainCases';
 import { PortfolioSlideshow } from '@/features/portfolio/components/PortfolioSlideshow';
 import { slideshowWorks, type PublicWorkCard } from '@/features/portfolio/lib/grid';
 import { portfolioRoutes } from '@/features/portfolio/routes';
@@ -72,7 +71,6 @@ export default async function PortfolioPreviewPage({
           }
         />
       </div>
-      <PortfolioMainCases photos={data.mainCases} />
       <PortfolioGrid
         slug={slug}
         works={empty ? sampleWorks : data.works}

@@ -209,6 +209,9 @@ export const adminBusinessLockSchema = z.object({ companyId: uuid, locked: z.boo
 
 export const MAIN_PHOTO_ZONES = ['slide', 'case', 'unsorted'] as const;
 
+/** 사례 사진 → 메인 슬라이드로 복사 */
+export const workPhotoToSlideSchema = companyRefSchema.extend({ imageId: uuid });
+
 export const mainPhotoRefSchema = z.object({
   companyId: uuid,
   photoId: uuid,
