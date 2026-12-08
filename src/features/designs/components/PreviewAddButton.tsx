@@ -69,6 +69,7 @@ export function PreviewAddButton({
         busy={busy}
         title={t('action.addPreview')}
         uiKey="design-preview-sheet"
+        wide
       >
         <div className="flex flex-col gap-4">
           <div role="tablist" aria-label={t('action.addPreview')} className="flex flex-wrap gap-2">

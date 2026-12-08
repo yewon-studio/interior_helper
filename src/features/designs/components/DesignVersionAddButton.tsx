@@ -83,6 +83,7 @@ export function DesignVersionAddButton({
         busy={busy}
         title={t('action.newVersion')}
         uiKey="design-version-sheet"
+        wide
         footer={
           <>
             <Button variant="outline" onClick={close} disabled={busy}>

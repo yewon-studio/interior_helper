@@ -173,6 +173,7 @@ export function MaterialFormSheet({
         busy={busy}
         title={title}
         uiKey={mode === 'create' ? 'material-create-sheet' : 'material-edit-sheet'}
+        wide
         footer={
           <>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
@@ -208,45 +209,47 @@ export function MaterialFormSheet({
               {t('form.coreChangeWarning')}
             </Notice>
           ) : null}
-          <FormField label={t('field.name')} error={fe('name')} required>
-            <Input
-              value={form.name}
-              onChange={(e) => set('name', e.target.value)}
-              maxLength={120}
-              data-ui-key="material-form-name"
-            />
-          </FormField>
-          <FormField
-            label={t('field.category')}
-            hint={t('form.categoryHint')}
-            error={fe('category')}
-          >
-            <Input
-              value={form.category}
-              onChange={(e) => set('category', e.target.value)}
-              list={listId}
-              maxLength={40}
-              data-ui-key="material-form-category"
-            />
-          </FormField>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <FormField label={t('field.name')} error={fe('name')} required>
+              <Input
+                value={form.name}
+                onChange={(e) => set('name', e.target.value)}
+                maxLength={120}
+                data-ui-key="material-form-name"
+              />
+            </FormField>
+            <FormField
+              label={t('field.category')}
+              hint={t('form.categoryHint')}
+              error={fe('category')}
+            >
+              <Input
+                value={form.category}
+                onChange={(e) => set('category', e.target.value)}
+                list={listId}
+                maxLength={40}
+                data-ui-key="material-form-category"
+              />
+            </FormField>
+            <FormField label={t('field.space')} error={fe('space')}>
+              <NativeSelect
+                value={form.space}
+                onChange={(e) => set('space', e.target.value as FormText['space'])}
+                data-ui-key="material-form-space"
+              >
+                {MATERIAL_SPACE_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`space.${s}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          </div>
           <datalist id={listId}>
             {categories.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>
-          <FormField label={t('field.space')} error={fe('space')}>
-            <NativeSelect
-              value={form.space}
-              onChange={(e) => set('space', e.target.value as FormText['space'])}
-              data-ui-key="material-form-space"
-            >
-              {MATERIAL_SPACE_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {t(`space.${s}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
           <FormField label={t('field.spec')} error={fe('spec')}>
             <Textarea
               value={form.spec}

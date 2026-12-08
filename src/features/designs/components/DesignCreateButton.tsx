@@ -56,6 +56,7 @@ export function DesignCreateButton({
         busy={busy}
         title={t('action.create')}
         uiKey="design-create-sheet"
+        wide
         footer={
           <>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
@@ -196,12 +197,14 @@ function DesignCreateForm({
           uiKey="design-create-file"
         />
       </UploadField>
-      <FormField label={t('field.title')} error={fieldErr('title')} required>
-        <Input {...register('title')} maxLength={120} />
-      </FormField>
-      <FormField label={t('field.space')} hint={t('field.spaceHint')}>
-        <DesignSpaceSelect {...register('space', { setValueAs: spaceValue })} />
-      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={t('field.title')} error={fieldErr('title')} required>
+          <Input {...register('title')} maxLength={120} />
+        </FormField>
+        <FormField label={t('field.space')} hint={t('field.spaceHint')}>
+          <DesignSpaceSelect {...register('space', { setValueAs: spaceValue })} />
+        </FormField>
+      </div>
       <FormField label={t('field.description')} error={fieldErr('description')}>
         <Textarea {...register('description')} rows={3} maxLength={2000} />
       </FormField>
