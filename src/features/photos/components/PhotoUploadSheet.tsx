@@ -17,6 +17,7 @@ import {
 import { useSearchParamState } from '@/shared/hooks/use-search-param-state';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
+import { FileDropArea } from '@/shared/ui/file-drop-area';
 import { FormField } from '@/shared/ui/form-parts';
 import { FormSheet } from '@/shared/ui/form-sheet';
 import { Input } from '@/shared/ui/input';
@@ -304,7 +305,12 @@ export function PhotoUploadSheet({
             </p>
           ) : null}
 
-          <div className="flex flex-col gap-2">
+          <FileDropArea
+            className="flex flex-col gap-2 rounded-lg"
+            disabled={busy}
+            imagesOnly={false}
+            onFiles={(files) => void addFiles(files)}
+          >
             <input
               ref={inputRef}
               id="photo-upload-input"
@@ -349,7 +355,7 @@ export function PhotoUploadSheet({
                 ))}
               </ul>
             ) : null}
-          </div>
+          </FileDropArea>
 
           <fieldset className="flex flex-col gap-4" disabled={busy}>
             <legend className="text-muted-foreground text-meta">

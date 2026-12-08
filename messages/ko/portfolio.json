@@ -354,6 +354,7 @@
       "counter": "메인에 보이는 사진 {n} / {max}장",
       "counterAll": "올려 둔 사진 {n} / {max}장",
       "upload": "사진 올리기",
+      "dropHere": "{zone}에 놓으면 올라가요",
       "uploadTo": "{zone}에 올리기",
       "uploading": "올리는 중… {done}/{total}",
       "zoneSlide": "위 슬라이드",

@@ -354,6 +354,7 @@
       "counter": "Shown on main {n} / {max}",
       "counterAll": "Uploaded {n} / {max}",
       "upload": "Upload photos",
+      "dropHere": "Drop to upload to {zone}",
       "uploadTo": "Upload to {zone}",
       "uploading": "Uploading… {done}/{total}",
       "zoneSlide": "Top slideshow",

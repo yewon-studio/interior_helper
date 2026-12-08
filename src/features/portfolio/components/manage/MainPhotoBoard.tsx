@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Copy, ImagePlus, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useActionErrorText } from '@/shared/ui/action-error';
+import { FileDropArea } from '@/shared/ui/file-drop-area';
 import { cn } from '@/shared/lib/utils';
 import {
   MAIN_ALL_MAX,
@@ -127,11 +128,15 @@ export function MainPhotoBoard({
         const list = photos.filter((p) => p.zone === zone);
         const key = `zone-${zone}`;
         return (
-          <section
+          <FileDropArea
+            as="section"
             key={zone}
             aria-labelledby={key}
             className={cn('rounded-lg border p-4', zone === 'unsorted' && 'border-dashed')}
             data-ui-key={`portfolio-main-${zone}`}
+            disabled={busy}
+            hint={t('dropHere', { zone: t(ZONE_KEY[zone]) })}
+            onFiles={(files) => void upload(zone, files)}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
@@ -308,7 +313,7 @@ export function MainPhotoBoard({
                 })}
               </ul>
             )}
-          </section>
+          </FileDropArea>
         );
       })}
     </div>

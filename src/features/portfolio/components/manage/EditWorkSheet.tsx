@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, ImagePlus, Star, Trash2 } from 'lucide-react';
+import { FileDropArea } from '@/shared/ui/file-drop-area';
 import { Button } from '@/shared/ui/button';
 import { FormSheet } from '@/shared/ui/form-sheet';
 import { FormRow } from '@/shared/ui/form-parts';
@@ -572,7 +573,11 @@ export function EditWorkSheet({
 
               {/* 사진 추가 — 원본 프로젝트 사진에서 */}
               {!work.projectId ? (
-                <>
+                <FileDropArea
+                  className="flex flex-col gap-2 rounded-md"
+                  disabled={pending}
+                  onFiles={addDirect}
+                >
                   <input
                     ref={directInput}
                     type="file"
@@ -591,7 +596,7 @@ export function EditWorkSheet({
                     <ImagePlus aria-hidden />
                     {te('addDirect')}
                   </Button>
-                </>
+                </FileDropArea>
               ) : options === null ? (
                 <Button
                   variant="outline"

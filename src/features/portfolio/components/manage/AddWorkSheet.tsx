@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, ImagePlus, Plus, ShieldCheck, X } from 'lucide-react';
+import { FileDropArea } from '@/shared/ui/file-drop-area';
 import { Button } from '@/shared/ui/button';
 import { FormSheet } from '@/shared/ui/form-sheet';
 import { FormRow } from '@/shared/ui/form-parts';
@@ -401,7 +402,13 @@ export function AddWorkSheet({
         </section>
 
         {mode === 'direct' ? (
-          <section className="flex flex-col gap-3 border-t pt-5" aria-labelledby="pf-add-s2d">
+          <FileDropArea
+            as="section"
+            className="flex flex-col gap-3 border-t pt-5"
+            aria-labelledby="pf-add-s2d"
+            disabled={direct.length >= 20 || busy}
+            onFiles={addFiles}
+          >
             <h3 id="pf-add-s2d" className="text-sm font-semibold">
               ② {tp('direct.pickTitle')}{' '}
               <span className="text-muted-foreground font-normal" data-numeric>
@@ -487,7 +494,7 @@ export function AddWorkSheet({
                 ))}
               </ul>
             )}
-          </section>
+          </FileDropArea>
         ) : (
           <section className="flex flex-col gap-3 border-t pt-5" aria-labelledby="pf-add-s2">
             <h3 id="pf-add-s2" className="text-sm font-semibold">
