@@ -44,6 +44,9 @@
     "spaceDown": "{space} 공간 아래로 옮기기"
   },
   "compare": {
+    "fitLabel": "사진 맞춤",
+    "fitCover": "틀에 채우기 (가장자리 잘림)",
+    "fitContain": "틀에 맞추기 (잘리지 않음)",
     "sideA": "A",
     "sideB": "B",
     "handle": "비교 위치",

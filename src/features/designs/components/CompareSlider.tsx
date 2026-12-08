@@ -54,6 +54,7 @@ export function CompareSlider({
   sideLabels,
   uiKey = 'design-compare',
   fit = 'contain',
+  fitToggle = false,
 }: {
   images: CompareImage[];
   /** 현재 도안의 이미지를 A 기본값으로 */
@@ -71,12 +72,17 @@ export function CompareSlider({
    * cover = 시공 사진 — 비포·애프터 비율이 달라도 둘 다 틀을 꽉 채워 같은 자리끼리 겹친다
    */
   fit?: 'contain' | 'cover';
+  /** true 면 틀 아래에 [채우기 / 맞추기] 전환 버튼을 보여 준다 (fit 이 처음 값). 틀 비율은 A 사진 비율을 따른다 */
+  fitToggle?: boolean;
 }) {
   const t = useTranslations('designs');
   const [a, setA] = useState<string | null>(initialA ?? images[0]?.id ?? null);
   const [b, setB] = useState<string | null>(
     initialB ?? images.find((i) => i.id !== (initialA ?? images[0]?.id))?.id ?? null,
   );
+  const [fitMode, setFitMode] = useState<'contain' | 'cover'>(fit);
+  /** A 사진의 가로÷세로 (fitToggle 일 때 틀 비율) — 사진을 불러온 뒤 알 수 있다 */
+  const [ratios, setRatios] = useState<Record<string, number>>({});
   const [pos, setPos] = useState(DEFAULT_POSITION);
   const [load, setLoad] = useState<Record<string, LoadState>>({});
   /** 이미지별 재시도 횟수 — <img key> 에 넣어 다시 마운트(다시 요청)한다 */
@@ -88,6 +94,12 @@ export function CompareSlider({
 
   const imgA = images.find((i) => i.id === a) ?? null;
   const imgB = images.find((i) => i.id === b) ?? null;
+  const frameRatio = fitToggle && imgA ? ratios[imgA.id] : undefined;
+  const noteRatio = (id: string, el: HTMLImageElement) => {
+    if (!fitToggle || !el.naturalWidth || !el.naturalHeight) return;
+    const r = el.naturalWidth / el.naturalHeight;
+    setRatios((prev) => (prev[id] === r ? prev : { ...prev, [id]: r }));
+  };
 
   // 접근 가능 여부를 먼저 확인한다 (권한 없음 403/404 와 로딩 실패를 구분)
   // 파일 라우트는 볼 수 있으면 302(서명 URL) → opaqueredirect, 비로그인·권한 없음·준비 전은 404 (B-01).
@@ -249,7 +261,8 @@ export function CompareSlider({
       <div
         ref={frame}
         // D-06: 큰 모니터에서 세로가 화면을 넘지 않도록 높이 상한(화면의 70%) — 이미지는 object-contain 으로 비율 유지
-        className="bg-muted relative aspect-[16/10] max-h-[70svh] w-full min-w-0 touch-none overflow-hidden rounded-md border select-none"
+        className="bg-muted relative max-h-[70svh] w-full min-w-0 touch-none overflow-hidden rounded-md border select-none"
+        style={{ aspectRatio: frameRatio ? String(frameRatio) : '16 / 10' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -265,7 +278,7 @@ export function CompareSlider({
             draggable={false}
             onLoad={() => onImgLoad(imgB.id)}
             onError={() => onImgError(imgB.id)}
-            className={`absolute inset-0 h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+            className={`absolute inset-0 h-full w-full ${fitMode === 'cover' ? 'object-cover' : 'object-contain'}`}
             data-testid="compare-b"
           />
         ) : null}
@@ -276,11 +289,14 @@ export function CompareSlider({
             src={compareSrc(imgA)}
             alt={imgA.label}
             draggable={false}
-            onLoad={() => onImgLoad(imgA.id)}
+            onLoad={(e) => {
+              onImgLoad(imgA.id);
+              noteRatio(imgA.id, e.currentTarget);
+            }}
             onError={() => onImgError(imgA.id)}
             style={{ clipPath: clipForPosition(pos) }}
             // X1: object-contain 여백은 투명이라 아래 B 가 비친다 → 틀과 같은 불투명 배경으로 A 쪽을 덮는다
-            className={`bg-muted absolute inset-0 h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+            className={`bg-muted absolute inset-0 h-full w-full ${fitMode === 'cover' ? 'object-cover' : 'object-contain'}`}
             data-testid="compare-a"
           />
         ) : null}
@@ -329,6 +345,28 @@ export function CompareSlider({
           </>
         )}
       </div>
+      {fitToggle ? (
+        <div
+          role="group"
+          aria-label={t('compare.fitLabel')}
+          className="flex w-max gap-1"
+          data-ui-key={`${uiKey}-fit`}
+        >
+          {(['cover', 'contain'] as const).map((m) => (
+            <Button
+              key={m}
+              type="button"
+              size="sm"
+              variant={fitMode === m ? 'secondary' : 'ghost'}
+              aria-pressed={fitMode === m}
+              onClick={() => setFitMode(m)}
+              data-ui-key={`${uiKey}-fit-${m}`}
+            >
+              {t(m === 'cover' ? 'compare.fitCover' : 'compare.fitContain')}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       <p className="text-meta text-muted-foreground flex flex-wrap justify-between gap-x-3">
         <span id={hintId}>{t('compare.keyboardHint')}</span>
         {!disabled ? (

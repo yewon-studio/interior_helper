@@ -44,6 +44,9 @@
     "spaceDown": "Move {space} down"
   },
   "compare": {
+    "fitLabel": "Photo fit",
+    "fitCover": "Fill frame (edges cropped)",
+    "fitContain": "Fit in frame (not cropped)",
     "sideA": "A",
     "sideB": "B",
     "handle": "Comparison position",

@@ -63,6 +63,8 @@ export async function DesignDetailView({
   const hasImage = heroFileId !== null;
   const slider = (
     <CompareSlider
+      fit="cover"
+      fitToggle
       images={candidates.map((c) => ({
         id: c.id,
         fileId: c.fileId,
