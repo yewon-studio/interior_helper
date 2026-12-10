@@ -10,7 +10,7 @@ export function signedUploadUrl(base: string, bucket: string, path: string, toke
   return `${base.replace(/\/+$/, '')}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${clean}?token=${encodeURIComponent(token)}`;
 }
 
-/** 응답 → 결과. 409 또는 'already exists'·'Duplicate' 만 "이미 있음" (재시도 통과용, storage-error.ts 와 같은 기준) */
+/** 응답 → 결과. 409 또는 'already exists'·'Duplicate' 만 "이미 있음" (재시도 통과용) */
 export function toUploadOutcome(status: number, body: string): UploadOutcome {
   if (status >= 200 && status < 300) return { ok: true };
   if (status === 409) return { ok: false, alreadyExists: true };
