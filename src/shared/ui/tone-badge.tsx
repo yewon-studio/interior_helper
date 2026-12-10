@@ -1,4 +1,3 @@
-// src/shared/ui/tone-badge.tsx (A) — 배지 7톤 표준 (02 문서 7.2). 라벨이 의미를 전달하고 아이콘은 보조(aria-hidden)
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
@@ -14,7 +13,6 @@ export const TONES = [
 ] as const;
 export type Tone = (typeof TONES)[number];
 
-/** 톤 → 토큰 클래스 (hex·기본 팔레트 없음) */
 export const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-tone-neutral-bg text-tone-neutral-fg',
   brand: 'bg-tone-brand-bg text-tone-brand-fg',

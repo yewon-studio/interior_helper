@@ -1,6 +1,3 @@
-// CL-06 메모 (D3) — REQ-200, REQ-201. 고객은 본인이 쓴 요청만 (POL-018)
-// 2026-11 새 디자인: 기본은 대화창 (메모 · 정정 · 디자이너 답을 시간 순 말풍선 + 아래 입력줄).
-// 예전 목록(검색 · 상태 필터)은 ?view=list 로 그대로 남긴다 (오래된 메모 찾기)
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Plus } from 'lucide-react';
@@ -40,7 +37,6 @@ export default async function PortalRequestListPage({ params, searchParams }: Pr
   const access = await requireProjectAccess(project, ['customer']);
   const ctx = await getAccessContext();
   const sp = await searchParams;
-  // 검색 · 필터 · 더 보기 값이 있으면 목록으로 (목록 화면의 GET 폼이 view 를 따로 싣지 않아도 목록에 머문다)
   const listMode = sp.view === 'list' || !!sp.q || !!sp.status || !!sp.size;
   if (!listMode) {
     const [t, { items: memos, hasMore }, targets] = await Promise.all([

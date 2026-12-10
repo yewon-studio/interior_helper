@@ -3,7 +3,7 @@ import { areaLabelSchema, portfolioSettingsSchema, weeksBetween } from './schema
 
 describe('weeksBetween (공사 기간 자동 계산)', () => {
   it('시작·끝 포함, 주 단위 올림', () => {
-    expect(weeksBetween('2026-09-20', '2026-11-20')).toBe(9); // 62일
+    expect(weeksBetween('2026-09-20', '2026-11-20')).toBe(9);
     expect(weeksBetween('2026-11-01', '2026-11-07')).toBe(1);
     expect(weeksBetween('2026-11-01', '2026-11-08')).toBe(2);
   });

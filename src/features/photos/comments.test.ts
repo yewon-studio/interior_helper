@@ -1,4 +1,3 @@
-// D-34 · CU-07 사진 댓글 — 저장(고객 댓글 · 디자이너 답글) · 권한 · 고객별 대화 묶음
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake, NotFoundSignal } from '@/features/requests/testing';
 

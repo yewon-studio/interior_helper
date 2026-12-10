@@ -1,4 +1,3 @@
-// FW-04 현장 일정 (F2, 보기만) — 날짜·시간·내용
 import { DateText } from '@/shared/ui/date-text';
 import { timeRange } from '../lib/time';
 import type { FieldScheduleItem } from '../types';

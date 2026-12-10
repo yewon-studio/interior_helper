@@ -1,4 +1,3 @@
-// src/features/core/components/app-shell.tsx (A · TASK-003) — 영역 공통 셸: 상단바(로고·D1 메뉴·알림·설정·계정) + 모바일 하단 탭
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Bell, Settings } from 'lucide-react';
@@ -26,14 +25,12 @@ export async function AppShell({
   brand: string;
   navItems: NavItem[];
   tabItems: NavItem[];
-  /** 없으면 알림 종을 그리지 않는다 (사이트 관리 영역은 앱 알림이 없다) */
   notificationsHref?: string;
   unread: number;
   settingsHref?: string;
   displayName: string;
   canSwitchArea: boolean;
   brandExtra?: ReactNode;
-  /** 알림 종 왼쪽에 놓는 추가 버튼 (예: 업체 영역의 '내 홈페이지') */
   headerExtra?: ReactNode;
   children: ReactNode;
 }) {

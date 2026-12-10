@@ -1,4 +1,3 @@
-// FW-00 내 현장 카드 (F1) — 현장 이름·업체·주소·배정 기간·오늘 일정, 카드에서 현장 탭과 사진으로 바로 간다
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { CalendarDays, Camera, MapPin } from 'lucide-react';

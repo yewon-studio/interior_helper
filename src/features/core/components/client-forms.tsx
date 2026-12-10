@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/client-forms.tsx (A · TASK-013) — 고객 카드 등록·수정 Sheet, 프로젝트 연결
 import { useActionState, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -67,7 +66,6 @@ export function ClientCreateSheet({ companySlug }: { companySlug: string }) {
   const t = useTranslations();
   const [state, action] = useActionState(createClient, null);
   const [id] = useState(() => crypto.randomUUID());
-  // D-02: 열림 상태를 ?mode=new 와 동기화 — 빈 화면 '생성' 링크·버튼·새로고침 모두 같은 상태
   const [mode, setMode] = useSearchParamState('mode');
   const open = mode === 'new';
   const fe = state && !state.ok ? state.error.fieldErrors : undefined;

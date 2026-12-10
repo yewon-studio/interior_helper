@@ -1,4 +1,3 @@
-// PM-65 미리보기 · 목록 — 공개 목록(PUB-10)과 같은 컴포넌트(슬라이드 + 업체가 고른 사례 배열), 링크만 미리보기 주소, 비공개 카드에 배지
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -24,7 +23,6 @@ export default async function PortfolioPreviewPage({
   if (!data) notFound();
   const slug = data.company.slug;
   const drafts = new Set(data.works.filter((w) => w.status === 'draft').map((w) => w.id));
-  // 사례가 하나도 없으면 같은 틀에 견본 칸을 깔아, 처음 들어온 업체도 완성 모습(배열·색·글꼴)을 바로 본다. 미리보기 전용
   const empty = data.works.length === 0;
   const t = await getTranslations('portfolio.preview.sample');
   const sampleWorks: PublicWorkCard[] = SAMPLE_SPACES.map((spaces, i) => ({
@@ -88,7 +86,6 @@ export default async function PortfolioPreviewPage({
   );
 }
 
-/** 견본 칸 6개 — 공간 필터·평형|기간 줄까지 실제와 같은 모양이 나오게 값만 채운다 */
 const SAMPLE_SPACES: PublicWorkCard['spaces'][] = [
   ['living', 'kitchen'],
   ['bedroom'],

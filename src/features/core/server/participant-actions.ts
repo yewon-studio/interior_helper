@@ -1,6 +1,4 @@
 'use server';
-// src/features/core/server/participant-actions.ts (A · TASK-007·015) — 참여자 배정·초대 링크·기간·회수·확정권 (REQ-003·018·051)
-// 초대 링크: 토큰 32바이트 → DB 에는 SHA-256 만, 화면에 한 번만 표시 (POL-008). 토큰 원문은 저장·로그 금지
 import { createHash, randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -33,7 +31,6 @@ function revalidateSettings(slug: string, projectId: string) {
 
 export type InviteLink = { link: string; expiresAt: string };
 
-// ── REQ-003 고객·시공팀 초대 링크 (편집자) ─────────────────────────────
 export async function createProjectInvite(
   _prev: ActionResult<InviteLink> | null,
   form: FormData,
@@ -67,7 +64,6 @@ export async function createProjectInvite(
   return ok({ link: `${appOrigin()}${routes.invite(token)}`, expiresAt: data.expires_at });
 }
 
-// ── REQ-051 업체 구성원 초대 (PM = owner/manager, manager = owner — RLS 가 판정) ─────
 export async function createMemberInvite(
   _prev: ActionResult<InviteLink> | null,
   form: FormData,
@@ -100,10 +96,6 @@ export async function createMemberInvite(
   return ok({ link: `${appOrigin()}${routes.invite(token)}`, expiresAt: data.expires_at });
 }
 
-/**
- * 대기 중 초대 폐기 — A-04: RLS(invitations_update) 와 별도로 앱에서 먼저 권한을 본다 (P-02 이중 검증)
- * 프로젝트 초대 = 그 프로젝트 편집자, 업체 구성원 초대 = 그 업체 owner/manager. 아니면 존재 숨김 NOT_FOUND.
- */
 export async function revokeInvite(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(inviteRevokeSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -120,7 +112,6 @@ export async function revokeInvite(raw: unknown): Promise<ActionResult<null>> {
     .maybeSingle();
   if (readError) return dbFail('invite.revoke.read_failed', readError, { objectId: v.inviteId });
   if (!inv) return fail('NOT_FOUND');
-  // 화면이 넘긴 projectId 와 실제 초대 범위가 다르면 거부 (다른 화면에서 온 요청)
   if ((inv.project_id ?? null) !== (v.projectId ?? null)) return fail('NOT_FOUND');
 
   let slug: string | undefined;
@@ -150,7 +141,6 @@ export async function revokeInvite(raw: unknown): Promise<ActionResult<null>> {
   return ok(null);
 }
 
-// ── REQ-018 PM 배정 (업체 구성원만, DB pm_must_be_member) ─────────────────
 export async function assignPm(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(assignPmSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -168,9 +158,6 @@ export async function assignPm(raw: unknown): Promise<ActionResult<null>> {
     invited_by: ctx.userId,
   });
   if (error?.code === '23505') {
-    // 이미 배정(또는 회수된 배정) → 회수를 풀어 다시 유효하게.
-    // A-10: 만료된 기간이 남아 있으면 "성공"인데 접근 불가 → 기간도 비운다(PM 은 상시).
-    //       영향 행 0(RLS 거부·행 없음)이면 성공으로 보이지 않게 NOT_FOUND.
     const { data: row, error: e2 } = await supabase
       .from('project_participants')
       .update({ revoked_at: null, valid_from: null, valid_until: null })
@@ -188,7 +175,6 @@ export async function assignPm(raw: unknown): Promise<ActionResult<null>> {
   return ok(null);
 }
 
-/** 기간·확정권 수정 (확정권은 고객만 — DB CHECK) */
 export async function updateParticipant(
   _prev: ActionResult<{ version: number }> | null,
   form: FormData,
@@ -206,7 +192,6 @@ export async function updateParticipant(
     .eq('project_id', v.projectId)
     .maybeSingle();
   if (!row) return fail('NOT_FOUND');
-  // 고객 · 시공팀 이름 (프로필은 본인 행만 열려 있어 RPC 로만 바꾼다 — 같은 이름이면 그대로)
   if (v.displayName !== undefined && row.role !== 'pm') {
     const { error: nameError } = await supabase.rpc('update_participant_name', {
       p_project: v.projectId,
@@ -233,7 +218,6 @@ export async function updateParticipant(
   return ok({ version: data.version });
 }
 
-/** 회수 (즉시 차단 — 다음 요청부터 RLS 가 막는다) */
 export async function revokeParticipant(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(participantRevokeSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -255,7 +239,6 @@ export async function revokeParticipant(raw: unknown): Promise<ActionResult<null
   return ok(null);
 }
 
-// ── REQ-051 구성원 역할 변경·제거 (owner 만 — RLS, 소유자 행 불변 — 트리거) ───────
 export async function changeMemberRole(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(memberRoleSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -302,11 +285,6 @@ export async function removeMember(raw: unknown): Promise<ActionResult<null>> {
   return ok(null);
 }
 
-/**
- * D-17: 이 업체에서의 고객·시공팀 접근 일괄 회수. 계정 자체는 그대로 둔다
- * (다른 업체 프로젝트에도 참여할 수 있으므로 계정 정지 대신 이 업체 배정만 회수).
- * 디자이너 세션으로 update — RLS(participants_update = 편집 가능한 프로젝트)가 범위를 다시 제한한다.
- */
 export async function revokeCompanyAccess(
   raw: unknown,
 ): Promise<ActionResult<{ revoked: number }>> {

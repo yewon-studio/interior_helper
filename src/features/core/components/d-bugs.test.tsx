@@ -1,4 +1,3 @@
-// 디자이너 페이지 1단계 — D-01 로그인 실패 후 입력 유지·칸 표시 / D-02 빈 화면 '생성' 링크(?mode=new)로 Sheet 열림
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { act, cleanup, render, screen } from '@testing-library/react';

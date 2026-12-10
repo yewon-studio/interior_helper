@@ -1,4 +1,3 @@
-// src/features/admin/components/SearchForm.tsx — 목록 검색 (GET ?q=). 서버 컴포넌트, 자바스크립트 없이 동작
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';

@@ -1,6 +1,3 @@
-// src/app/app/[company]/projects/[project]/layout.tsx (A · TASK-003, REQ-012) — PM-02 프로젝트 컨테이너: 헤더·탭·전환
-// B·C 는 탭 page.tsx 만 만든다 (integration.ts 2장). 권한 없거나 없는 프로젝트 → 404 (존재 숨김)
-// 프로젝트를 바꾸면 key 로 하위 트리를 새로 그려 이전 프로젝트의 목록·필터·선택이 남지 않게 한다 (02 문서 4장)
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -24,7 +21,7 @@ export default async function ProjectLayout({
   const { company, project: projectId } = await params;
   const staff = await requireCompanyStaff(company);
   const access = await requireProjectAccess(projectId, ['editor']);
-  if (access.companyId !== staff.companyId) notFound(); // 다른 업체 경로로 들어온 경우
+  if (access.companyId !== staff.companyId) notFound();
   const slug = access.companySlug;
   const [project, switcher, t] = await Promise.all([
     getProject(projectId),

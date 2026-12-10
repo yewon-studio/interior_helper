@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/UserActions.tsx — 계정 한 줄의 처리 버튼 (A5): 정지·해제, 재설정 링크, 익명화
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';

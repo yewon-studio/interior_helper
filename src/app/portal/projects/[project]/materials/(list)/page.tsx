@@ -1,4 +1,3 @@
-// CL-05 자재 목록 (고객, D3) — 공개분만 (RLS) · REQ-110
 import { getTranslations } from 'next-intl/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';

@@ -1,4 +1,3 @@
-// 목록 머리(PortfolioIntro)와 사례 상세 머리(PortfolioWorkHead) — 브랜드 화면: 큰 세리프 제목, 넓은 여백
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
@@ -26,8 +25,7 @@ export function PortfolioIntro({ company }: { company: PortfolioCompany }) {
         className={cn(serif, 'text-[32px] leading-tight md:text-[52px] md:leading-[1.2]')}
       >
         {company.titleLogo && !company.logoHidden && company.logoPath ? (
-          // 큰 제목 자리에 로고 이미지 — 이름은 alt 로 읽힘 (h1 은 그대로)
-          // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소(로고 공개용 사본)
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={publicImageUrl(company.logoPath)}
             alt={company.name}
@@ -96,7 +94,6 @@ export function PortfolioWorkHead({
             {work.title}
           </h1>
         </div>
-        {/* 숫자 → 단위 순서로 읽히게 (화면 읽기: "32 평, 9 주 공사") */}
         {stats.length ? (
           <ul
             className="border-foreground grid grid-cols-3 border-t pt-4"

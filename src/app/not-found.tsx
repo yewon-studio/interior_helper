@@ -1,4 +1,3 @@
-// src/app/not-found.tsx (A · REQ-012) — SYS-404 없음·권한 없음(존재 숨김). 다른 프로젝트로 묵시 이동하지 않는다
 import { getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { NotFoundState } from '@/shared/ui/states';

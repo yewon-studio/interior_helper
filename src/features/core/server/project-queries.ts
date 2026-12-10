@@ -1,4 +1,3 @@
-// src/features/core/server/project-queries.ts (A · TASK-005·006·009) — 조회 (Server Component 에서 호출). snake→camel 변환은 여기서만
 import 'server-only';
 import { cache } from 'react';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -69,13 +68,10 @@ export interface ProjectListFilter {
   cursor?: string;
 }
 
-/** PM-01: 편집 가능한 프로젝트만 (RLS can_edit_project) — REQ-010 */
 export async function listProjects(
   companyId: string,
   filter: ProjectListFilter,
 ): Promise<{ items: ProjectListItem[]; nextCursor: string | null; error: boolean }> {
-  // A-05: 편집 범위를 쿼리에 넣는다 (limit 뒤에 거르면 pm 의 페이지가 짧거나 비고 커서가 끊긴다)
-  // RLS 는 편집·고객 열람을 합쳐 보여 주므로 pm 은 유효 배정 id 로 좁힌다. owner/manager 는 업체 전체.
   const scope = await editableScope(companyId);
   if (scope.kind === 'none') return { items: [], nextCursor: null, error: false };
   const supabase = await createServerSupabase();
@@ -119,12 +115,8 @@ export async function listProjects(
   };
 }
 
-export type EditableScope =
-  | { kind: 'all' } // owner/manager — 업체 전체
-  | { kind: 'ids'; ids: string[] } // pm — 유효 배정분 (1개 이상)
-  | { kind: 'none' }; // 구성원 아님 또는 배정 없음
+export type EditableScope = { kind: 'all' } | { kind: 'ids'; ids: string[] } | { kind: 'none' };
 
-/** 내 편집 범위 (업체 owner/manager = 전체, pm = 유효 배정분). 쿼리 조건으로 쓴다 */
 export const editableScope = cache(async (companyId: string): Promise<EditableScope> => {
   const supabase = await createServerSupabase();
   const { data: auth } = await supabase.auth.getUser();
@@ -157,7 +149,6 @@ export const editableScope = cache(async (companyId: string): Promise<EditableSc
   return ids.length ? { kind: 'ids', ids } : { kind: 'none' };
 });
 
-/** 내가 편집할 수 있는 프로젝트 id (업체 owner/manager = 전체, pm = 유효 배정분) */
 export const editableProjectIds = cache(async (companyId: string): Promise<Set<string>> => {
   const scope = await editableScope(companyId);
   if (scope.kind === 'none') return new Set();
@@ -167,7 +158,6 @@ export const editableProjectIds = cache(async (companyId: string): Promise<Set<s
   return new Set((all ?? []).map((p) => p.id));
 });
 
-/** PM-01 요약 수치 — 목록과 같은 권한 범위 (REQ-010) */
 export async function projectStatusCounts(
   companyId: string,
 ): Promise<Record<ProjectStatus, number> | null> {
@@ -184,7 +174,6 @@ export async function projectStatusCounts(
   return counts;
 }
 
-/** 프로젝트 하나 (RLS 가 볼 수 있을 때만) */
 export const getProject = cache(async (projectId: string): Promise<ProjectDetail | null> => {
   const supabase = await createServerSupabase();
   const { data } = await supabase
@@ -195,7 +184,6 @@ export const getProject = cache(async (projectId: string): Promise<ProjectDetail
   return data ? toDetail(data as ProjectRow) : null;
 });
 
-/** CT: ProjectHeaderData (integration.ts 2장) */
 export async function getProjectHeader(projectId: string): Promise<ProjectHeaderData | null> {
   const p = await getProject(projectId);
   if (!p) return null;
@@ -210,7 +198,6 @@ export async function getProjectHeader(projectId: string): Promise<ProjectHeader
   };
 }
 
-/** 헤더 프로젝트 전환 목록 (보관 제외, 최근 50개) — A-05: 편집 범위를 쿼리에 넣는다 */
 export async function listSwitcherProjects(
   companyId: string,
 ): Promise<{ id: string; name: string }[]> {
@@ -227,7 +214,6 @@ export async function listSwitcherProjects(
   return (data ?? []).map((p) => ({ id: p.id, name: p.name }));
 }
 
-/** CL-01: 초대된 공개 프로젝트만, 업체명으로 묶음 (REQ-015, POL-004) */
 export async function listPortalProjects(
   projectIds: string[],
 ): Promise<{ companyId: string; companyName: string; projects: ProjectListItem[] }[] | null> {
@@ -271,7 +257,6 @@ export async function listPortalProjects(
   }));
 }
 
-/** 업체 기본 정보 (헤더 표시용) */
 export const getCompanyBasics = cache(async (companyId: string) => {
   const supabase = await createServerSupabase();
   const { data } = await supabase

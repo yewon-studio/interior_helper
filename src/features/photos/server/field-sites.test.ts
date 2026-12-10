@@ -1,4 +1,3 @@
-// DB-05 후속 — 시공팀 현장 목록은 projects 테이블이 아니라 RPC field_projects() 로만 읽는다
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/requests/testing';
 import type { AccessContext } from '@/shared/contracts/integration';

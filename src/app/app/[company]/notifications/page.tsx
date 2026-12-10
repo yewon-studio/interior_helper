@@ -1,4 +1,3 @@
-// src/app/app/[company]/notifications/page.tsx (A · TASK-010) — PM-50 알림
 import { requireCompanyStaff } from '@/features/core';
 import { NotificationsView } from '@/features/core/components/notifications-view';
 import { routes } from '@/shared/contracts/routes';

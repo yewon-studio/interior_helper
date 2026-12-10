@@ -1,4 +1,3 @@
-// PM-08 프로젝트 일정 (D3) — 월간(일요일 시작) + 타임라인, 모바일 주간 목록 (REQ-230, REQ-231)
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -42,7 +41,6 @@ export default async function PmSchedulePage({ params, searchParams }: Props) {
   const [events, period, relatedOptions, timelineEvents] = await Promise.all([
     listEventsInRange([project], grid[0]![0]!, grid[grid.length - 1]![6]!, opts),
     getProjectPeriod(project),
-    // C-08: 관련 항목 선택지(5쿼리)는 등록 Sheet 가 열렸을 때(?mode=new)만 읽는다
     firstParam(sp, 'mode') === 'new' ? loadRelatedChoices(access.companyId) : NO_RELATED_CHOICES,
     state.view === 'timeline' ? listProjectEvents(project, opts) : Promise.resolve([]),
   ]);

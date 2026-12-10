@@ -1,4 +1,3 @@
-// 모바일 주간 목록 (02 문서 6.4: 모바일은 월간 대신 주간 목록) — md 미만
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCalendarDate, type DateLocale } from '@/shared/lib/dates';

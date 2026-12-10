@@ -1,5 +1,3 @@
-// 관리자 미리보기 조회 — 직원 권한(RLS: is_company_staff)으로 표를 직접 읽어 공개 화면과 같은 모양으로 만든다.
-// 공개 RPC 와 달리 비공개(초안) 사례·공개 꺼짐 상태에서도 보인다. 화면에 '미리보기' 띠를 반드시 함께 그린다.
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import {
@@ -176,7 +174,6 @@ export async function getPortfolioPreview(companyId: string) {
       status: w.status,
     };
   });
-  // 메인 사진 보드 — 공개 RPC 와 같은 규칙(슬라이드 / 사례 + '사례에도' 켠 슬라이드)
   const { data: mains } = await supabase
     .from('portfolio_main_photos')
     .select('zone, also_case, path, thumb_path, width, height, caption')
@@ -236,7 +233,6 @@ export async function getPortfolioPreviewWork(
   };
 }
 
-/** 업체 관리 화면 위쪽 메뉴의 '내 홈페이지' 버튼용 — 공개 여부만 (직원 권한 RLS) */
 export async function getPortfolioPublicState(companyId: string): Promise<boolean> {
   const supabase = await createServerSupabase();
   const { data } = await supabase

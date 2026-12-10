@@ -1,4 +1,3 @@
-// SEC-02: 재설정 링크(/auth/confirm) 세션만 새 비밀번호를 정할 수 있다 — 일반 로그인 세션은 FORBIDDEN, 1회 성공 후 재사용 불가
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '@/shared/lib/rate-limit';
 
@@ -24,7 +23,6 @@ import { resetPassword } from './server/session-actions';
 const NOW = 1_791_851_394;
 const USER = '00000000-0000-4000-8000-0000000000a1';
 
-/** 상태를 가진 auth 대역: signInWithPassword 가 성공하면 세션 amr 이 password 로 바뀐다 */
 function authStub(
   initialAmr: unknown,
   opts: { updateError?: boolean; reloginError?: boolean } = {},
@@ -87,7 +85,7 @@ describe('SEC-02 hasRecoveryAmr (순수 판정)', () => {
         NOW,
       ),
     ).toBe(false);
-    expect(hasRecoveryAmr({ amr: ['otp'] }, NOW)).toBe(false); // 시각 없는 RFC 8176 형식
+    expect(hasRecoveryAmr({ amr: ['otp'] }, NOW)).toBe(false);
     expect(hasRecoveryAmr({ amr: [{ method: 'otp', timestamp: NOW + 3600 }] }, NOW)).toBe(false);
     expect(hasRecoveryAmr({}, NOW)).toBe(false);
     expect(hasRecoveryAmr(null, NOW)).toBe(false);
@@ -123,7 +121,6 @@ describe('SEC-02 resetPassword', () => {
       password: 'N3w-passw0rd!x',
     });
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'others' });
-    // 같은 브라우저에서 다시 시도 → 세션이 password 로 바뀌어 증명이 소모됨
     expect(await run(form('An0ther-passw0rd!'))).toEqual({
       ok: false,
       error: { code: 'FORBIDDEN' },

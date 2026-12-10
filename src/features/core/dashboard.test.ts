@@ -1,4 +1,3 @@
-// PM-00 대시보드 계산 도우미 — 주(일~토) · 공사 기간 진행률 · 탭 파싱
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/lib/supabase/server', () => ({ createServerSupabase: vi.fn() }));
@@ -13,7 +12,7 @@ describe('PM-00 대시보드 도우미', () => {
   });
 
   it('weekOf 는 전체 캘린더와 같은 일~토 주를 돌려준다', () => {
-    const w = weekOf('2026-11-12'); // 목요일
+    const w = weekOf('2026-11-12');
     expect(w).toHaveLength(7);
     expect(w[0]).toBe('2026-11-08');
     expect(w[6]).toBe('2026-11-14');

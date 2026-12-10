@@ -1,6 +1,4 @@
 'use client';
-// 사진 끌어 놓기 영역 — 감싼 곳에 파일을 끌어다 놓으면 onFiles 로 넘긴다 (버튼 선택과 같은 처리기를 쓴다)
-// 파일이 아닌 것(글자·이미지 끌기)은 무시하고, imagesOnly 면 사진이 아닌 파일은 걸러낸다.
 import { useState, type DragEvent, type ElementType, type HTMLAttributes } from 'react';
 import { cn } from '@/shared/lib/utils';
 
@@ -21,7 +19,6 @@ export function FileDropArea({
   onFiles: (files: FileList) => void;
   disabled?: boolean;
   imagesOnly?: boolean;
-  /** 끌어 올렸을 때 영역 위에 보이는 안내 글 */
   hint?: string;
   as?: ElementType;
 } & HTMLAttributes<HTMLElement>) {
@@ -39,7 +36,7 @@ export function FileDropArea({
   };
   const onDrop = (e: DragEvent<HTMLElement>) => {
     if (!hasFiles(e)) return;
-    e.preventDefault(); // 영역 밖 기본 동작(브라우저가 사진을 열어 버림) 방지
+    e.preventDefault();
     setOver(false);
     if (disabled) return;
     let list = e.dataTransfer.files;
@@ -51,9 +48,7 @@ export function FileDropArea({
           const dt = new DataTransfer();
           keep.forEach((f) => dt.items.add(f));
           list = dt.files;
-        } catch {
-          /* 오래된 브라우저: 걸러내지 않고 그대로 넘긴다 (받는 쪽이 다시 검사) */
-        }
+        } catch {}
       }
     }
     if (list.length) onFiles(list);

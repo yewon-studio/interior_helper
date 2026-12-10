@@ -1,6 +1,4 @@
 'use client';
-// src/features/core/components/company-sidebar.tsx (A) — 업체 영역 왼쪽 메뉴 (PC·태블릿 ≥768px, 25번 시안)
-// 위: 알림·답할 요청 / 가운데: 대시보드·프로젝트·고객·캘린더·변경이력 / 진행 중 프로젝트 바로가기 / 아래: 홈페이지·설정·계정
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -25,7 +23,6 @@ import { cn } from '@/shared/lib/utils';
 import { withQuery } from '../url';
 import { AccountMenu } from './account-menu';
 
-/** 바로가기에 펼치는 프로젝트 탭 (개요·설정은 프로젝트 이름을 누르면 열린다) */
 const SHORTCUT_TABS = [
   'designs',
   'materials',
@@ -113,7 +110,6 @@ export function CompanySidebar(p: SidebarProps) {
   const t = useTranslations();
   const home = routes.app.home(p.slug);
   const projectsBase = routes.app.projects(p.slug);
-  // 지금 보고 있는 프로젝트는 저절로 펼친다. 사용자가 누르면 그 프로젝트를 펼친다
   const current = p.activeProjects.find((x) => under(pathname, `${projectsBase}/${x.id}`))?.id;
   const [opened, setOpened] = useState<string | null>(null);
   const openId = opened ?? current ?? null;

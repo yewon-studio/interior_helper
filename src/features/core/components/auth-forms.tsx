@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/auth-forms.tsx (A · TASK-004·008·015) — 로그인·업체 가입·초대 수락·비밀번호 재설정 폼
 import { useActionState, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Input } from '@/shared/ui/input';
@@ -19,16 +18,13 @@ type Errs = Record<string, string[]> | undefined;
 const fieldErrors = (s: ActionResult<never> | null): Errs =>
   s && !s.ok ? s.error.fieldErrors : undefined;
 
-// ── AUTH-01 ─────────────────────────────────────────────────────────
 export function LoginForm({ next }: { next?: string }) {
   const t = useTranslations('auth');
   const [state, action] = useActionState(login, null);
   const fe = fieldErrors(state);
   const code = state && !state.ok ? state.error.code : null;
-  // D-01: 제출 후에도 입력값 유지(React 폼 액션은 제출 뒤 비제어 입력을 비움)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  // 인증 실패는 어느 칸이 틀렸는지 알리지 않고 두 칸을 함께 표시(계정 존재 노출 방지, REQ-002)
   const authFailed = code === 'UNAUTHENTICATED' ? true : undefined;
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
@@ -83,7 +79,6 @@ export function LoginForm({ next }: { next?: string }) {
   );
 }
 
-// ── AUTH-02 (REQ-001) ───────────────────────────────────────────────
 export function SignupForm() {
   const t = useTranslations('auth');
   const tc = useTranslations('common');
@@ -202,7 +197,6 @@ export function SignupForm() {
   );
 }
 
-// ── AUTH-03 (REQ-004) ───────────────────────────────────────────────
 export function InviteNewAccountForm({ token }: { token: string }) {
   const t = useTranslations('auth');
   const [state, action] = useActionState(acceptInvitationWithNewAccount, null);
@@ -288,7 +282,6 @@ export function InviteAcceptButton({ token }: { token: string }) {
   );
 }
 
-// ── AUTH-04 (REQ-005) ───────────────────────────────────────────────
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
   const [state, action] = useActionState(resetPassword, null);
@@ -334,7 +327,6 @@ export function ResetPasswordForm() {
   );
 }
 
-// ── AUTH-06 첫 로그인 비밀번호 변경 (D-15) ─────────────────────────────
 export function FirstPasswordForm() {
   const t = useTranslations('auth');
   const [state, action] = useActionState(completeFirstPassword, null);

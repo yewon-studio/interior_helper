@@ -1,4 +1,3 @@
-// PM-04 / CL-04 도안 목록 (REQ-100) — 같은 컴포넌트 + viewer.as 로 표시 차이
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -20,7 +19,6 @@ import {
 import { groupBySpace } from '@/features/designs/lib/order';
 import type { DesignListItem } from '@/features/designs/types';
 
-/** D-26·D-28: 공간별 묶음 — 규칙은 lib/order.ts (목록·순서 저장 공통) */
 export { groupBySpace };
 
 export async function DesignList({
@@ -32,7 +30,6 @@ export async function DesignList({
   items: DesignListItem[];
   viewer: ProjectAccess;
   emptyAction?: ReactNode;
-  /** CU-04: 도안별 메모 수 (고객 화면이 넘긴다 — 없으면 표시 안 함) */
   memoCounts?: Record<string, number>;
 }) {
   const t = await getTranslations('designs');
@@ -89,7 +86,7 @@ export async function DesignList({
                   >
                     <div className="bg-muted aspect-[16/10] overflow-hidden rounded-sm">
                       {d.previewFileId ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302)
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={routes.file(d.previewFileId)}
                           alt=""
@@ -115,7 +112,6 @@ export async function DesignList({
                           label={d.isPublic ? tc('visibility.public') : tc('visibility.private')}
                         />
                       ) : null}
-                      {/* 고객 화면에는 미확정 배지를 그리지 않는다 (04 문서 B 주의) */}
                       {editor || d.confirmState !== 'none' ? (
                         <ConfirmStateBadge
                           state={d.confirmState}

@@ -1,4 +1,3 @@
-// 02 문서 7.2 상태 배지 — 라벨+아이콘으로 의미 전달 (색만 쓰지 않음)
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { StatusBadge } from './status-badge';

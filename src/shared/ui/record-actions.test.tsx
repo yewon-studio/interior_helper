@@ -1,4 +1,3 @@
-// P3 UI 표준 — ArchiveToggle(보관은 확인, 복원은 즉시) · PublishToggle(role=switch, 공개 전 확인)
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

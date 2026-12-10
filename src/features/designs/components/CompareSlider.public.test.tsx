@@ -1,4 +1,3 @@
-// CR-PF-04: 공개용 사본(src)·고정 비교(fixedPair)·라벨 — 기존 동작(fileId)은 CompareSlider.test.tsx 가 그대로 지킨다
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

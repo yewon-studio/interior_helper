@@ -1,4 +1,3 @@
-// PM-19 견적 상세 (D4, ?v=N) — REQ-131·132·133
 import { requireEditorIn } from '@/features/designs/server/access';
 import { parseVersionNo } from '@/features/estimates/schema';
 import { getEstimate } from '@/features/estimates/server/queries';

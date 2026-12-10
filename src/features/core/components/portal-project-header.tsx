@@ -1,5 +1,3 @@
-// src/features/core/components/portal-project-header.tsx (A) — 고객 프로젝트 머리 (2026-11 새 디자인, 메인페이지와 같은 짜임)
-// 작은 영문 이름표 → 큰 공사 이름 + 진행 상태 → 주소. 공사 기간 · 현재 공정은 홈의 '공사 진행' 칸 한 곳에만 둔다 (중복 제거)
 import { MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ProjectHeaderData } from '@/shared/contracts/integration';

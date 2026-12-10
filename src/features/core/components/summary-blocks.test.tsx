@@ -1,4 +1,3 @@
-// CU-06 고객 홈 '최근 업데이트' — 고객에게 요청은 '메모'로, 담당자 개요는 그대로 '요청'
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

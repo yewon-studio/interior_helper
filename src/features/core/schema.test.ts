@@ -1,4 +1,3 @@
-// TC-001·TC-004·TC-011·TC-018 입력 검증 (DB CHECK 와 같은 길이·형식) — 정상·예외
 import { describe, expect, it } from 'vitest';
 import {
   passwordSchema,

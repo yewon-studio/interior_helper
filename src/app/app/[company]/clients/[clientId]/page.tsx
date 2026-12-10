@@ -1,5 +1,3 @@
-// src/app/app/[company]/clients/[clientId]/page.tsx (A · TASK-013, REQ-020·021·A-11·DB-08) — PM-21 고객 카드 상세
-// 관련 프로젝트 선택 → PM-03 (TR-06). 고객 아래에 도안·요청·일정을 복제하지 않는다
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -28,10 +26,9 @@ export default async function ClientDetailPage({
   const { company, clientId } = await params;
   const staff = await requireCompanyStaff(company);
   if (!isUuid(clientId)) notFound();
-  // A-11: 경로 업체의 카드만 — 다른 업체 카드 id 는 404 (존재 숨김)
   const client = await getClient(clientId, staff.companyId);
   if (!client) notFound();
-  const slug = staff.slug; // A-09: 정규 주소명 (URL 대소문자와 무관)
+  const slug = staff.slug;
   const [projects, linkable, t] = await Promise.all([
     listClientProjects(clientId, staff.companyId),
     listLinkableProjects(staff.companyId),

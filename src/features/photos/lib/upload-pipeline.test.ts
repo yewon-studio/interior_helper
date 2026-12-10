@@ -62,7 +62,6 @@ describe('runUploadItem (REQ-211 · C-T03)', () => {
     expect(h.full.createPhoto).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'photo-1', fileId: 'f1', capturedOn: '2026-10-01' }),
     );
-    // C-07: 버킷은 intent 가 준 값으로 업로드한다
     expect(h.full.upload).toHaveBeenCalledWith(
       'project-files',
       'p/f1.jpg',

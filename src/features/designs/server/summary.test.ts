@@ -1,5 +1,4 @@
 // @vitest-environment node
-// INT-01: 고객 viewer(편집자 세션의 PM-03 미리보기 포함)면 provider 가 공개·미보관 필터를 직접 건다
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 

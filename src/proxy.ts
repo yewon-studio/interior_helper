@@ -1,20 +1,19 @@
-// src/proxy.ts (A) — Next 16: middleware.ts → proxy.ts, Node 런타임
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 function buildCsp(nonce: string): string {
-  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL!; // https://<ref>.supabase.co
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const dev = process.env.NODE_ENV !== 'production';
   return [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? ` 'unsafe-eval'` : ''}`,
-    `style-src 'self' 'unsafe-inline'`, // 컴포넌트 인라인 style 속성(슬라이더 등) 허용
-    `img-src 'self' blob: data: ${supabase}`, // /api/files 302 → 서명 URL, 업로드 미리보기 blob:
-    `font-src 'self'`, // Pretendard dynamic subset (public/fonts) · next/font/google
-    `connect-src 'self' ${supabase}`, // uploadToSignedUrl, PDF 바이트 fetch
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' blob: data: ${supabase}`,
+    `font-src 'self'`,
+    `connect-src 'self' ${supabase}`,
     `media-src 'self' ${supabase}`,
-    `frame-src 'self' ${supabase}`, // 견적 PDF 미리보기
-    `worker-src 'self' blob:`, // pdfjs-dist 워커
+    `frame-src 'self' ${supabase}`,
+    `worker-src 'self' blob:`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -35,13 +34,10 @@ export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = buildCsp(nonce);
 
-  // 요청 헤더에 nonce·CSP 를 실어 보내면 Next 가 프레임워크 스크립트에 nonce 를 붙인다.
-  // 세션 갱신으로 request.cookies 가 바뀌면 다시 복사해야 하므로 함수로 만든다.
   const forward = () => {
     const headers = new Headers(request.headers);
     headers.set('x-nonce', nonce);
     headers.set('Content-Security-Policy', csp);
-    // getAccessContext 가 미로그인 시 routes.login(next) 를 만들 때 쓰는 현재 경로 (표시·복귀용, 권한 판단에 쓰지 않음)
     headers.set('x-pathname', request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.next({ request: { headers } });
   };
@@ -65,10 +61,6 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // createServerClient 와 getClaims 사이에 다른 코드를 넣지 않는다 (세션이 엉뚱하게 끊기는 원인).
-  // 권한 판단·리다이렉트는 하지 않는다 — 각 page/action 의 getAccessContext 가 getUser 로 담당.
-  // getClaims: 세션 갱신(만료 시 refresh → setAll)은 getUser 와 같고, 비대칭 서명(ES256) 토큰은
-  // 프로세스 전역에 캐시된 공개키(JWKS)로 바로 검증해 이동마다 Auth 서버 왕복을 하지 않는다 (성능 개선 ②)
   await supabase.auth.getClaims();
 
   response.headers.set('Content-Security-Policy', csp);

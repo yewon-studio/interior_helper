@@ -1,4 +1,3 @@
-// PUB-10·11 공통 틀 — 공개 포트폴리오 (로그인 없이). 공개가 꺼졌거나 없는 업체는 404 (존재 숨김)
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { PortfolioAccountLink } from '@/features/portfolio/components/PortfolioAccountLink';

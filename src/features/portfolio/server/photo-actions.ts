@@ -1,7 +1,4 @@
 'use server';
-// 직접 올린 사진 (수정1차) — ① 메인 사진 보드(프로젝트와 무관) ② 사례 직접 만들기의 사례 사진
-//  - 브라우저가 줄여 보낸 사진 1장씩(서버 액션 본문 1MB 한도). 서버가 내용으로 형식을 다시 확인하고 메타데이터를 지운 WebP 2장을 만든다
-//  - 공개 버킷 올리기는 service_role 허용 파일(public-copy.ts)에서만, 행 쓰기는 사용자 권한(RLS·트리거)으로
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import sharp from 'sharp';
@@ -29,7 +26,6 @@ function refresh(slug: string, workId?: string) {
   if (workId) revalidatePath(portfolioRoutes.work(slug, workId));
 }
 
-/** FormData 의 file → 내용 확인을 마친 바이트 (형식·크기 검사) */
 async function readPhoto(form: FormData): Promise<ActionResult<Buffer>> {
   const file = form.get('file');
   if (!(file instanceof File) || file.size === 0)
@@ -47,11 +43,8 @@ async function readPhoto(form: FormData): Promise<ActionResult<Buffer>> {
   return ok(bytes);
 }
 
-// ── 메인 사진 보드 ────────────────────────────────────────────────────
-
 const uploadMainSchema = companyRefSchema.extend({ zone: z.enum(MAIN_PHOTO_ZONES) });
 
-/** 사진 1장 올리기 — zone 이 slide·case 면 메인에 바로 보이고, unsorted 는 올려만 둔다 */
 export async function uploadMainPhoto(form: FormData): Promise<ActionResult<{ id: string }>> {
   const parsed = parseInput(uploadMainSchema, {
     companyId: form.get('companyId'),
@@ -101,7 +94,6 @@ export async function uploadMainPhoto(form: FormData): Promise<ActionResult<{ id
   return ok({ id: v.imageId });
 }
 
-/** 구역 옮기기 · '사례에도' 켜고 끄기 · 설명 고치기 */
 export async function updateMainPhoto(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = parseInput(updateMainPhotoSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -118,7 +110,6 @@ export async function updateMainPhoto(raw: unknown): Promise<ActionResult<{ vers
     .maybeSingle();
   if (!cur) return fail('NOT_FOUND');
   const zone = v.zone ?? cur.zone;
-  // '사례에도' 는 슬라이드 사진만 — 구역을 옮기면 끈다
   const alsoCase = zone === 'slide' ? (v.alsoCase ?? cur.also_case) : false;
   if (zone !== cur.zone && zone !== 'unsorted' && cur.zone === 'unsorted') {
     const { count } = await supabase
@@ -138,7 +129,6 @@ export async function updateMainPhoto(raw: unknown): Promise<ActionResult<{ vers
   } = { zone, also_case: alsoCase };
   if (v.caption !== undefined) patch.caption = v.caption;
   if (zone !== cur.zone) {
-    // 새 구역의 맨 뒤로
     const { data: last } = await supabase
       .from('portfolio_main_photos')
       .select('sort_order')
@@ -164,7 +154,6 @@ export async function updateMainPhoto(raw: unknown): Promise<ActionResult<{ vers
   return ok({ version: data.version });
 }
 
-/** 같은 구역 안에서 한 칸 앞/뒤로 — 이웃과 순서값을 맞바꾼다 */
 export async function moveMainPhoto(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(moveMainPhotoSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -192,7 +181,6 @@ export async function moveMainPhoto(raw: unknown): Promise<ActionResult<void>> {
   const i = list.findIndex((p) => p.id === me.id);
   const j = v.direction === 'earlier' ? i - 1 : i + 1;
   if (i < 0 || j < 0 || j >= list.length) return ok(undefined);
-  // 순서값이 같을 수 있어(올린 순서) 한 번에 0..n-1 로 다시 매긴다
   const next = [...list];
   [next[i], next[j]] = [next[j]!, next[i]!];
   for (let k = 0; k < next.length; k++) {
@@ -209,7 +197,6 @@ export async function moveMainPhoto(raw: unknown): Promise<ActionResult<void>> {
   return ok(undefined);
 }
 
-/** 빼기 — 보관 처리하고 공개 버킷에서 지운다 (DB 행은 지우지 않는다: POL-020) */
 export async function archiveMainPhoto(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(mainPhotoRefSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -233,8 +220,6 @@ export async function archiveMainPhoto(raw: unknown): Promise<ActionResult<void>
   return ok(undefined);
 }
 
-// ── 사례 직접 만들기 — 사례 사진 1장 ───────────────────────────────────
-
 const uploadWorkPhotoSchema = z.object({
   companyId: z.uuid(),
   workId: z.uuid(),
@@ -243,7 +228,6 @@ const uploadWorkPhotoSchema = z.object({
   role: z.enum(['gallery', 'before', 'after']),
 });
 
-/** 프로젝트 없이 사례에 사진을 바로 올린다 — 원본(source_file_id)이 없는 공개용 사본만 만든다 */
 export async function uploadWorkPhoto(form: FormData): Promise<ActionResult<{ imageId: string }>> {
   const parsed = parseInput(uploadWorkPhotoSchema, {
     companyId: form.get('companyId'),
@@ -293,7 +277,6 @@ export async function uploadWorkPhoto(form: FormData): Promise<ActionResult<{ im
   return ok({ imageId: d.imageId });
 }
 
-/** 사례 사진을 메인 위 슬라이드에도 쓴다 — 공개 사본을 다시 만들어 슬라이드 구역에 새 사진으로 둔다 (사례 사진은 그대로) */
 export async function copyWorkPhotoToSlide(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = parseInput(workPhotoToSlideSchema, raw);
   if (!parsed.ok) return parsed.result;

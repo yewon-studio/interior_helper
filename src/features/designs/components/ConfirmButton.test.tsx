@@ -1,4 +1,3 @@
-// D-11 / 02 문서 6.5·7.2: 확정 버튼 3상태 + 상태 배지 톤 (none=neutral · confirmed=positive · needs_reconfirm=attention)
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';

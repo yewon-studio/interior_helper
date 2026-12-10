@@ -1,4 +1,3 @@
-// src/app/field/sites/[project]/designs/page.tsx — FW-05 확정 도안 (통합본 7장 F2, 보기만). 담당자가 끄면 404
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { FieldDesignList } from '@/features/field/components/FieldDesignList';

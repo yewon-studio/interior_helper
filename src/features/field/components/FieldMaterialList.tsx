@@ -1,4 +1,3 @@
-// FW-06 확정 자재 (F2, 보기만) — 공간·사양·수량·위치. 단가는 보여 주지 않는다
 import { useTranslations } from 'next-intl';
 import { routes } from '@/shared/contracts/routes';
 import type { FieldMaterial } from '../types';
@@ -21,7 +20,7 @@ function MaterialRow({ material: m }: { material: FieldMaterial }) {
   return (
     <div className="flex gap-3 px-4 py-3">
       {m.imageFileId ? (
-        // eslint-disable-next-line @next/next/no-img-element -- 서명 URL 로 302 되는 권한 검사 경로
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={routes.file(m.imageFileId)}
           alt=""

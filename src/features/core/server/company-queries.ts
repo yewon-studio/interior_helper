@@ -1,4 +1,3 @@
-// src/features/core/server/company-queries.ts (A · TASK-015·016) — 업체 정보·템플릿·저장공간 (PM-61·63·64)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import type { FileKind } from '@/shared/contracts/domain';
@@ -39,9 +38,8 @@ export async function getCompanySettings(companyId: string) {
   };
 }
 
-export const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // Supabase 무료 1GB (NFR-012)
+export const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024;
 
-/** PM-64: 전체 사용량(RPC, manager 전용) + 종류별 합계 */
 export async function getStorageUsage(
   companyId: string,
 ): Promise<{ used: number; byKind: Partial<Record<FileKind, number>> } | null> {

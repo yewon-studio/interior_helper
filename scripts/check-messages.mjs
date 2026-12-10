@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// check-messages.mjs — messages/ko 와 messages/en 의 파일·키 집합이 같은지 검사 (00 헌법 10.4)
 import { readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
 

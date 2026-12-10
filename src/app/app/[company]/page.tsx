@@ -1,6 +1,3 @@
-// src/app/app/[company]/page.tsx (A) — PM-00 업체 첫 화면(대시보드). 로그인 뒤 처음 보이는 화면
-// 2026-11: 헌법 P-11 · REQ-010 · 02 문서 PM-00 에 반영된 업체 첫 화면
-// 데이터는 모두 원본을 호출자 권한(RLS)으로 조회한다 (dashboard-queries.ts)
 import { getTranslations } from 'next-intl/server';
 import { getAccessContext, requireCompanyStaff } from '@/features/core';
 import { DashboardHeader } from '@/features/core/components/dashboard/dashboard-header';

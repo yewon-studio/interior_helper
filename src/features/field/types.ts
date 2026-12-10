@@ -1,9 +1,7 @@
-// 시공팀 열람 도메인 타입 (통합본 7장 F1·F2·F9) — 화면이 쓰는 모양. DB 행 → 이 모양 변환은 lib/mappers.ts
 import type { PageTone } from '@/features/core/page-theme';
 import type { MaterialSpace } from '@/shared/contracts/domain';
 import type { FieldTab } from '@/shared/contracts/screens';
 
-/** FW-00 현장 카드 */
 export interface FieldSiteCard {
   projectId: string;
   companyName: string;
@@ -11,11 +9,9 @@ export interface FieldSiteCard {
   siteAddress: string | null;
   validFrom: string | null;
   validUntil: string | null;
-  /** 오늘 일정 제목 — 일정 탭이 꺼진 현장은 빈 배열 */
   todayEvents: string[];
 }
 
-/** 현장 1곳 머리글 + 켜진 탭 */
 export interface FieldSiteDetail {
   projectId: string;
   companyId: string;
@@ -23,7 +19,6 @@ export interface FieldSiteDetail {
   siteAddress: string | null;
   pageTone: PageTone;
   tabs: FieldTab[];
-  /** 시공팀 사진이 고객에게 바로 공개되는가 (F9) */
   photoAutoPublic: boolean;
 }
 
@@ -51,7 +46,6 @@ export interface FieldDesign {
   previews: FieldDesignPreview[];
 }
 
-/** 확정 자재 — 단가 없음 (F2) */
 export interface FieldMaterial {
   id: string;
   name: string;
@@ -64,7 +58,6 @@ export interface FieldMaterial {
   imageFileId: string | null;
 }
 
-/** 담당자가 프로젝트마다 정하는 시공팀 공개 범위 (기본 모두 꺼짐) */
 export interface FieldAccessSettings {
   showSchedule: boolean;
   showDesigns: boolean;

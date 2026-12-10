@@ -1,4 +1,3 @@
-// src/features/admin/components/UserTable.tsx — 계정 목록 표 (A5). 처리 버튼은 UserActions
 import { useTranslations } from 'next-intl';
 import { DateText } from '@/shared/ui/date-text';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';

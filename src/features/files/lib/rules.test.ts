@@ -62,7 +62,6 @@ describe('B-T01 / REQ-101 도안 원본 형식 검사', () => {
     );
     expect(formatMatches('material_image', 'photo.jpg', sniffFormat(PNG))).toBe(false);
     expect(formatMatches('material_image', 'photo.JPEG', sniffFormat(JPEG))).toBe(true);
-    // 종류별 허용 확장자 밖이면 형식이 맞아도 거절
     expect(formatMatches('estimate_pdf', 'img.png', sniffFormat(PNG))).toBe(false);
   });
 });

@@ -1,4 +1,3 @@
-// PM-05 / CL-05 자재 목록 (REQ-110) — 사양·수량·단가·확정 상태. 고객은 공개분만(RLS)
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
@@ -39,7 +38,7 @@ export async function MaterialList({
             >
               <div className="bg-muted h-16 w-16 shrink-0 overflow-hidden rounded-sm">
                 {m.imageFileId ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302)
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={routes.file(m.imageFileId)}
                     alt=""

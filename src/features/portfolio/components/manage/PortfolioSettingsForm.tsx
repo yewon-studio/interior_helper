@@ -1,5 +1,4 @@
 'use client';
-// PM-65 공개 페이지 설정 — 공개 켜기, 주소 복사·미리보기, 소개·연락처, 분위기 7종, 대표 사례 수(1~6), 사업자 정보
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -34,7 +33,6 @@ import type { ManageSettings } from '@/features/portfolio/server/manage-queries'
 
 const nil = (s: string) => (s.trim() === '' ? null : s.trim());
 
-/** 접고 펼치는 묶음 — 설정이 길어서 한 번에 다 보이지 않게 (닫아도 입력값은 그대로 저장된다) */
 function Group({
   title,
   defaultOpen = false,
@@ -183,7 +181,6 @@ export function PortfolioSettingsForm({
       </FormRow>
 
       <Group title={t('portfolio.manage.group.basic')} defaultOpen>
-        {/* 이름 · 로고 — 이름은 사이트 관리자만 (보기만), 로고는 첨부하면 바로 적용 */}
         <fieldset className="flex flex-col gap-4" data-ui-key="portfolio-settings-identity">
           <legend className="mb-1.5 text-sm font-medium">
             {t('portfolio.manage.identity.title')}
@@ -233,7 +230,6 @@ export function PortfolioSettingsForm({
           />
         </FormRow>
 
-        {/* 작은 문구 — 비우면 기본 문구, '숨기기' 로 칸을 뺀다 ('시공 사례' 제목은 숨길 수 없음) */}
         <fieldset className="flex flex-col gap-3" data-ui-key="portfolio-settings-labels">
           <legend className="mb-1 text-sm font-medium">{t('portfolio.manage.labels.title')}</legend>
           <p className="text-muted-foreground text-meta -mt-1">
@@ -351,7 +347,6 @@ export function PortfolioSettingsForm({
           </div>
         </fieldset>
 
-        {/* 글꼴 — 제목·본문 따로 (PC·휴대폰 같음). 견본은 그 글꼴로 그린다 (설정 페이지가 brandFontClass 를 붙임) */}
         <fieldset className="flex flex-col gap-4" data-ui-key="portfolio-settings-font">
           <legend className="mb-1.5 text-sm font-medium">{t('portfolio.manage.font.title')}</legend>
           {(
@@ -510,7 +505,6 @@ export function PortfolioSettingsForm({
           ) : null}
         </fieldset>
 
-        {/* 시공 사례 배열 — [PC | 휴대폰] 따로. 휴대폰 기본은 'PC와 같게'(null) */}
         <fieldset className="flex flex-col gap-3" data-ui-key="portfolio-settings-layout">
           <legend className="mb-1.5 text-sm font-medium">
             {t('portfolio.manage.layout.title')}
@@ -811,7 +805,6 @@ export function PortfolioSettingsForm({
           </FormRow>
         </fieldset>
 
-        {/* 바닥 칸 — 비운 칸은 공개 페이지에서 안 보인다 */}
         <fieldset
           className="flex flex-col gap-4 border-t pt-5"
           data-ui-key="portfolio-settings-footer"
@@ -987,7 +980,6 @@ export function PortfolioSettingsForm({
   );
 }
 
-/** 배열 선택지 그림 — 갤러리(격자) / 가로 넘김(한 줄 + 진행 막대) / 목록형(넓은 사진 + 한 줄) */
 function LayoutIcon({ kind }: { kind: WorksLayout }) {
   if (kind === 'list')
     return (

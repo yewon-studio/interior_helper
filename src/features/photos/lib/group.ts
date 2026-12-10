@@ -1,4 +1,3 @@
-// 촬영일 기준 묶음 (REQ-210) — 쿼리 정렬(촬영일 desc, nulls last)을 그대로 유지. 순수 함수.
 import type { PhotoItem } from '../types';
 
 export function groupPhotosByDate(
@@ -16,6 +15,5 @@ export function groupPhotosByDate(
     }
     groups[at]!.items.push(item);
   }
-  // 촬영일 없음은 항상 마지막
   return [...groups.filter((g) => g.date !== null), ...groups.filter((g) => g.date === null)];
 }

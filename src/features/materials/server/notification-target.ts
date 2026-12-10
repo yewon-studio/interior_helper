@@ -1,4 +1,3 @@
-// 알림 대상 해석기 — object_type 'materials' (integration.ts 4장). 현재 권한으로 다시 조회, 볼 수 없으면 null
 import 'server-only';
 import type { NotificationTargetResolver } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
@@ -28,5 +27,4 @@ export const resolveMaterialTarget: NotificationTargetResolver = async (
     : { title: data.name, href: routes.portal.material(projectId, data.id), screenId: 'CL-15' };
 };
 
-// CR-INT-01(잠정) 연동 이름 규약 — core 등록부(features/core/notifications/targets.ts)가 이 이름으로 import 한다
 export const notificationTarget = resolveMaterialTarget;

@@ -1,4 +1,3 @@
-// PM-04 도안 목록 (D3) — REQ-100·101. 진행/보관함은 화면 상태(query) — 새 뎁스 아님
 import { getTranslations } from 'next-intl/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';

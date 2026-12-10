@@ -1,5 +1,3 @@
-// ⑨ NextScheduleProvider — 다음 일정 (REQ-234, integration.ts 3장). A 의 개요·고객 홈이 호출.
-// 오늘(KST) 이후 끝나는 일정 중 가장 이른 것부터. 고객은 공개 일정만 (D13). 원본은 schedule_events 하나 (INT-07)
 import 'server-only';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { NextScheduleProvider, SummaryItem } from '@/shared/contracts/integration';
@@ -39,7 +37,6 @@ export const nextScheduleProvider: NextScheduleProvider = {
         kind: 'schedule_events',
         id: e.id,
         title: e.title,
-        // 정렬 기준 = 시작 시각 (KST 달력 값을 오프셋과 함께 ISO 로)
         at: `${e.start_date}T${event.startTime ?? '00:00'}:00+09:00`,
         subtitleKey: 'schedule.summary.when',
         subtitleValues: { date: formatEventWhen(event, locale, { allDay: t('field.allDay') }) },

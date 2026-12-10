@@ -1,9 +1,4 @@
 'use server';
-// 공개 홈페이지 전용 로고 (설정 › 포트폴리오, 전체 관리 단계)
-//  - 첨부: 휴대폰 사진처럼 큰 파일은 브라우저에서 먼저 줄여 보낸다 (서버 액션 본문 1MB 한도) → 여기서 다시 검사
-//  - 받는 형식: PNG·JPG·WebP 만 (SVG 는 스크립트를 품을 수 있어 받지 않음). 메타데이터 지우고 긴 변 640px WebP 로 다시 만든다
-//  - 공개 버킷 `{업체}/logo/{uuid}.webp` 에 새로 올리고(덮어쓰기 없음) 행을 바꾼 뒤 예전 전용 로고를 지운다
-//  - 빼기: 전용 로고를 지우면 회사 정보 로고가 다시 보인다
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import sharp from 'sharp';
@@ -37,7 +32,6 @@ export async function uploadPortfolioLogo(
     return fail('VALIDATION_FAILED', { fieldErrors: { file: ['field.required'] } });
   if (file.size > LOGO_MAX_BYTES) return fail('FILE_TOO_LARGE');
   const bytes = Buffer.from(await file.arrayBuffer());
-  // 확장자·브라우저가 알려 준 형식은 믿지 않고 내용으로 확인
   let format: string | undefined;
   try {
     format = (await sharp(bytes, { limitInputPixels: false }).metadata()).format;
@@ -57,11 +51,9 @@ export async function uploadPortfolioLogo(
     .eq('company_id', companyId)
     .maybeSingle();
 
-  // 공개 버킷 올리기는 service_role 허용 파일(public-copy.ts)에서만 (TC-909)
   const logoPath = await uploadCustomLogo(companyId, v.thumb);
   if (!logoPath) return fail('INTERNAL', { ref: newRef() });
 
-  // 행 쓰기는 사용자 권한(RLS·트리거: 자기 업체 폴더만). 아직 설정을 저장한 적 없으면 행을 만든다
   const { error } = current
     ? await supabase
         .from('company_portfolios')

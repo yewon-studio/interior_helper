@@ -1,5 +1,3 @@
-// src/features/admin/types.ts — 사이트 관리 화면 데이터 (RPC 결과를 화면용 이름으로)
-
 export interface AdminDashboard {
   companies: number;
   users: number;

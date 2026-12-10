@@ -1,9 +1,3 @@
-/**
- * 도메인 열거형·정책 상수 — DB 열거형(supabase/migrations)의 TS 사본 + POL 수치
- * 소유: A · DB 와 다르면 DB 가 원본이다 (TC-908 이 일치 여부를 검사)
- * 생성 타입: src/shared/contracts/database.types.ts (`npm run db:types` 로 생성, 직접 수정 금지)
- */
-
 export const MEMBER_ROLES = ['owner', 'manager', 'pm'] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
 
@@ -18,7 +12,6 @@ export type ConfirmState = (typeof CONFIRM_STATES)[number];
 
 export const REQUEST_STATUSES = ['open', 'in_progress', 'resolved'] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
-/** POL-018: 허용 전환 (편집자만). resolved → in_progress 재개 허용 */
 export const REQUEST_TRANSITIONS: Record<RequestStatus, RequestStatus[]> = {
   open: ['in_progress', 'resolved'],
   in_progress: ['resolved', 'open'],
@@ -35,7 +28,6 @@ export const MATERIAL_SPACES = [
   'utility',
   'common',
   'other',
-  // 수정1차 — 침실·욕실 구분, 드레스룸, 자재 범위(각 침실·전체)
   'bedroom_a',
   'bedroom_b',
   'bedroom_c',
@@ -49,10 +41,6 @@ export const MATERIAL_SPACES = [
 ] as const;
 export type MaterialSpace = (typeof MATERIAL_SPACES)[number];
 
-/**
- * 공간 선택 목록(화면 순서). DB enum 의 옛 값 bedroom·bathroom 은 기존 데이터 표시용으로만 남기고
- * 새로 고르는 목록에는 넣지 않는다.
- */
 export const DESIGN_SPACE_OPTIONS = [
   'entrance',
   'living',
@@ -70,7 +58,6 @@ export const DESIGN_SPACE_OPTIONS = [
   'other',
 ] as const satisfies readonly MaterialSpace[];
 
-/** 자재 공간 목록 = 공간 14개 + 범위(각 침실·공용부·전체) 3개 */
 export const MATERIAL_SPACE_OPTIONS = [
   ...DESIGN_SPACE_OPTIONS.slice(0, -1),
   'all_bedrooms',
@@ -79,7 +66,6 @@ export const MATERIAL_SPACE_OPTIONS = [
   'other',
 ] as const satisfies readonly MaterialSpace[];
 
-/** 옛 값(bedroom·bathroom)을 새 선택 목록에서 어떻게 묶어 보여 줄지 — 공개 필터 칩용 그룹 */
 export const SPACE_GROUPS = {
   bedroom: ['bedroom', 'bedroom_a', 'bedroom_b', 'bedroom_c', 'bedroom_d'],
   bathroom: ['bathroom', 'bathroom_a', 'bathroom_b', 'bathroom_c'],
@@ -118,12 +104,10 @@ export const FILE_KINDS = [
 ] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 
-/** POL-021 파일 규격 (서버·클라이언트 동일 값 사용) */
 export const FILE_RULES: Record<
   Exclude<FileKind, 'photo_thumb'>,
   { exts: string[]; mimes: string[]; maxBytes: number }
 > = {
-  // D-20: 인테리어 업계 도안 형식 (2D 도면·3D 모델링·렌더 이미지·디자인 문서). 무료 요금제 기준 50MB
   design_original: {
     exts: [
       '.dwg',
@@ -191,12 +175,11 @@ export const FILE_RULES: Record<
     maxBytes: 1 * 1024 * 1024,
   },
 };
-export const IMAGE_MAX_PIXELS = 40_000_000; // POL-021
-export const PHOTO_BATCH_MAX = 20; // POL-021 한 번에 올리는 사진 수
-export const THUMB_WIDTH = 640; // 썸네일 가로(px), WebP
-export const PDF_PREVIEW_MAX_EDGE = 2400; // PDF 페이지 → PNG 긴 변(px)
+export const IMAGE_MAX_PIXELS = 40_000_000;
+export const PHOTO_BATCH_MAX = 20;
+export const THUMB_WIDTH = 640;
+export const PDF_PREVIEW_MAX_EDGE = 2400;
 
-/** POL-008·010·009 */
 export const INVITE_TTL_HOURS = 72;
 export const SIGNUP_RATE_LIMIT = { perIpPerHour: 5 };
 export const LOGIN_RATE_LIMIT = { perIpPer15Min: 30, perEmailPer15Min: 10 };
@@ -218,11 +201,9 @@ export const RESERVED_SLUGS = [
   'assets',
 ] as const;
 
-/** POL-023 */
 export const BUSINESS_TZ = 'Asia/Seoul';
 export const LOCALES = ['ko', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'ko';
 
-/** 목록 페이지 크기 (docs/03_아키텍처_데이터_보안.md 3장) */
 export const PAGE_SIZE = 30;

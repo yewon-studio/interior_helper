@@ -1,4 +1,3 @@
-// PM-65 미리보기 · 사례 상세 — 공개 상세(PUB-11)와 같은 모양 (비공개 사례도)
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { requireCompanyStaff } from '@/features/core';

@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/CleanupPanel.tsx — 정리 대상 파일 선택·정리 + 읽은 알림 정리 (A7)
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';

@@ -1,4 +1,3 @@
-// src/app/admin/(console)/users/page.tsx — ADM-04 계정 관리 (A5)
 import { getTranslations } from 'next-intl/server';
 import { SearchForm } from '@/features/admin/components/SearchForm';
 import { UserTable } from '@/features/admin/components/UserTable';

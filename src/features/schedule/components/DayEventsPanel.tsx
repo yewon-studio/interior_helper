@@ -1,4 +1,3 @@
-// 선택한 날의 일정 ("+N" 또는 날짜 선택 시, md 이상) — ?day=YYYY-MM-DD
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { X } from 'lucide-react';

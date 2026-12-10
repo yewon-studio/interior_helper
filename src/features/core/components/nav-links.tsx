@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/nav-links.tsx (A · TASK-003) — 상단 D1 메뉴·모바일 하단 탭 (현재 위치 aria-current)
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -34,10 +33,8 @@ const ICONS = {
   settings: Settings,
   photos: Camera,
   more: Menu,
-  // 고객 프로젝트 안 (우리 집 · 메모)
   home: House,
   memo: MessageSquare,
-  // 사이트 관리 (CR-3)
   dashboard: LayoutDashboard,
   companies: Building2,
   cleanup: Eraser,
@@ -50,9 +47,7 @@ export interface NavItem {
   href: string;
   icon: NavIcon;
   badge?: number;
-  /** 하위 경로에서는 켜지 않는다 (업체 첫 화면 '대시보드' 처럼 다른 메뉴의 부모 경로일 때) */
   exact?: boolean;
-  /** 모바일 '더보기' 처럼 하위 메뉴를 여는 탭 */
   children?: { key: string; label: string; href: string; external?: boolean }[];
 }
 
@@ -89,7 +84,6 @@ export function TopNav({ items, label }: { items: NavItem[]; label: string }) {
   );
 }
 
-/** 모바일(<768px) 하단 탭 — 02 문서 2.1 */
 export function BottomTabs({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
@@ -125,7 +119,6 @@ export function BottomTabs({ items, label }: { items: NavItem[]; label: string }
                         key={c.key}
                         render={
                           c.external ? (
-                            // 새 탭으로 여는 외부 화면 (업체 공개 홈페이지 등)
                             <a
                               href={c.href}
                               target="_blank"

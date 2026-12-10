@@ -1,6 +1,4 @@
 'use client';
-// PM-65 사례 추가 Sheet — ① 만드는 방법(프로젝트에서 / 직접)·기본 정보 ② 공개할 사진(프로젝트 사진 고르기 또는 직접 올리기, 비포·애프터·공간 이름)
-// 저장 순서: 사례 만들기 → 공개용 사본 만들기(한 장씩) → 대표 사진 지정. 공개는 목록에서 따로. (고객 동의 단계는 수정1차에서 없앴다)
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -30,7 +28,6 @@ import type { ManageProject } from '@/features/portfolio/server/manage-queries';
 
 type Step = 'idle' | 'creating' | 'copying' | 'uploading';
 
-/** 직접 올릴 사진 한 장 (아직 서버로 보내기 전) */
 interface DirectPhoto {
   key: string;
   file: File;
@@ -46,9 +43,7 @@ export function AddWorkSheet({
   projectRequired = false,
 }: {
   companyId: string;
-  /** 고를 수 있는 프로젝트 ('사례 올리기' 단계는 자기 담당 프로젝트만 넘어온다) */
   projects: ManageProject[];
-  /** '사례 올리기' 단계는 프로젝트를 꼭 골라야 한다 (원본 없는 사례는 전체 관리만) */
   projectRequired?: boolean;
 }) {
   const t = useTranslations();
@@ -121,7 +116,6 @@ export function AddWorkSheet({
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
-    // 입력칸을 비우면 FileList 도 같이 비워진다 — 상태 갱신 함수는 나중에 실행되므로 먼저 배열로 복사해 둔다
     const picked = [...list];
     setDirect((prev) => {
       const room = 20 - prev.length;
@@ -145,7 +139,6 @@ export function AddWorkSheet({
       if (gone) URL.revokeObjectURL(gone.url);
       return prev.filter((d) => d.key !== key);
     });
-  /** 비포·애프터는 사례마다 한 장씩 — 새로 정하면 같은 역할의 다른 사진은 일반으로 */
   const setDirectRole = (key: string, role: DirectPhoto['role']) =>
     setDirect((prev) =>
       prev.map((d) =>
@@ -460,7 +453,7 @@ export function AddWorkSheet({
                     key={d.key}
                     className="bg-card relative flex flex-col gap-2 rounded-lg border p-2"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저 미리보기(blob) */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={d.url}
                       alt=""
@@ -551,7 +544,7 @@ export function AddWorkSheet({
                         )}
                         data-ui-key="portfolio-work-add-photo"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 파일 라우트 */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={routes.file(o.previewFileId)}
                           alt=""
@@ -584,7 +577,7 @@ export function AddWorkSheet({
                       key={p.sourceFileId}
                       className="grid grid-cols-[48px_1fr_1fr_1fr] items-center gap-2"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 파일 라우트 */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={o ? routes.file(o.previewFileId) : ''}
                         alt=""

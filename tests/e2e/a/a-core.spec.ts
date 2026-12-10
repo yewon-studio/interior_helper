@@ -1,14 +1,9 @@
-// tests/e2e/a/a-core.spec.ts (A) — 공개·인증 진입 + 시드 계정 역할별 흐름 (dev Supabase + supabase/seed.sql 필요)
-// 계정은 통합 시드(supabase/seed.sql 머리말)의 개발용 계정 — owner-x·pm1·pm2·cust1·field2 @example.test.
-// 비밀번호는 E2E_SEED_PASSWORD 환경변수로 넘긴다 (코드·seed.sql 에 비밀값을 두지 않음, A-13).
-// A-15: 화면 문구(한국어)로 판정하지 않는다 — data-screen-id·data-ui-key·role 로만 판정 (ko/en 무관)
 import { expect, test, type Page } from '@playwright/test';
 
 const PW = process.env.E2E_SEED_PASSWORD ?? '';
 const P1 = '00000000-0000-4000-b000-000000000001';
 const P2 = '00000000-0000-4000-b000-000000000002';
 const Q1 = '00000000-0000-4000-b000-000000000003';
-/** 통합 시드 계정 (seed.sql 과 같은 목록) */
 const SEED = {
   ownerX: 'owner-x@example.test',
   pm1: 'pm1@example.test',
@@ -22,7 +17,6 @@ async function login(page: Page, email: string) {
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(PW);
   await page.locator('[data-ui-key="login-form-submit"]').click();
-  // 로그인 후 영역 화면으로 이동할 때까지 기다린다 (문구가 아니라 URL 로 판정)
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
 }
 

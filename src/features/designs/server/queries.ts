@@ -1,4 +1,3 @@
-// 도안 조회 (Server Component 전용). 고객 필터는 RLS(row_visible_*)가 한다 — 별도 공개 필터를 또 만들지 않는다
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
@@ -12,7 +11,6 @@ import type {
   DesignPreviewItem,
 } from '@/features/designs/types';
 
-/** 브라우저에서 바로 보여 줄 수 있는 원본 이미지 형식 */
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export async function listDesigns(
@@ -28,12 +26,10 @@ export async function listDesigns(
       'id, title, current_version, is_public, confirm_state, updated_at, archived_at, space, is_main, sort_order',
     )
     .eq('project_id', projectId)
-    // D-28: 디자이너가 정한 순서, 같으면 최근 수정순 (공간 묶음 · 대표 먼저는 lib/order.ts)
     .order('sort_order', { ascending: true })
     .order('updated_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(limit + 1);
-  // 보관함은 편집자만 (고객은 RLS 가 보관 항목을 숨긴다)
   q =
     viewer.as === 'editor' && opts.archived
       ? q.not('archived_at', 'is', null)
@@ -42,7 +38,6 @@ export async function listDesigns(
   if (error) throw new Error(`designs.list:${error.code}`);
   const rows = (data ?? []).slice(0, limit);
 
-  // 목록 미리보기: 현재 버전 또는 도안 전체에 연결된 첫 비교 이미지
   const previewByDesign = new Map<string, string>();
   if (rows.length) {
     const { data: previews, error: previewError } = await supabase
@@ -54,12 +49,10 @@ export async function listDesigns(
       )
       .is('archived_at', null)
       .order('created_at', { ascending: true });
-    // B-10: 하위 조회 실패를 '미리보기 없음'으로 삼키지 않는다 → error.tsx(ErrorState)
     if (previewError) throw new Error(`designs.list.previews:${previewError.code}`);
     for (const p of previews ?? []) {
       if (!previewByDesign.has(p.design_id)) previewByDesign.set(p.design_id, p.file_id);
     }
-    // 비교 이미지가 없으면 현재 버전 원본이 이미지(JPG·PNG·WebP)일 때 그 원본을 대신 보여 준다
     const missing = rows.filter((r) => !previewByDesign.has(r.id));
     if (missing.length) {
       const { data: versions, error: versionError } = await supabase
@@ -119,10 +112,6 @@ export interface ComparablePreview {
   pdfPage: number | null;
 }
 
-/**
- * A/B 비교 후보 (REQ-105): 같은 프로젝트에서 호출자가 볼 수 있는 비교 이미지 전부.
- * 고객은 RLS 가 공개 도안의 현재 버전분만 돌려준다 → "두 이미지 모두 공개" 조건이 자동으로 지켜진다 (B-T05).
- */
 export async function listComparablePreviews(projectId: string): Promise<ComparablePreview[]> {
   const supabase = await createServerSupabase();
   const { data: previews, error } = await supabase
@@ -149,7 +138,7 @@ export async function listComparablePreviews(projectId: string): Promise<Compara
   const versionNos = new Map((versions ?? []).map((v) => [v.id, v.version_no]));
   return previews.flatMap((p) => {
     const designTitle = titles.get(p.design_id);
-    if (designTitle === undefined) return []; // 보관된 도안의 이미지는 후보에서 뺀다
+    if (designTitle === undefined) return [];
     return [
       {
         id: p.id,
@@ -164,7 +153,6 @@ export async function listComparablePreviews(projectId: string): Promise<Compara
   });
 }
 
-/** 없거나 볼 수 없으면 notFound() — 상세를 먼저 그리지 않는다 (존재 숨김) */
 export async function getDesignDetail(projectId: string, designId: string): Promise<DesignDetail> {
   const supabase = await createServerSupabase();
   const { data: d, error } = await supabase
@@ -179,7 +167,6 @@ export async function getDesignDetail(projectId: string, designId: string): Prom
   if (!d) notFound();
 
   const [versionsRes, previewsRes, confirmations] = await Promise.all([
-    // 고객은 RLS 가 현재 버전만 돌려준다 (POL-014)
     supabase
       .from('design_versions')
       .select('id, version_no, note, created_at, file_id')
@@ -193,7 +180,6 @@ export async function getDesignDetail(projectId: string, designId: string): Prom
       .order('created_at', { ascending: true }),
     listConfirmations('designs', d.id),
   ]);
-  // B-10: 버전·비교 이미지 조회 실패를 빈 목록으로 보이지 않는다
   if (versionsRes.error) throw new Error(`designs.detail.versions:${versionsRes.error.code}`);
   if (previewsRes.error) throw new Error(`designs.detail.previews:${previewsRes.error.code}`);
   const versions = versionsRes.data;

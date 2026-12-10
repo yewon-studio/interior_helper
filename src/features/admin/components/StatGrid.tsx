@@ -1,4 +1,3 @@
-// src/features/admin/components/StatGrid.tsx — 대시보드 숫자 칸 (A3). 표시만 한다
 import type { ReactNode } from 'react';
 
 export function StatGrid({ items }: { items: { key: string; label: string; value: ReactNode }[] }) {

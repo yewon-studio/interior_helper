@@ -1,4 +1,3 @@
-// 자재 조회 — 고객 필터는 RLS(row_visible_materials). snake_case → camelCase 변환은 여기서만
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
@@ -62,10 +61,8 @@ export async function listMaterials(
     viewer.as === 'editor' && opts.archived
       ? q.not('archived_at', 'is', null)
       : q.is('archived_at', null);
-  // REQ-110: 카테고리·공간·검색어는 서로 독립적으로 결합(AND)
   if (filter.category) q = q.eq('category', filter.category);
   if (filter.space) q = q.eq('space', filter.space);
-  // B-11: 큰따옴표 값 문법 — "2.5T"·"600*600" 이 그대로 검색되고 `a,b)` 가 구문을 깨지 않는다
   const search = materialSearchFilter(filter.q);
   if (search) q = q.or(search);
   const { data, error, count } = await q;
@@ -78,7 +75,6 @@ export async function listMaterials(
   };
 }
 
-/** 필터 선택지: 볼 수 있는 자재의 카테고리 (중복 제거, 가나다순) */
 export async function listMaterialCategories(projectId: string): Promise<string[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase

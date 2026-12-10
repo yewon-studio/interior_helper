@@ -1,4 +1,3 @@
-// src/app/app/[company]/settings/templates/page.tsx (A · TASK-016, REQ-052) — PM-63 기본 템플릿 (신규 프로젝트 고객 화면 기본값: 분위기·페이지별 이미지·안내문·테마·4영역, CR-A-10)
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';

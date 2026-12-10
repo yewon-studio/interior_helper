@@ -1,4 +1,3 @@
-// P3 UI 표준 — useSearchParamState: ?mode= 화면 상태, 다른 query 유지, 값 지우기, push 옵션
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

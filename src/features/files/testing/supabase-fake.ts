@@ -1,5 +1,3 @@
-// Vitest 전용 — 앱 코드에서 import 하지 않는다. B 기능(files·designs·materials·estimates) 서버 테스트 공용
-// 체이닝 가짜 Supabase 클라이언트: from().select().eq()… 의 op 를 기록하고, await/maybeSingle/single 시 결과를 꺼낸다.
 import { vi } from 'vitest';
 
 export type FakeError = { code?: string; message?: string } | null;
@@ -12,7 +10,6 @@ export interface FakeCall {
   table: string;
   ops: FakeOp[];
 }
-/** 결과를 호출 내용(ops)에 따라 만들고 싶을 때 (상태를 가진 가짜 테이블 등) */
 export type FakeHandler = (call: FakeCall) => FakeResult | Promise<FakeResult>;
 export type FakeScript = Record<string, FakeResult[] | FakeHandler>;
 
@@ -102,13 +99,11 @@ export function createSupabaseFake(
   const opsOf = (table: string, index = 0) => callsOf(table)[index]?.ops ?? [];
   const argOf = (table: string, op: string, index = 0) =>
     opsOf(table, index).find((o) => o.op === op)?.args;
-  /** 해당 호출에 (op, ...args) 가 있었는지 */
   const hasOp = (table: string, op: string, args: unknown[], index = 0) =>
     opsOf(table, index).some((o) => o.op === op && JSON.stringify(o.args) === JSON.stringify(args));
   return { client, calls, callsOf, opsOf, argOf, hasOp, storageApi, auth };
 }
 
-/** next/navigation notFound() 흉내 — 테스트에서 throw 로 확인 */
 export class NotFoundSignal extends Error {
   constructor() {
     super('NEXT_NOT_FOUND');

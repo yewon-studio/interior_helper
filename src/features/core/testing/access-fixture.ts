@@ -1,11 +1,10 @@
-// src/features/core/testing/access-fixture.ts (A · 테스트 전용) — loadAccessContext 가 읽는 테이블 응답 묶음
 import type { FakeResult, Query, Responder } from './fake-supabase';
 
-export const X = '00000000-0000-4000-8000-0000000000c1'; // 업체 X
-export const Y = '00000000-0000-4000-8000-0000000000c2'; // 업체 Y
+export const X = '00000000-0000-4000-8000-0000000000c1';
+export const Y = '00000000-0000-4000-8000-0000000000c2';
 export const P1 = '00000000-0000-4000-8000-0000000000f1';
 export const P2 = '00000000-0000-4000-8000-0000000000f2';
-export const Q1 = '00000000-0000-4000-8000-0000000000f9'; // 업체 Y 프로젝트
+export const Q1 = '00000000-0000-4000-8000-0000000000f9';
 export const U = '00000000-0000-4000-8000-0000000000a1';
 
 export interface Who {
@@ -20,7 +19,6 @@ export interface Who {
   }[];
 }
 
-/** auth.getUser 대역 */
 export function authOf(who: Who | null) {
   return {
     getUser: async () => ({
@@ -33,10 +31,6 @@ export function authOf(who: Who | null) {
 const single = (q: Query) => q.calls.some(([m]) => m === 'maybeSingle' || m === 'single');
 const eqArg = (q: Query, col: string) => q.calls.find(([m, c]) => m === 'eq' && c === col)?.[2];
 
-/**
- * loadAccessContext 의 profiles·company_members·project_participants(목록)·companies 응답,
- * editableScope 의 company_members(단건)·project_participants(role=pm) 응답, loadCompanySlug 의 companies(단건)
- */
 export function accessResponder(who: Who): (q: Query) => FakeResult | undefined {
   const members = who.members ?? [];
   const parts = who.parts ?? [];
@@ -78,13 +72,12 @@ export function accessResponder(who: Who): (q: Query) => FakeResult | undefined 
   };
 }
 
-/** 앞의 응답자가 undefined 면 다음으로 */
 export function chain(...rs: Responder[]): Responder {
   return (q) => {
     for (const r of rs) {
       const out = r(q);
       if (out !== undefined) return out;
     }
-    return undefined; // 아무도 답하지 않으면 { data: null } (fake 기본값)
+    return undefined;
   };
 }

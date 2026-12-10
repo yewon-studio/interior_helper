@@ -1,4 +1,3 @@
-// src/app/(auth)/layout.tsx (A) — 인증 화면 공통 틀 (공통 진입 절차, 메뉴의 부모 아님)
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';

@@ -1,6 +1,4 @@
 'use server';
-// 사이트 관리자 콘솔 › 업체 상세 › 공개 홈페이지 — 홈페이지 이름 · 대표자/사업자등록번호 잠금
-// 권한은 RPC 안의 private.require_platform_admin() 이 확인하고, 관리 기록(admin_audit_events)도 RPC 가 남긴다
 import { revalidatePath } from 'next/cache';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
 import { dbFail, parseInput } from '@/shared/lib/action';
@@ -10,7 +8,7 @@ import { adminBusinessLockSchema, adminSiteNameSchema } from '../schema';
 
 function refresh(companyId: string) {
   revalidatePath(routes.admin.company(companyId));
-  revalidatePath('/c/[slug]', 'layout'); // 공개 페이지 머리·큰 제목
+  revalidatePath('/c/[slug]', 'layout');
 }
 
 export async function setPortfolioSiteName(raw: unknown): Promise<ActionResult<void>> {

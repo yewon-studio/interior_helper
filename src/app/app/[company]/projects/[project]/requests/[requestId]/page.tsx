@@ -1,5 +1,3 @@
-// PM-16 요청 상세 (D4) — 원문·정정·답변, 답변 등록, 처리 상태 변경, 보관 (REQ-202, REQ-204, REQ-205)
-// 헤더(제목·상태 배지) → 메타 → 본문(스레드·답변) | 사이드(관리) — 02 문서 5장 상세 규칙
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -27,7 +25,7 @@ export default async function PmRequestDetailPage({ params }: Props) {
   if (access.companySlug !== company || !isUuid(requestId)) notFound();
   const ctx = await getAccessContext();
   const detail = await getRequestDetail(project, requestId, access, ctx.userId);
-  if (!detail) notFound(); // 상세를 그리기 전에 존재 숨김
+  if (!detail) notFound();
   const t = await getTranslations();
   const hasReply = detail.entries.some((e) => e.kind === 'reply');
 

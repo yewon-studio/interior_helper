@@ -1,5 +1,3 @@
-// 사진 상세 본문 — 사진·공정·촬영일·등록 시각·설명·업로더·공개 + 원본 다운로드 (REQ-212, REQ-222)
-// 헤더(제목·배지) → 본문(사진) | 사이드(정보·다운로드·관리) — 02 문서 5장 상세 규칙
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Archive, ArrowLeft, Download } from 'lucide-react';
@@ -29,7 +27,6 @@ export function PhotoDetailView({
   listHref: string;
   showVisibility: boolean;
   showUploader: boolean;
-  /** 프로젝트 헤더(h1) 아래면 h2, 시공팀 영역(FW-02)처럼 단독 화면이면 h1 */
   headingLevel?: 'h1' | 'h2';
   actions?: ReactNode;
 }) {
@@ -103,7 +100,6 @@ export function PhotoDetailView({
                 </span>
               </Meta>
             </dl>
-            {/* 원본 다운로드는 /api/files 라우트(권한 재검사 후 302) — next/link 가 아닌 일반 링크 */}
             <a
               href={routes.file(photo.fileId, { download: true })}
               className={cn(buttonVariants({ variant: 'outline' }), 'self-start')}
@@ -118,7 +114,6 @@ export function PhotoDetailView({
               {actions}
             </Section>
           ) : null}
-          {/* D-34 · CU-07: 댓글 (시공팀 화면에는 그리지 않음) */}
           <PhotoComments
             projectId={photo.projectId}
             photoId={photo.id}

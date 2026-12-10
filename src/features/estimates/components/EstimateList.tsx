@@ -1,4 +1,3 @@
-// PM-09 / CL-09 견적 목록 (REQ-130) — 견적별 최신 버전·버전 수·공개 상태. 고객은 공개 버전이 있는 견적만(RLS)
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';

@@ -1,4 +1,3 @@
-// C-01 — 요청 상세의 고객 author_id 이중 검증 (목록·summary 와 같은 조건)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/requests/testing';
 

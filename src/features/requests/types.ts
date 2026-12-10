@@ -1,8 +1,6 @@
-// requests 화면용 타입 (camelCase)
 import type { RequestStatus } from '@/shared/contracts/domain';
 import type { RequestTargetType } from './schema';
 
-/** D-32 메모가 달린 항목 (볼 수 없거나 없으면 label null) */
 export interface RequestTarget {
   type: RequestTargetType;
   id: string;
@@ -14,10 +12,8 @@ export interface RequestListItem {
   title: string;
   status: RequestStatus;
   authorId: string;
-  /** 프로필을 볼 수 없으면 null */
   authorName: string | null;
   createdAt: string;
-  /** 원문·정정·답변·상태 변경 중 가장 최근 시각 */
   lastActivityAt: string;
   hasReply: boolean;
   archived: boolean;

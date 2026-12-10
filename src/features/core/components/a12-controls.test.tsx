@@ -1,4 +1,3 @@
-// A-12 — MemberRoleSelect(확인 후 변경·취소 시 유지·실패 시 되돌림) · ProjectSwitcher(보관된 현재 프로젝트 표시)
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -70,7 +69,6 @@ describe('MemberRoleSelect (A-12)', () => {
     await userEvent.selectOptions(select, 'manager');
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('김PM님의 역할을 바꿀까요?');
-    // 비파괴 동작 → 기본 버튼
     expect(byKey('member-role-change-confirm').className).not.toContain('bg-destructive');
     await userEvent.click(byKey('member-role-change-cancel'));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());

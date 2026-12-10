@@ -1,9 +1,4 @@
 'use client';
-// 공개 사례 상세 갤러리 (PUB-11 제안)
-// 1) 맨 위 비포·애프터 슬라이더 (CompareSlider 재사용, 공개 주소)
-// 2) 공간 탭 [전체 | 거실 | 침실A | 침실B | 욕실A …] — 화살표 키로 탭 이동 (WAI-ARIA tabs)
-// 여백: 비포·애프터 ↔ 사진 PC 112px · 탭 아래 40px · 사진 사이 PC 24px / 휴대폰 12px (양옆 여백은 본문과 같음)
-// 3) 썸네일을 누르면 크게 보기 (dialog) — "3 / 42", ←→ 넘기기(끝에서 처음으로), Esc 닫기
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -130,7 +125,7 @@ export function PortfolioGallery({ title, images }: { title: string; images: Pub
                   data-ui-key="portfolio-photo-open"
                   className="group focus-visible:ring-ring/50 block w-full overflow-hidden rounded-[4px] outline-none focus-visible:ring-3"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소 */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={publicImageUrl(img.thumbPath)}
                     alt={img.caption || title}
@@ -183,7 +178,6 @@ function Lightbox({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    // jsdom 등 showModal 이 없는 환경 대비
     if (typeof d.showModal === 'function' && !d.open) d.showModal();
     else d.setAttribute('open', '');
     return () => {
@@ -233,7 +227,7 @@ function Lightbox({
           </button>
         </div>
         <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16">
-          {/* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소 */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={img.id}
             src={publicImageUrl(img.path)}

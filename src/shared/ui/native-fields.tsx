@@ -1,5 +1,3 @@
-// src/shared/ui/native-fields.tsx (A) — 폼 제출(FormData)·GET 필터용 네이티브 select·checkbox (토큰 스타일)
-// shadcn Select/Checkbox 는 대화형 화면에, 이 컴포넌트는 서버 액션 폼·검색 필터에 쓴다.
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/utils';
 

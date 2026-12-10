@@ -1,5 +1,4 @@
 'use client';
-// PM-17 공개 전환·보관 (편집자만, REQ-213, POL-017·POL-020). 업로드 ≠ 공개 승인
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -61,7 +60,6 @@ export function PhotoManageActions({ photo }: { photo: PhotoItem }) {
             {t('common.action.restore')}
           </Button>
         ) : (
-          // 트리거 photo-archive · 패널 photo-archive-dialog · 확인 photo-archive-confirm
           <ConfirmDialog
             trigger={
               <>

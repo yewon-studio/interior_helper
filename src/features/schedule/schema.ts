@@ -1,4 +1,3 @@
-// schedule 입력 검증 — DB CHECK 와 동일 (종료일 ≥ 시작일, 종료 시각은 시작 시각 필요, 같은 날 시각 순서, 관련 항목 쌍)
 import { z } from 'zod';
 import { ymdSchema } from '@/features/photos';
 
@@ -11,7 +10,6 @@ export const RELATED_TYPES = [
   'photos',
 ] as const;
 export type RelatedType = (typeof RELATED_TYPES)[number];
-/** D-30 일정 진행 상태 (DB CHECK 와 동일) */
 export const SCHEDULE_PROGRESS = ['planned', 'in_progress', 'done'] as const;
 export type ScheduleProgress = (typeof SCHEDULE_PROGRESS)[number];
 
@@ -25,7 +23,6 @@ const fields = {
   endDate: ymdSchema.nullable(),
   endTime: hm.nullable(),
   isPublic: z.boolean(),
-  /** 보내지 않으면 바꾸지 않음 (새 일정은 DB 기본값 '예정') */
   progress: z.enum(SCHEDULE_PROGRESS, 'field.invalid').optional(),
   relatedType: z.enum(RELATED_TYPES).nullable(),
   relatedId: z.guid().nullable(),
@@ -66,7 +63,6 @@ export const scheduleUpdateSchema = z
   .superRefine(checkSchedule);
 export type ScheduleUpdateInput = z.infer<typeof scheduleUpdateSchema>;
 
-/** 폼 전용 (id·projectId 는 컴포넌트가 붙인다) */
 export const scheduleFormSchema = z.object(fields).superRefine(checkSchedule);
 export type ScheduleFormValues = z.infer<typeof scheduleFormSchema>;
 

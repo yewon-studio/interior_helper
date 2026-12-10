@@ -1,7 +1,4 @@
 'use client';
-// 다중 업로드 (PM-07 ?mode=upload · FW-03 ?upload=1) — REQ-211, REQ-221, 02 문서 6.2
-// 최대 20장, 파일별 상태·실패분만 재시도, 성공분 즉시 반영. 저장은 FilesApi(B) 시그니처로만.
-// 통합본 F3~F7: GIF·BMP→JPEG·4000px 축소(브라우저), 바이트 진행률, 네트워크 실패 자동 재시도, 사진별 공정
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -52,8 +49,6 @@ const deps: PipelineDeps = {
   createUploadIntent,
   finalizeUpload,
   createPhoto,
-  // F5: uploadToSignedUrl 과 같은 요청을 XHR 로 보내 바이트 진행률을 받는다.
-  // 재시도 때 이전 시도에서 이미 올라간 객체(409)만 통과 (finalize 가 실제 바이트를 다시 검사)
   upload(bucket, path, token, file, onProgress) {
     return putWithProgress(
       signedUploadUrl(process.env.NEXT_PUBLIC_SUPABASE_URL!, bucket, path, token),
@@ -74,13 +69,9 @@ export function PhotoUploadSheet({
 }: {
   projectId: string;
   companyId: string;
-  /** 시공팀은 공개 입력 없음 (POL-017) */
   allowPublic: boolean;
-  /** PM-07: ?mode=upload / FW-03: ?upload=1 (screens.ts) */
   trigger: 'mode' | 'upload';
-  /** FW-03: 폼 상단 현장명 고정 표시 */
   siteName?: string;
-  /** F9: 담당자가 '시공팀 사진 바로 공개'를 켠 현장 — 안내 문구만 바뀐다 (공개 여부는 DB 가 정함) */
   crewAutoPublic?: boolean;
 }) {
   const t = useTranslations();
@@ -89,8 +80,6 @@ export function PhotoUploadSheet({
   const openValue = trigger === 'mode' ? 'upload' : '1';
   const open = param === openValue;
 
-  // 큐 상태는 Sheet 밖(이 컴포넌트)에 두어 Sheet 를 닫아도 진행 중인 업로드가 이어진다
-  // dispatch 는 ref 사본을 동기로 갱신해 업로드 작업자가 항상 최신 상태를 읽는다
   const [items, setItems] = useState<UploadItem[]>([]);
   const itemsRef = useRef<UploadItem[]>([]);
   const dispatch = useCallback((action: QueueAction) => {
@@ -98,7 +87,6 @@ export function PhotoUploadSheet({
     setItems(itemsRef.current);
   }, []);
   const files = useRef(new Map<string, File>());
-  // 미리보기(D-24)용 사본 — 렌더 중에는 ref 를 읽지 않는다 (react-hooks/refs)
   const [previews, setPreviews] = useState<ReadonlyMap<string, File>>(() => new Map());
   const running = useRef(new Set<string>());
   const [pumping, setPumping] = useState(false);
@@ -114,7 +102,6 @@ export function PhotoUploadSheet({
   const summary = summarizeQueue(items);
   const busy = pumping || summary.active > 0 || preparing > 0;
 
-  // 업로드 중 페이지 이탈 경고 (files.queue.leaveWarning)
   useEffect(() => {
     if (!busy) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -124,7 +111,6 @@ export function PhotoUploadSheet({
     return () => window.removeEventListener('beforeunload', warn);
   }, [busy]);
 
-  /** 고른 파일 1개: EXIF 촬영일(원본에서) → 변환·축소(F3·F4) → 최종 20MB 검사 */
   const prepareOne = async (
     file: File,
   ): Promise<
@@ -175,7 +161,6 @@ export function PhotoUploadSheet({
       }
       const key = crypto.randomUUID();
       files.current.set(key, r.file);
-      // EXIF 촬영일 제안 (POL-022) — 다시 그린 파일에는 EXIF 가 없으므로 원본에서 읽은 값
       accepted.push({
         ...createUploadItem(r.file, key, crypto.randomUUID()),
         exifDate: r.exifDate,
@@ -207,8 +192,6 @@ export function PhotoUploadSheet({
     [allowPublic, capturedOn, companyId, description, isPublic, phase, projectId],
   );
 
-  // F6: 돌고 있는 중에 다시 부르면(재시도 등) 표시만 하고, 도는 쪽이 끝에서 대기 항목을 한 번 더 확인한다.
-  // 예전에는 마지막 작업자가 이미 빠져나간 뒤 누른 재시도가 '대기'로 남을 수 있었다
   const pump = useCallback(async () => {
     if (pumpingRef.current) {
       pumpAgain.current = true;
@@ -227,7 +210,6 @@ export function PhotoUploadSheet({
         const file = files.current.get(key);
         if (file) {
           await runUploadItemWithRetry(key, file, input, deps, dispatch, getItem);
-          // 성공분은 즉시 목록에 반영 (REQ-211)
           if (getItem(key)?.stage === 'done') router.refresh();
         }
         running.current.delete(key);
@@ -247,7 +229,7 @@ export function PhotoUploadSheet({
       dispatch({ type: 'clearDone' });
       files.current.clear();
       setPreviews(new Map());
-      setParam(null); // 입력 상태 종료 → 같은 현장 목록 (TR-08)
+      setParam(null);
       router.refresh();
     }
   }, [common, dispatch, router, setParam, t]);
@@ -317,7 +299,6 @@ export function PhotoUploadSheet({
               id="photo-upload-input"
               type="file"
               multiple
-              // D-25: MIME 을 함께 적으면 아이폰 사파리가 HEIC 사진을 JPEG 로 바꿔서 넘겨 준다 (GIF·BMP 는 PICK_EXTS 로 받아 F3 변환)
               accept={[...FILE_RULES.photo_original.mimes, ...PICK_EXTS].join(',')}
               className="peer sr-only"
               onChange={(e) => void addFiles(e.target.files)}
@@ -327,7 +308,6 @@ export function PhotoUploadSheet({
               htmlFor="photo-upload-input"
               className={cn(
                 'border-input hover:bg-muted flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center text-sm motion-safe:transition-colors',
-                // 숨긴 파일 입력이 포커스를 받으면 상자에 포커스 링 (키보드 사용)
                 'peer-focus-visible:ring-ring/50 peer-focus-visible:ring-3',
                 busy && 'pointer-events-none opacity-50',
               )}
@@ -516,7 +496,6 @@ function QueueRow({
             ? ` · ${t('photos.upload.autoRetry', { attempt: item.autoRetry })}`
             : ''}
         </p>
-        {/* F7: 사진마다 공정을 바꿀 수 있다 (기본은 공통 공정) */}
         <NativeSelect
           aria-label={t('photos.upload.itemPhase', { name: item.name })}
           value={item.phase ?? commonPhase}

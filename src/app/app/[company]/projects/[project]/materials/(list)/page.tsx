@@ -1,4 +1,3 @@
-// PM-05 자재 목록 (D3) — REQ-110·111 · TR-02·03. 필터·진행/보관함·더 보기는 화면 상태(query)
 import { getTranslations } from 'next-intl/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';

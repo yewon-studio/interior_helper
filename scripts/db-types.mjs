@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// db-types.mjs — DB 타입 생성 (Windows·macOS 공통). SUPABASE_PROJECT_REF 를 환경변수 또는 .env.local 에서 읽는다.
-// 결과: src/shared/contracts/database.types.ts (제출하지 않음 — 병합 후 재생성)
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';

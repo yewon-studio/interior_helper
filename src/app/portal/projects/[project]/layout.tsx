@@ -1,7 +1,3 @@
-// src/app/portal/projects/[project]/layout.tsx (A · TASK-003) — CL-02 고객 프로젝트 컨테이너: 머리 · 탭 (홈 | 도안 | 자재 | 메모 | 사진 | 일정 | 견적)
-// 유효 고객 참여 + 프로젝트 공개 + 미보관이 아니면 404 (POL-004)
-// 2026-11 새 디자인: 메인페이지와 같은 짜임의 머리 + 밑줄 탭. 제목 글꼴·굵기는 고객 홈 꾸미기 값 (customer-style.ts)
-// 페이지 분위기·탭별 이미지(CR-A-10)는 PortalPageCanvas 가 그린다 — 각 탭 화면(B·C)은 바꾸지 않는다
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -41,7 +37,6 @@ export default async function PortalProjectLayout({
           variant="underline"
           tabs={PORTAL_TABS.map((tab) => ({
             key: tab,
-            // CU-06: 고객에게 요청 탭은 '메모'
             label: tab === 'requests' ? t('projects.tab.memos') : t(`projects.tab.${tab}`),
             href: routes.portal.project(projectId, tab),
           }))}

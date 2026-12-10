@@ -1,11 +1,9 @@
-// photos 입력 검증 — DB CHECK 와 동일 (description ≤ 500, phase 열거형, captured_on date)
 import { z } from 'zod';
 import { PHOTO_PHASES } from '@/shared/contracts/domain';
 
 export const PHOTO_LIMITS = { description: 500 } as const;
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
-/** 'YYYY-MM-DD' 달력 값 (존재하는 날짜인지까지 검사, 시간대 변환 없음) */
 export const ymdSchema = z
   .string()
   .regex(YMD, 'field.invalid')
@@ -53,14 +51,12 @@ export const photoArchiveSchema = z.object({
   archived: z.boolean(),
 });
 
-/** D-34 · CU-07 사진 댓글 — 고객: 자기 대화에 댓글 / 편집자: threadOwner(고객) 대화에 답글 */
 export const PHOTO_COMMENT_LIMIT = 1000;
 export const photoCommentSchema = z.object({
   id: z.guid(),
   projectId: z.guid(),
   photoId: z.guid(),
   body: z.string().trim().min(1, 'field.required').max(PHOTO_COMMENT_LIMIT, 'field.tooLong'),
-  /** 편집자 답글일 때만 — 답할 고객 */
   threadOwner: z.guid().nullable().default(null),
 });
 export type PhotoCommentInput = z.infer<typeof photoCommentSchema>;

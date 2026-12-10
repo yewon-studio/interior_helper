@@ -1,4 +1,3 @@
-// PM-15 / CL-15 자재 상세 (D4, REQ-112·113·120·121) — 수정은 Sheet (D5 없음, TR-04)
 import { ItemMemoSection } from '@/features/requests/components/ItemMemoPanel';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
@@ -36,7 +35,6 @@ export async function MaterialDetailView({
   const quantity = m.quantity !== null ? `${m.quantity}${m.unit ? ` ${m.unit}` : ''}` : null;
 
   return (
-    // D-32 · CU-05: 옆 메모 (PC 오른쪽 패널 · 모바일 하단 시트) — CR-6
     <ItemMemoSection
       viewer={viewer}
       targetType="materials"
@@ -53,7 +51,6 @@ export async function MaterialDetailView({
                 label={m.isPublic ? tc('visibility.public') : tc('visibility.private')}
               />
             ) : null}
-            {/* 미확정 배지는 PM 화면만 */}
             {editor || m.confirmState !== 'none' ? (
               <ConfirmStateBadge
                 state={m.confirmState}
@@ -119,7 +116,7 @@ export async function MaterialDetailView({
         >
           <div className="bg-muted aspect-square max-w-xs overflow-hidden rounded-md border sm:max-w-none">
             {m.imageFileId ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302)
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={routes.file(m.imageFileId)}
                 alt={m.name}
@@ -166,7 +163,6 @@ export async function MaterialDetailView({
             confirmedLine={await confirmedLine(m.confirmations)}
           />
         ) : null}
-        {/* 확정권 고객은 ConfirmButton 이 현재 확정 기록을 보여 준다 */}
         {confirmer ? null : <ConfirmRecord records={m.confirmations} showHistory={editor} />}
       </div>
     </ItemMemoSection>

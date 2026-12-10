@@ -1,7 +1,3 @@
-// CU-03 · CU-04 고객 도안 화면 (CL-04) — 디자이너가 정한 공간 · 대표 · 순서(D-26~28)를 그대로 보여 준다
-// ① 처음: 대표 도안 1개를 크게 (없거나 이미지가 없으면 이미지가 있는 최근 공개 도안)
-// ② 대표 도안을 누르면: 공간 칩(전체 · 거실 · 주방 …) + 공간별 도안. 공간 순서 = 디자이너가 정한 순서
-// 상태는 ?space= 로 (새 뎁스 아님 · 뒤로 가기로 돌아옴)
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
@@ -26,7 +22,6 @@ export async function CustomerDesignBrowser({
   items: DesignListItem[];
   viewer: ProjectAccess;
   spaceParam: string | undefined;
-  /** CU-04: 도안별 내 메모 수 */
   memoCounts?: Record<string, number>;
 }) {
   const t = await getTranslations('designs');
@@ -38,7 +33,6 @@ export async function CustomerDesignBrowser({
   const hero = pickHero(items);
   const label = (s: DesignListItem['space']) => (s ? tm(`space.${s}`) : t('customer.wholeHome'));
 
-  // ① 대표 화면 — 대표 이미지가 하나도 없으면 바로 공간별 목록
   if (state.mode === 'hero' && hero) {
     return (
       <section
@@ -52,7 +46,7 @@ export async function CustomerDesignBrowser({
           data-ui-key="design-hero-open"
         >
           <div className="bg-muted flex max-h-[70svh] items-center justify-center overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={routes.file(hero.previewFileId!)}
               alt={hero.title}
@@ -74,7 +68,6 @@ export async function CustomerDesignBrowser({
     );
   }
 
-  // ② 공간별 — 칩 + 선택한 공간의 도안 (전체면 공간별 묶음)
   const selected = state.mode === 'space' ? groups.filter((g) => g.space === state.space) : groups;
   const shown = selected.flatMap((g) => g.items);
   const chip = (href: string, text: string, active: boolean, key: string) => (

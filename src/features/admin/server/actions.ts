@@ -1,6 +1,4 @@
 'use server';
-// src/features/admin/server/actions.ts — 사이트 관리 처리 (A4~A7, A10)
-// 순서: 입력 검증 → 관리자(또는 본인) 확인 → DB RPC(권한 재검사·기록) → Auth·Storage 후속 처리 → 화면 갱신
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { routes } from '@/shared/contracts/routes';
@@ -31,7 +29,6 @@ import { listCleanupCandidates } from './queries';
 
 const appOrigin = () => process.env.APP_ORIGIN ?? 'http://localhost:3000';
 
-/** 관리자 RPC 오류 → 결과. 알려진 사유는 화면 문구 키를 fieldErrors._form 에 싣는다 */
 function rpcFail(event: string, error: { code?: string; message?: string }, fields = {}) {
   const known = explainAdminDbError(error.message);
   if (known) {
@@ -43,7 +40,6 @@ function rpcFail(event: string, error: { code?: string; message?: string }, fiel
   return dbFail(event, error, fields);
 }
 
-/** Auth·Storage 후속 처리 실패: DB 는 이미 바뀌었으므로 기록을 남기고 다시 시도하도록 알린다 */
 function followUpFail(event: string, code: string | undefined, objectId?: string) {
   const ref = newRef();
   logger.warn(event, { ref, objectId, dbCode: code });
@@ -55,7 +51,6 @@ async function adminGuard(): Promise<ActionResult<never> | null> {
   return (await isPlatformAdmin()) ? null : fail('FORBIDDEN');
 }
 
-// ── A4 업체 소유자 변경 ───────────────────────────────────────────
 export async function changeCompanyOwner(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(changeOwnerSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -73,7 +68,6 @@ export async function changeCompanyOwner(raw: unknown): Promise<ActionResult<voi
   return ok(undefined);
 }
 
-// ── A6 업체별 저장공간 한도 ────────────────────────────────────────
 export async function setCompanyQuota(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(companyQuotaSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -90,7 +84,6 @@ export async function setCompanyQuota(raw: unknown): Promise<ActionResult<void>>
   return ok(undefined);
 }
 
-// ── A5 정지·해제 (DB 표시 + 로그인 차단) ───────────────────────────
 export async function setUserSuspended(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(suspendSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -109,7 +102,6 @@ export async function setUserSuspended(raw: unknown): Promise<ActionResult<void>
   return ok(undefined);
 }
 
-// ── A5 익명화 (삭제 대신) ──────────────────────────────────────────
 export async function anonymizeUser(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(userTargetSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -125,7 +117,6 @@ export async function anonymizeUser(raw: unknown): Promise<ActionResult<void>> {
   return ok(undefined);
 }
 
-// ── A5 비밀번호 재설정 링크 (관리자가 받아서 직접 전달) ─────────────
 export async function issuePasswordResetLink(
   raw: unknown,
 ): Promise<ActionResult<{ link: string }>> {
@@ -150,7 +141,6 @@ export async function issuePasswordResetLink(
   return ok({ link: `${appOrigin()}${routes.authConfirm()}?${q.toString()}` });
 }
 
-// ── A6 사이트 설정 ────────────────────────────────────────────────
 export async function updateSiteSettings(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(siteSettingsSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -169,13 +159,11 @@ export async function updateSiteSettings(raw: unknown): Promise<ActionResult<voi
   return ok(undefined);
 }
 
-// ── A7 정리: 저장소 객체를 먼저 지우고 DB 행을 정리한다 ──────────────
 export async function purgeFiles(raw: unknown): Promise<ActionResult<{ purged: number }>> {
   const parsed = parseInput(purgeFilesSchema, raw);
   if (!parsed.ok) return parsed.result;
   const denied = await adminGuard();
   if (denied) return denied;
-  // 화면이 보낸 id 중 지금도 후보인 것만 (그 사이 연결된 파일은 건드리지 않는다)
   const wanted = new Set(parsed.data.fileIds);
   const targets = (await listCleanupCandidates()).filter((f) => wanted.has(f.id));
   if (targets.length === 0) return ok({ purged: 0 });
@@ -200,7 +188,6 @@ export async function purgeReadNotifications(): Promise<ActionResult<{ purged: n
   return ok({ purged: data ?? 0 });
 }
 
-// ── A10 본인 탈퇴 (useActionState 폼) ─────────────────────────────
 export async function withdrawMe(
   _prev: ActionResult<void> | null,
   form: FormData,

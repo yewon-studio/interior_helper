@@ -1,4 +1,3 @@
-// 2026-11 메모 대화창 — 내 글은 오른쪽 · 디자이너 답은 왼쪽, 시간 순, 연결 항목 카드, 마지막 내 글 아래 상태, 입력줄 전송
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';

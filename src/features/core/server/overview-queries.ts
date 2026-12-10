@@ -1,6 +1,3 @@
-// src/features/core/server/overview-queries.ts (A · TASK-006·009) — 개요 PM-03·고객 홈 CL-03 의 B·C 요약 호출 (CT05)
-// 원본 단일(P-04): 요약은 B·C provider 가 원본을 호출자 권한(RLS)으로 조회한 결과만 표시한다. 복사·캐시 없음.
-// provider 위치·이름: src/features/<기능>/server/summary.ts — CR-A-01 (계약에 export 이름 없음)
 import 'server-only';
 import type { ProjectAccess, SummaryItem } from '@/shared/contracts/integration';
 import { logger } from '@/shared/lib/logger';
@@ -17,7 +14,6 @@ import { summaryProvider as requestsSummary } from '@/features/requests/server/s
 import { summaryProvider as photosSummary } from '@/features/photos/server/summary';
 import { nextScheduleProvider } from '@/features/schedule/server/summary';
 
-/** 한 영역의 결과: 실패해도 다른 영역은 표시 (부분 실패 허용) */
 export type Block = { items: SummaryItem[]; failed: boolean };
 
 async function safe(

@@ -1,4 +1,3 @@
-// C-T08 · C-T09 — 일요일 시작 월간, 수정 후 프로젝트·전체 캘린더 일치, 고객 공개 범위 (REQ-230~233, INT-07)
 import { expect, test } from '@playwright/test';
 import { hasSeed, kstMonth, loginAs, seed, unique } from './support/env';
 
@@ -26,7 +25,6 @@ test('C-T08 일정 등록·수정 → 프로젝트 일정·전체 캘린더 같�
   const detailPath = new URL(pm.url()).pathname;
   const eventId = detailPath.split('/').pop()!;
 
-  // 수정: 시작 시각 변경
   await pm.locator('[data-ui-key="schedule-edit-open"]').click();
   await pm.locator('#schedule-start-time').fill('10:00');
   await pm.locator('[data-ui-key="schedule-form-submit"]').click();
@@ -34,7 +32,6 @@ test('C-T08 일정 등록·수정 → 프로젝트 일정·전체 캘린더 같�
     '10:00 ~ 17:30',
   );
 
-  // 프로젝트 일정 칩과 전체 캘린더 칩이 같은 일정 id·시각
   await pm.goto(base);
   const chip = pm.locator(`a[data-key="${eventId}"]`).first();
   await expect(chip).toContainText('10:00');
@@ -44,7 +41,6 @@ test('C-T08 일정 등록·수정 → 프로젝트 일정·전체 캘린더 같�
     .first();
   await expect(calChip).toContainText('10:00');
   await expect(calChip).toContainText(seed.p1Name);
-  // C-T09 TR-05: 전체 캘린더 → 해당 프로젝트 PM-18, 뒤로가기 시 보던 달·필터 복원 (URL 상태)
   await pm.goto(`/app/${seed.slug}/calendar?month=${kstMonth()}&projects=${seed.p1}`);
   const calUrl = pm.url();
   await pm

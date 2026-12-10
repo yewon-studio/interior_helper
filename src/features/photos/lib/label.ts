@@ -1,5 +1,3 @@
-// 사진 표시 이름 (C-11) — 사진에는 제목이 없다. 개요 요약·알림 대상·일정 관련 항목이 모두 이 규칙을 쓴다
-// 설명(사용자 입력) → 촬영일(KST 달력 값) → 등록일(KST) → id 앞 8자. 빈 제목은 만들지 않는다
 import { toKstDate } from '@/shared/lib/dates';
 
 export type PhotoLabelSource = {

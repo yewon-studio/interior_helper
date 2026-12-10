@@ -1,5 +1,4 @@
 'use client';
-// 사진 정보 수정 Sheet (?mode=edit) — 공정·촬영일·설명 (REQ-213 편집자 / REQ-222 시공팀 본인)
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

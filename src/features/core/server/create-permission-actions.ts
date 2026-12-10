@@ -1,6 +1,4 @@
 'use server';
-// src/features/core/server/create-permission-actions.ts (A · D-36 · CA-07) — 프로젝트 생성 권한 요청 · 승인 · 켜기/끄기
-// 판정은 RPC(SECURITY DEFINER) 가 한다: 요청 = 담당자(pm)만, 승인·켜기 = 업체관리자(owner·manager)만
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -26,7 +24,6 @@ function rpcFail(event: string, error: { code?: string; message?: string }, comp
   return dbFail(event, error, { companyId });
 }
 
-/** 담당자: 생성 권한 요청 (대기 중이면 같은 요청) */
 export async function requestProjectCreatePermission(
   raw: unknown,
 ): Promise<ActionResult<{ requestId: string }>> {
@@ -47,7 +44,6 @@ export async function requestProjectCreatePermission(
   return ok({ requestId: data });
 }
 
-/** 업체관리자: 요청 승인 · 거절 */
 export async function decideProjectCreatePermission(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(createPermissionDecideSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -65,7 +61,6 @@ export async function decideProjectCreatePermission(raw: unknown): Promise<Actio
   return ok(null);
 }
 
-/** 업체관리자: 담당자 권한 켜기 · 끄기 (대기 요청도 함께 처리) */
 export async function setProjectCreatePermission(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(createPermissionSetSchema, raw);
   if (!parsed.ok) return parsed.result;

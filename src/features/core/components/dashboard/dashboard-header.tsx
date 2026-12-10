@@ -1,4 +1,3 @@
-// src/features/core/components/dashboard/dashboard-header.tsx (A · PM-00) — 제목 · 새 프로젝트 · 분류 탭 (밑줄 탭, 휴대폰은 가로로 밀기)
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';

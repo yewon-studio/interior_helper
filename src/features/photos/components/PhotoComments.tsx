@@ -1,5 +1,3 @@
-// D-34 · CU-07 사진 댓글 (서버 컴포넌트) — 사진 상세 오른쪽 칸
-// 고객: 자기 대화 + 댓글 입력(공개 사진만) / 디자이너: 고객별 대화 + 답글 / 시공팀: 그리지 않음
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
 import { formatDateTime, type DateLocale } from '@/shared/lib/dates';
@@ -20,13 +18,12 @@ export async function PhotoComments({
   archived: boolean;
 }) {
   const viewer = await requireProjectAccess(projectId, ['editor', 'customer', 'field']);
-  if (viewer.as === 'field') return null; // 시공팀은 댓글을 보지 않는다 (POL-005)
+  if (viewer.as === 'field') return null;
   const t = await getTranslations('photos');
   const locale = ((await getLocale()) === 'en' ? 'en' : 'ko') as DateLocale;
   const ctx = await getAccessContext();
   const threads = await listPhotoComments(photoId, viewer, ctx.userId);
   const editor = viewer.as === 'editor';
-  // 담당자의 고객 화면 미리보기는 읽기 전용 (댓글 입력 없음)
   const open = isPublic && !archived && !viewer.preview;
 
   return (
@@ -40,7 +37,7 @@ export async function PhotoComments({
             {editor
               ? t('comments.emptyEditor')
               : viewer.preview
-                ? t('comments.emptyPreview') // 담당자의 고객 화면 미리보기 — 입력칸 없음
+                ? t('comments.emptyPreview')
                 : t('comments.emptyCustomer')}
           </p>
         ) : (

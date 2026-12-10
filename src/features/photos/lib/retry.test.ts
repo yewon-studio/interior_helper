@@ -11,7 +11,6 @@ describe('withRetry (F6)', () => {
   });
 
   it('일시적 실패·예외는 간격을 두고 다시, 성공하면 멈춘다', async () => {
-    // 1회차 예외 → 2회차 'fail'(일시적) → 3회차 'ok'
     const steps: (() => string)[] = [
       () => {
         throw new Error('net');

@@ -1,4 +1,3 @@
-// 상세 화면 부품: 공간 탭·크게 보기(n / N)·상담 띠·휴대폰 고정 버튼·푸터
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -176,8 +175,7 @@ describe('PortfolioFooter', () => {
     const sns = within(
       footer.querySelector('[data-ui-key="portfolio-footer-sns"]') as HTMLElement,
     ).getAllByRole('link');
-    expect(sns).toHaveLength(2); // http 주소는 빠진다
-    // 2026-11: 상담 링크가 있으면 CONTACT 칸에도 연결 (머리 '상담 신청'이 이 칸으로 내려온다)
+    expect(sns).toHaveLength(2);
     const chat = footer.querySelector('[data-ui-key="portfolio-footer-chat"]');
     if (chat) expect(chat).toHaveAttribute('target', '_blank');
     expect(sns[0]).toHaveAttribute('rel', 'noopener noreferrer');

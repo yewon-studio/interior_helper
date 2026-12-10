@@ -1,4 +1,3 @@
-// PM-30 프로젝트 필터 — 체크박스 GET 폼 (JS 없이 동작, 새로고침·뒤로가기 유지). 펼침(details)으로 접어 둔다
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ListFilter } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
