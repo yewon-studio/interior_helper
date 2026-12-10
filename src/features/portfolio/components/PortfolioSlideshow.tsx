@@ -45,6 +45,13 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
   const [hidden, setHidden] = useState(false);
   const reduced = usePrefersReducedMotion();
   const multi = slides.length > 1;
+  // 성능(perf-step1): 슬라이드는 같은 자리에 투명하게 겹쳐 있어 loading="lazy" 가 듣지 않고 전부 한꺼번에 받았다.
+  // 처음엔 첫 장만 받고, 지금 사진이 다 뜨면 다음 한 장을 미리 받아 둔다 (넘길 때 빈 화면 방지)
+  const [warm, setWarm] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const warmUp = (...ids: number[]) =>
+    setWarm((prev) => (ids.every((i) => prev.has(i)) ? prev : new Set([...prev, ...ids])));
+  const onShown = (i: number, active: boolean) =>
+    warmUp(i, ...(active && multi ? [stepIndex(i, 1, slides.length)] : []));
   const running = multi && !paused && !hold && !hidden && !reduced;
 
   useEffect(() => {
@@ -84,6 +91,7 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
         <div aria-live={running ? 'off' : 'polite'} className="absolute inset-0">
           {slides.map((s, i) => {
             const active = i === index;
+            const show = active || warm.has(i);
             return (
               <div
                 key={s.id}
@@ -98,17 +106,24 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
                 )}
                 data-testid="portfolio-slide"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소 */}
-                <img
-                  src={publicImageUrl(s.image.path)}
-                  alt={s.image.caption || s.title}
-                  width={s.image.width}
-                  height={s.image.height}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
+                {show ? (
+                  /* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소 */
+                  <img
+                    src={publicImageUrl(s.image.path)}
+                    alt={s.image.caption || s.title}
+                    width={s.image.width}
+                    height={s.image.height}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={i === 0 ? 'high' : 'low'}
+                    decoding="async"
+                    onLoad={() => onShown(i, active)}
+                    // 하이드레이션 전에 이미 다 받은 사진은 onLoad 가 오지 않으므로 complete 로 한 번 더 확인
+                    ref={(el) => {
+                      if (el?.complete && el.naturalWidth > 0) onShown(i, active);
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                ) : null}
               </div>
             );
           })}

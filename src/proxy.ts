@@ -10,7 +10,7 @@ function buildCsp(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? ` 'unsafe-eval'` : ''}`,
     `style-src 'self' 'unsafe-inline'`, // 컴포넌트 인라인 style 속성(슬라이더 등) 허용
     `img-src 'self' blob: data: ${supabase}`, // /api/files 302 → 서명 URL, 업로드 미리보기 blob:
-    `font-src 'self'`, // Pretendard next/font/local
+    `font-src 'self'`, // Pretendard dynamic subset (public/fonts) · next/font/google
     `connect-src 'self' ${supabase}`, // uploadToSignedUrl, PDF 바이트 fetch
     `media-src 'self' ${supabase}`,
     `frame-src 'self' ${supabase}`, // 견적 PDF 미리보기
