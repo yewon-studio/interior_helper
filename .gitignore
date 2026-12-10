@@ -13,7 +13,6 @@ next-env.d.ts
 # database.types.ts 는 Render 빌드에 필요해 커밋한다
 supabase/.temp/
 supabase/.branches/
-_submit/
 .DS_Store
 Thumbs.db
 

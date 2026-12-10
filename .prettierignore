@@ -4,8 +4,6 @@ node_modules/
 ai/
 docs/
 supabase/
-_submit/
-_starter/
 **/*.md
 package-lock.json
 src/shared/contracts/database.types.ts

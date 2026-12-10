@@ -55,8 +55,6 @@ export default defineConfig([
     'supabase/**',
     'ai/**',
     'docs/**',
-    '_submit/**',
-    '_starter/**',
     'scripts/**',
     'src/shared/contracts/database.types.ts',
   ]),
