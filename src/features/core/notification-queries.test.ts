@@ -17,7 +17,8 @@ const h = vi.hoisted(() => ({
   inflight: 0,
   maxInflight: 0,
   resolve: null as
-    null | ((id: string) => Promise<{ title: string; href: string; screenId: string } | null>),
+    | null
+    | ((id: string) => Promise<{ title: string; href: string; screenId: string } | null>),
 }));
 vi.mock('@/shared/lib/supabase/server', () => ({ createServerSupabase: async () => h.client }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));

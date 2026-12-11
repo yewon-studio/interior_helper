@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-// eslint-disable-next-line no-restricted-imports
+// biome-ignore lint/style/noRestrictedImports: 기존 허용 예외
 import { createAdminSupabase } from '@/shared/lib/supabase/admin';
 import type { MemberRole, ParticipantRole } from '@/shared/contracts/domain';
 

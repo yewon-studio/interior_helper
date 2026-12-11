@@ -231,16 +231,18 @@ export async function getDesignDetail(projectId: string, designId: string): Prom
         file: f ? { id: f.id, name: f.name, mime: f.mime, sizeBytes: f.sizeBytes } : null,
       };
     }),
-    previews: (previews ?? []).map((p): DesignPreviewItem => ({
-      id: p.id,
-      fileId: p.file_id,
-      label: p.label,
-      pdfPage: p.pdf_page,
-      designVersionId: p.design_version_id,
-      versionNo: p.design_version_id ? (versionNoById.get(p.design_version_id) ?? null) : null,
-      width: files.get(p.file_id)?.width ?? null,
-      height: files.get(p.file_id)?.height ?? null,
-    })),
+    previews: (previews ?? []).map(
+      (p): DesignPreviewItem => ({
+        id: p.id,
+        fileId: p.file_id,
+        label: p.label,
+        pdfPage: p.pdf_page,
+        designVersionId: p.design_version_id,
+        versionNo: p.design_version_id ? (versionNoById.get(p.design_version_id) ?? null) : null,
+        width: files.get(p.file_id)?.width ?? null,
+        height: files.get(p.file_id)?.height ?? null,
+      }),
+    ),
     confirmations,
   };
 }

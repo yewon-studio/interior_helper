@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/lib/supabase/server', () => ({ createServerSupabase: vi.fn() }));
 
-const { addDays, isOnDay, parseDashboardTab, periodPercent, weekOf } =
-  await import('@/features/core/server/dashboard-queries');
+const { addDays, isOnDay, parseDashboardTab, periodPercent, weekOf } = await import(
+  '@/features/core/server/dashboard-queries'
+);
 
 describe('PM-00 대시보드 도우미', () => {
   it('addDays 는 달·해를 넘긴다', () => {
