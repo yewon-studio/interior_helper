@@ -67,7 +67,7 @@ function Item({
   external?: boolean;
 }) {
   const cls = cn(
-    'focus-visible:ring-ring/50 flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13.5px] outline-none focus-visible:ring-3',
+    'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13.5px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
     active
       ? 'bg-accent text-foreground font-medium'
       : 'text-muted-foreground hover:bg-muted hover:text-foreground',

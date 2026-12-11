@@ -32,22 +32,22 @@ jobs:
 
       - run: npm ci
 
-      # ESLint 캐시와 Next 빌드 캐시. 키는 커밋마다 새로 만들고, 같은 lockfile 의 가장 최근 캐시를 이어 쓴다.
+      # ESLint 캐시와 Next 빌드 캐시. 키는 커밋마다 새로 만들고, 같은 lockfile·ESLint 설정의 가장 최근 캐시를 이어 쓴다.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             node_modules/.cache/eslint
             .next/cache
-          key: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
-          restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+          key: check-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs') }}-${{ github.sha }}
+          restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json', 'eslint.config.mjs') }}-
 
       # 포맷 검사 + 일반·구조 lint (npm run format:check + lint 의 Biome 부분). 위반은 PR 에 주석으로 표시된다.
       - name: Biome
         run: npx biome ci --reporter=github .
 
-      # React Compiler react-hooks 규칙과 @next/next 규칙 (npm run lint 의 ESLint 부분)
+      # React Compiler react-hooks 규칙, @next/next 규칙, implied-eval·new-func 금지 (npm run lint 의 ESLint 부분)
       - name: ESLint
-        run: npx eslint --cache --cache-location node_modules/.cache/eslint/
+        run: npx eslint --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content
 
       - name: Typecheck (TS 7)
         run: npm run typecheck

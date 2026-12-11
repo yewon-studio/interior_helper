@@ -41,7 +41,7 @@
 | 파일 처리 | sharp(서버 이미지 재인코딩·썸네일), exifr(촬영일), pdf.js(브라우저 PDF→PNG·미리보기) |
 | 메일(선택) | Resend HTTP API — 키가 있을 때만 계정 안내 메일 |
 | 테스트 | Vitest(jsdom, 소스 옆 `*.test.ts(x)`), Playwright E2E(`tests/e2e`), pgTAP(`supabase/tests`) |
-| 정적 검사 | Biome(포맷 + 일반·구조 lint, `biome.json`), ESLint 9(React Compiler `react-hooks` 규칙과 `@next/next` 규칙만, `eslint.config.mjs`), `check:messages` |
+| 정적 검사 | Biome(포맷 + 일반·구조 lint, `biome.json`), ESLint 9(React Compiler `react-hooks`·`@next/next`·implied-eval/new-func 규칙, `eslint.config.mjs`), `check:messages` |
 | 배포 | Vercel(GitHub main 자동 배포) + Supabase 클라우드 |
 
 Biome 가 강제하는 구조 규칙(`biome.json` 의 `noRestrictedImports` 등): 금지 패키지(상태관리·ORM·데이터 패칭·CSS-in-JS·다른 UI 키트·`next/router`·next-auth·axios·moment 등), `any`·`eval` 금지, `../../` 상대 import 금지, service_role 클라이언트 import 는 허용 목록 파일만.
