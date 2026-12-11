@@ -1,4 +1,3 @@
-// CL-15 자재 상세 (고객, D4) — 공개 자재, 확정은 화면 상태 (TR-07) · REQ-112·120
 import { requireCustomerOf } from '@/features/designs/server/access';
 import { getMaterial } from '@/features/materials/server/queries';
 import { MaterialDetailView } from '@/features/materials/components/MaterialDetailView';

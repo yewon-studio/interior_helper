@@ -1,5 +1,4 @@
 'use server';
-// 시공팀 열람 설정 저장 (F2·F9) — 담당자(편집권자)만. 순서: 입력 검증 → 접근 검사 → upsert(RLS 재검사) → 화면 갱신
 import { revalidatePath } from 'next/cache';
 import { requireProjectAccess } from '@/features/core';
 import { ok, type ActionResult } from '@/shared/contracts/errors';
@@ -14,7 +13,6 @@ export async function saveFieldAccess(raw: unknown): Promise<ActionResult<void>>
   const input = parsed.data;
   const access = await requireProjectAccess(input.projectId, ['editor']);
   const supabase = await createServerSupabase();
-  // company_id 는 DB scope 트리거가 프로젝트에서 채운다
   const { error } = await supabase.from('project_field_settings').upsert(
     {
       project_id: input.projectId,

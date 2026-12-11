@@ -1,4 +1,3 @@
-// D-15·D-16 로그인 직후 첫 로그인 상태 판정 — 임시 비밀번호면 비밀번호 변경 화면, 만료면 로그인 거절
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '@/shared/lib/rate-limit';
 import { createFakeSupabase } from './testing/fake-supabase';

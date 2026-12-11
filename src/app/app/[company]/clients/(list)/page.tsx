@@ -1,4 +1,3 @@
-// src/app/app/[company]/clients/(list)/page.tsx (A · TASK-013, REQ-020) — PM-20 고객 관리 (고객 아래 업무 복제 없음)
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';
@@ -22,7 +21,7 @@ export default async function ClientsPage({
   const { company } = await params;
   const staff = await requireCompanyStaff(company);
   const sp = await searchParams;
-  const slug = staff.slug; // A-09: 정규 주소명 (URL 대소문자와 무관)
+  const slug = staff.slug;
   const t = await getTranslations();
   const archived = sp.archived === '1';
   const list = await listClients(staff.companyId, { q: sp.q, archived, cursor: sp.cursor });

@@ -1,5 +1,4 @@
 'use client';
-// PM-65 사례 목록 — 대표(★, 정한 수까지)·순서(↑↓)·고객 동의 기록/철회·공개/비공개. PC 표 / 휴대폰 카드
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -57,7 +56,6 @@ export function PortfolioWorksTable({
   companyId: string;
   works: ManageWork[];
   featuredLimit: number;
-  /** 전체 관리(대표·관리자 포함)면 true. '사례 올리기' 단계는 대표·순서·공개 버튼이 없다 */
   full?: boolean;
 }) {
   const t = useTranslations('portfolio');
@@ -153,7 +151,7 @@ export function PortfolioWorksTable({
 
   const Thumb = ({ w, className }: { w: ManageWork; className?: string }) =>
     w.coverThumbPath ? (
-      // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 썸네일
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={publicImageUrl(w.coverThumbPath)}
         alt=""
@@ -220,7 +218,6 @@ export function PortfolioWorksTable({
         </Button>
       ) : null}
       {!w.editable ? (
-        // '사례 올리기' 단계: 남의 프로젝트이거나 이미 공개된 사례는 보기만
         <span className="text-muted-foreground text-meta" data-ui-key="portfolio-work-readonly">
           {t('permission.readOnly')}
         </span>
@@ -270,7 +267,6 @@ export function PortfolioWorksTable({
           : null}
       </p>
 
-      {/* PC 표 */}
       <table className="hidden w-full text-sm md:table">
         <thead>
           <tr className="text-muted-foreground border-b text-left text-[13px]">
@@ -312,7 +308,6 @@ export function PortfolioWorksTable({
         </tbody>
       </table>
 
-      {/* 휴대폰 카드 */}
       <ul className="flex flex-col gap-3 md:hidden">
         {works.map((w, i) => (
           <li key={w.id} data-key={w.id} className="overflow-hidden rounded-lg border">

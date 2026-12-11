@@ -1,4 +1,3 @@
-// P3 디자인 통일 — C 화면이 A 표준 부품을 쓰면서도 E2E 가 쓰는 data-ui-key·접근성 속성을 유지하는지
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -80,7 +79,6 @@ describe('RequestCreateSheet', () => {
       'request-create-sheet',
     );
     await userEvent.click(byKey('request-form-submit')!);
-    // D-33 · CU-06: 제목 칸 없음 — 본문만
     expect(document.getElementById('request-title')).toBeNull();
     const body = document.getElementById('request-body')!;
     await waitFor(() => expect(body).toHaveAttribute('aria-invalid', 'true'));

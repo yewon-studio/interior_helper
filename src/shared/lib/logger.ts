@@ -1,11 +1,9 @@
-// src/shared/lib/logger.ts (A)
 import 'server-only';
 
 type Level = 'debug' | 'info' | 'warn' | 'error';
 const ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 const MIN = ORDER[(process.env.LOG_LEVEL as Level) ?? 'info'] ?? ORDER.info;
 
-/** 허용 필드만. 개인정보·비밀값 필드를 추가하지 않는다 */
 export interface LogFields {
   ref?: string;
   route?: string;
@@ -34,5 +32,4 @@ export const logger = {
   error: (msg: string, f?: LogFields) => write('error', msg, f),
 };
 
-/** 문의용 상관관계 ID (10자, 추측 불가) */
 export const newRef = () => crypto.randomUUID().replaceAll('-', '').slice(0, 10);

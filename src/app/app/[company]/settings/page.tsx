@@ -1,4 +1,3 @@
-// src/app/app/[company]/settings/page.tsx (A) — PM-60 설정 루트: 각 분류(D2) 목록
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';

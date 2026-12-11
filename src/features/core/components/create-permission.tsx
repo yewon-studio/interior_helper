@@ -1,7 +1,4 @@
 'use client';
-// src/features/core/components/create-permission.tsx (A · D-36 · CA-07) — 프로젝트 생성 권한
-// - 담당자 화면: 권한이 있으면 '생성' Sheet, 없으면 '생성 권한 요청' 버튼, 요청 중이면 안내
-// - 업체관리자 화면: 담당자별 켜기/끄기 스위치, 대기 요청 승인·거절
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -68,7 +65,6 @@ export function ProjectCreateEntry({
   );
 }
 
-/** 업체관리자: 담당자 한 명의 생성 권한 스위치 */
 export function CreatePermissionSwitch({
   companyId,
   memberId,
@@ -101,7 +97,7 @@ export function CreatePermissionSwitch({
           start(async () => {
             const res = await setProjectCreatePermission({ companyId, memberId, allowed: next });
             if (!res.ok) {
-              toast.error(errorText(res.error)); // 실패 → 서버 값 그대로
+              toast.error(errorText(res.error));
               return;
             }
             setValue(next);
@@ -111,7 +107,6 @@ export function CreatePermissionSwitch({
         }
         className="data-unchecked:bg-muted-foreground/30 data-[size=default]:h-5 data-[size=default]:w-9"
       />
-      {/* 켜짐·꺼짐을 글로도 (색만으로 알리지 않는다) */}
       <span aria-hidden className={value ? 'font-medium' : 'text-muted-foreground'}>
         {value ? t('members.createOn') : t('members.createOff')}
       </span>
@@ -119,7 +114,6 @@ export function CreatePermissionSwitch({
   );
 }
 
-/** 업체관리자: 대기 요청 승인·거절 버튼 */
 export function CreateRequestDecision({
   companyId,
   requestId,

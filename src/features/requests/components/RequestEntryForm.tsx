@@ -1,5 +1,4 @@
 'use client';
-// 정정(CL-16, 원 작성자) · 답변(PM-16, 편집자) 추가 폼 — 추가 전용, 수정·삭제 없음 (REQ-203, REQ-204)
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -47,7 +46,7 @@ export function RequestEntryForm({
         setServerError(res.error);
         const key = res.error.fieldErrors?.body?.[0];
         if (key) setFieldError(t(`errors.${key}`, { max: REQUEST_LIMITS.body }));
-        return; // 입력 보존
+        return;
       }
       setServerError(null);
       setBody('');

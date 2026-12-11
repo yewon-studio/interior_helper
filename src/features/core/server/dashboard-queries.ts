@@ -1,6 +1,3 @@
-// src/features/core/server/dashboard-queries.ts (A · PM-00) — 업체 첫 화면(대시보드)의 조회
-// 원본 단일(P-04): 모든 칸은 B·C 의 원본을 호출자 권한(RLS)으로 그때그때 조회한다. 복사·캐시 테이블 없음.
-// 한 영역이 실패해도 나머지는 그린다 (overview-queries 의 safe 와 같은 방식).
 import 'server-only';
 import type { AccessContext, ProjectAccess, SummaryItem } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
@@ -32,12 +29,10 @@ export type DashboardTab = (typeof DASHBOARD_TABS)[number];
 export const parseDashboardTab = (raw: string | undefined): DashboardTab =>
   (DASHBOARD_TABS as readonly string[]).includes(raw ?? '') ? (raw as DashboardTab) : 'all';
 
-/** 진행 중 프로젝트 중 요약을 불러올 최대 개수 (프로젝트마다 요약 조회가 몇 번씩 일어난다) */
 const MAX_PROJECTS = 8;
 
 export interface DashProject extends ProjectListItem {
   coverFileId: string | null;
-  /** 공사 기간 중 지난 비율 0~100 (시작·끝 날짜가 모두 있을 때만) */
   periodPct: number | null;
   next: SummaryItem | null;
 }
@@ -61,7 +56,6 @@ export interface WeekEvent {
 
 export interface DashboardData {
   today: string;
-  /** 이번 주 (일~토, 전체 캘린더와 같은 주) */
   week: string[];
   counts: { active: number; planned: number } | null;
   unanswered: number | null;
@@ -71,11 +65,9 @@ export interface DashboardData {
   recentDocuments: DashItem[];
   photos: DashItem[];
   weekEvents: WeekEvent[];
-  /** 어느 한 영역이라도 불러오지 못했으면 true (화면 위에 짧게 알린다) */
   failed: boolean;
 }
 
-/** 'YYYY-MM-DD' 에 n 일 더하기 (달력 값 — 시간대 변환 없음) */
 export function addDays(ymd: string, n: number): string {
   const [y, m, d] = ymd.split('-').map(Number);
   const t = new Date(Date.UTC(y!, m! - 1, d! + n));
@@ -87,7 +79,6 @@ export function weekOf(today: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
-/** 공사 기간 중 지난 비율 (오늘 포함). 기간이 없거나 거꾸로면 null */
 export function periodPercent(
   start: string | null,
   end: string | null,
@@ -114,7 +105,6 @@ async function safe<T>(label: string, fallback: T, fn: () => Promise<T>): Promis
 
 const byAtDesc = (a: SummaryItem, b: SummaryItem) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
 
-/** 고객에게 공개했지만 아직 확정되지 않은 도안 (confirm_state: none · needs_reconfirm) */
 async function listPendingDesigns(projectIds: string[]) {
   if (projectIds.length === 0) return [];
   const supabase = await createServerSupabase();
@@ -253,6 +243,5 @@ export async function loadDashboard(
   };
 }
 
-/** 그날 걸친 일정인지 (종료일 포함) */
 export const isOnDay = (e: { startDate: string; endDate: string | null }, ymd: string) =>
   e.startDate <= ymd && (e.endDate ?? e.startDate) >= ymd;

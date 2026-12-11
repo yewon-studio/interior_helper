@@ -1,5 +1,4 @@
 'use client';
-// 요청 보관·복원 PM-16 — 삭제 없음 (POL-020). 보관은 확인 대화상자(AlertDialog), 복원은 즉시
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -56,7 +55,6 @@ export function RequestArchiveButton({
           {t('common.action.restore')}
         </Button>
       ) : (
-        // 트리거 request-archive · 패널 request-archive-dialog · 확인 request-archive-confirm
         <ConfirmDialog
           trigger={
             <>

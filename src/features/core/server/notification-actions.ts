@@ -1,5 +1,4 @@
 'use server';
-// src/features/core/server/notification-actions.ts (A · TASK-010) — 알림 열기(읽음 + 정규 D4 이동)·모두 읽음 (REQ-040, TR-09)
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -18,10 +17,6 @@ function listHref(area: Area, slug: string | undefined): string {
   return slug ? routes.app.notifications(slug) : routes.selectArea();
 }
 
-/**
- * 클릭: 읽음 처리 → 현재 권한으로 대상 해석 → 정규 화면으로 이동.
- * 볼 수 없으면 목록으로 돌아가 안내 (다른 프로젝트로 묵시 이동 금지, POL-027)
- */
 export async function openNotification(area: Area, slug: string, id: string): Promise<void> {
   const back = listHref(area, slug || undefined);
   if (!UUID.test(id)) redirect(back);
@@ -32,7 +27,7 @@ export async function openNotification(area: Area, slug: string, id: string): Pr
     .from('notifications')
     .select('id, type, object_type, object_id, project_id, company_id, read_at')
     .eq('id', id)
-    .eq('recipient_id', ctx.userId) // A-07 심층 방어
+    .eq('recipient_id', ctx.userId)
     .maybeSingle();
   if (!n || !isTypeInArea(n.type, area)) redirect(back);
   if (!n.read_at) {
@@ -65,7 +60,6 @@ export async function openNotification(area: Area, slug: string, id: string): Pr
   redirect(href ?? `${back}?unavailable=1`);
 }
 
-/** A-07: 지금 보고 있는 영역(+PM 은 그 업체)의 알림만 모두 읽음 */
 export async function markAllNotificationsRead(
   area: Area,
   slug?: string,

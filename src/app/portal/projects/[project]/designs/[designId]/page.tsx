@@ -1,4 +1,3 @@
-// CL-14 도안 상세 (고객, D4) — 공개 도안의 현재 버전만, 확정은 화면 상태 · REQ-103·105·120
 import { requireCustomerOf } from '@/features/designs/server/access';
 import { getDesignDetail, listComparablePreviews } from '@/features/designs/server/queries';
 import { DesignDetailView } from '@/features/designs/components/DesignDetailView';

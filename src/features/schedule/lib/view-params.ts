@@ -1,4 +1,3 @@
-// 일정 화면 상태 query — ?view=month|timeline&month=YYYY-MM&day=YYYY-MM-DD (화면 상태, 뎁스 아님). 순수 함수.
 import { firstParam, type SearchParams } from '@/features/requests/lib/list-params';
 import { ymdSchema } from '@/features/photos';
 import type { ProjectAccess } from '@/shared/contracts/integration';
@@ -26,7 +25,7 @@ export function parseScheduleView(
     month,
     monthInvalid: invalid,
     day,
-    archived: as === 'editor' && firstParam(sp, 'archived') === '1', // POL-020
+    archived: as === 'editor' && firstParam(sp, 'archived') === '1',
   };
 }
 
@@ -43,7 +42,6 @@ export function scheduleHref(
   return `${base}?${s.toString()}`;
 }
 
-/** PM-30 프로젝트 필터 — ?projects=a,b (또는 반복 값). 편집 가능한 프로젝트 밖의 id 는 버린다 */
 export function parseProjectFilter(sp: SearchParams, editableIds: string[]): string[] {
   const raw = sp.projects;
   const values = (Array.isArray(raw) ? raw : raw ? [raw] : []).flatMap((v) => v.split(','));

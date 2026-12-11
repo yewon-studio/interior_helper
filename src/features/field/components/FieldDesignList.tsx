@@ -1,4 +1,3 @@
-// FW-05 확정 도안 (F2, 보기만) — 확정 리비전의 미리보기와 원본 내려받기. 파일은 /api/files 가 권한을 다시 검사한다
 import { useTranslations } from 'next-intl';
 import { Download } from 'lucide-react';
 import { routes } from '@/shared/contracts/routes';
@@ -50,7 +49,7 @@ function DesignCard({ design }: { design: FieldDesign }) {
             <li key={p.fileId}>
               <figure className="flex flex-col gap-1">
                 <a href={routes.file(p.fileId)} target="_blank" rel="noopener">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 서명 URL 로 302 되는 권한 검사 경로 */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={routes.file(p.fileId)}
                     alt={p.label ?? design.title}

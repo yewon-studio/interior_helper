@@ -1,6 +1,4 @@
 'use server';
-// 포트폴리오 권한 — 요청(담당자) · 단계 정하기 · 승인/거절(업체관리자). 판정은 RPC(SECURITY DEFINER)
-// 프로젝트 생성 권한(core/server/create-permission-actions.ts)과 같은 모양
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getAccessContext } from '@/features/core';
@@ -40,7 +38,6 @@ function refresh(slug: string) {
   revalidatePath(portfolioRoutes.settings(slug));
 }
 
-/** 담당자: '사례 올리기' 또는 '전체 관리' 요청 (대기 중이면 단계만 바꿈) */
 export async function requestPortfolioAccess(
   raw: unknown,
 ): Promise<ActionResult<{ requestId: string }>> {
@@ -61,7 +58,6 @@ export async function requestPortfolioAccess(
   return ok({ requestId: data });
 }
 
-/** 업체관리자: 담당자 단계 정하기 (없음 / 사례 올리기 / 전체 관리) */
 export async function setPortfolioAccess(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(setSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -79,7 +75,6 @@ export async function setPortfolioAccess(raw: unknown): Promise<ActionResult<nul
   return ok(null);
 }
 
-/** 업체관리자: 요청 승인(요청한 단계로) · 거절 */
 export async function decidePortfolioAccess(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(decideSchema, raw);
   if (!parsed.ok) return parsed.result;

@@ -1,4 +1,3 @@
-// src/features/core/components/project-badges.tsx (A) — 프로젝트 상태·공개 배지
 import { useTranslations } from 'next-intl';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import type { ProjectStatus } from '@/shared/contracts/domain';

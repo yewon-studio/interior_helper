@@ -1,5 +1,3 @@
-// 공통 파일 어댑터 공개 API (B 제공 — A·C 는 이 파일만 import) · 계약: integration.ts 5장
-// 서버 코드(server/download.ts)는 Route Handler 만 직접 사용한다.
 export { createUploadIntent, finalizeUpload } from '@/features/files/server/actions';
 export { FileDropzone } from '@/features/files/components/FileDropzone';
 export { UploadQueue, type UploadedFile } from '@/features/files/components/UploadQueue';

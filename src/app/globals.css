@@ -1,5 +1,3 @@
-/* src/app/globals.css — 디자인 토큰 원본 (docs/02_화면구조_뎁스_디자인.md 2·3장). 소유: A
-   다크 모드 = OS 설정(prefers-color-scheme). Tailwind 4 기본 dark: 변형도 같은 미디어 쿼리를 쓴다. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
@@ -98,7 +96,6 @@
   }
 }
 
-/* 변수 → Tailwind 유틸리티 (bg-primary, text-muted-foreground, bg-tone-brand-bg …) — shadcn 변수 체계 호환 */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -147,7 +144,6 @@
   --shadow-md: var(--elevation-2);
 }
 
-/* 정적 테마 값 */
 @theme {
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -179,13 +175,13 @@
   --radius-2xl: initial;
   --radius-3xl: initial;
   --radius-4xl: initial;
-  --breakpoint-xs: 22.5rem; /* 360 */
-  --breakpoint-sm: 40rem; /* 640 */
-  --breakpoint-md: 48rem; /* 768 */
-  --breakpoint-lg: 64rem; /* 1024 */
-  --breakpoint-xl: 80rem; /* 1280 */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
   --breakpoint-2xl: initial;
-  --container-app: 80rem; /* max-w-app = 1280 */
+  --container-app: 80rem;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
@@ -216,7 +212,6 @@
     background: var(--accent);
     color: var(--accent-foreground);
   }
-  /* iOS 입력 확대 방지: 모바일 입력 글자 16px */
   @media (width < 48rem) {
     input,
     select,
@@ -257,8 +252,6 @@
   }
 }
 
-/* 2026-11 사이트 전체 드래그 금지: 글자 선택·이미지 끌기를 막는다 (끌기 시작은 shared/ui/no-drag.tsx).
-   입력칸 · 글 쓰는 칸은 예외 — 입력·복사·붙여넣기는 그대로 된다 */
 @layer base {
   html {
     -webkit-user-select: none;

@@ -1,4 +1,3 @@
-// src/features/admin/components/AuditTable.tsx — 관리 기록 표 (A8). 표시만 한다
 import { useTranslations } from 'next-intl';
 import { DateText } from '@/shared/ui/date-text';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';

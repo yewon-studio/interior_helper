@@ -1,4 +1,3 @@
-// src/features/admin/components/CompanyTable.tsx — 업체 목록 표 (A4). 표시만 한다
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { routes } from '@/shared/contracts/routes';

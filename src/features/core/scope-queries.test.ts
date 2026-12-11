@@ -1,4 +1,3 @@
-// A-05 프로젝트 목록·스위처 편집 범위를 쿼리에 넣기 / A-11·DB-08 고객 카드 업체 경계·연결·해제
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { called, createFakeSupabase, type Query, type Responder } from './testing/fake-supabase';

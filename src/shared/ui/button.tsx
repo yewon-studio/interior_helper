@@ -50,7 +50,6 @@ function Button({
   ...props
 }: ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
-    /** 실행 중: 비활성 + aria-busy + 회전 아이콘(움직임 줄이기 설정이면 정지) */
     pending?: boolean;
   }) {
   return (

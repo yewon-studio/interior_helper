@@ -1,5 +1,3 @@
-// FW-01 현장 사진 (D1) + FW-03 업로드(?upload=1, 화면 상태) — REQ-220, REQ-221
-// 오늘 작업·내 현장 목록·공정일지 없음 (제외 범위). 현장 선택은 필터.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -39,7 +37,6 @@ export default async function FieldPhotosPage({ searchParams }: Props) {
   if (requested !== null && !isUuid(requested)) notFound();
   const sites = await listFieldSites(ctx);
   const pick = pickSite(sites, requested);
-  // 배정되지 않았거나 만료·회수된 현장 id → 존재 숨김 (C-T06)
   if (pick.kind === 'denied') notFound();
   const t = await getTranslations();
 
@@ -75,7 +72,6 @@ export default async function FieldPhotosPage({ searchParams }: Props) {
     listPhotoUploaders(site.projectId, access, { archived: filters.archived }),
     getFieldSite(site.projectId),
   ]);
-  // F9: 담당자가 '시공팀 사진 바로 공개'를 켰으면 안내도 바꾼다
   const autoPublic = detail?.photoAutoPublic === true;
   const base = routes.field.photos();
   const extra = { project: site.projectId };

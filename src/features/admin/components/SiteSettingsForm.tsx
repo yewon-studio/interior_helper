@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/SiteSettingsForm.tsx — 업로드 한도·기본 저장공간 (A6). 화면은 MB·GB, 저장은 바이트
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

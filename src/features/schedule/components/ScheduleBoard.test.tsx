@@ -1,4 +1,3 @@
-// C-09 — 호출자가 필터 빈 결과 안내를 이미 보이면(emptyText=null) 달력 빈 문구를 생략한다
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, render, within } from '@testing-library/react';
 

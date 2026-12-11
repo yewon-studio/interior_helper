@@ -1,4 +1,3 @@
-// 지금 로그인한 사람의 이 업체 포트폴리오 단계 + 담당 프로젝트 + 대기 중 권한 요청
 import 'server-only';
 import { cache } from 'react';
 import { getAccessContext } from '@/features/core';
@@ -11,9 +10,7 @@ export interface PortfolioAccess {
   slug: string;
   userId: string;
   level: PortfolioLevel;
-  /** 담당자(pm)로 참여 중인 이 업체 프로젝트 — works 단계가 올릴 수 있는 곳 */
   myProjectIds: Set<string>;
-  /** 대기 중인 권한 요청 단계 (없으면 null) */
   pendingRequest: 'works' | 'full' | null;
   isManager: boolean;
 }
@@ -57,7 +54,6 @@ export const loadPortfolioAccess = cache(
         .eq('status', 'pending')
         .maybeSingle(),
     ]);
-    // 조회 실패는 'none' 으로 — 액션·RLS 가 다시 막는다
     const pending = request.data?.level;
     return {
       companyId,
@@ -71,7 +67,6 @@ export const loadPortfolioAccess = cache(
   },
 );
 
-/** 액션 첫 줄: 필요한 단계가 없으면 FORBIDDEN (소속이 아니면 NOT_FOUND) */
 export async function requirePortfolioLevel(
   companyId: string,
   need: 'works' | 'full',

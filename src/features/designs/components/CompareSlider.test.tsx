@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CompareSlider, type CompareImage } from '@/features/designs/components/CompareSlider';
 
-// 실제 문구 파일로 렌더링 (키 누락도 함께 드러난다)
 const ko = JSON.parse(readFileSync('messages/ko/designs.json', 'utf8')) as {
   compare: {
     disabled: Record<'needTwo' | 'unselected' | 'loadFailed' | 'denied', string>;
@@ -78,11 +77,10 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
     expect(handle).toHaveAttribute('aria-valuenow', '41');
     fireEvent.keyDown(handle, { key: 'Home' });
     expect(handle).toHaveAttribute('aria-valuenow', '0');
-    expect(a.style.clipPath).toBe('inset(0 100% 0 0)'); // 0% = B 전체
+    expect(a.style.clipPath).toBe('inset(0 100% 0 0)');
     fireEvent.keyDown(handle, { key: 'End' });
     expect(handle).toHaveAttribute('aria-valuenow', '100');
-    expect(a.style.clipPath).toBe('inset(0 0% 0 0)'); // 100% = A 전체
-    // 이미지 크기는 고정 (object-contain + inset-0), 노출 영역만 바뀐다
+    expect(a.style.clipPath).toBe('inset(0 0% 0 0)');
     expect(a.className).toContain('object-contain');
     expect(a.className).toContain('inset-0');
   });
@@ -93,7 +91,7 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
     const frame = screen.getByTestId('compare-frame');
     const a = screen.getByTestId('compare-a');
     expect(frame.className).toContain('bg-muted');
-    expect(a.className).toContain('bg-muted'); // 틀과 같은 색으로 여백을 덮는다
+    expect(a.className).toContain('bg-muted');
     expect(screen.getByTestId('compare-b').className).not.toContain('bg-muted');
   });
 
@@ -144,7 +142,7 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
     await settle();
     const again = screen.getByTestId('compare-a');
     expect(again).toBeInTheDocument();
-    expect(fetchMock.mock.calls.length).toBeGreaterThan(probesBefore); // 접근 확인도 다시 한다
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(probesBefore);
     expect(screen.queryByRole('status')).toBeNull();
     fireEvent.load(again);
     fireEvent.load(screen.getByTestId('compare-b'));

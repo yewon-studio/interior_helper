@@ -1,6 +1,4 @@
 'use client';
-// src/features/core/components/home-editor.tsx (A · TASK-012, REQ-014) — 고객 홈 편집 (화면 상태 ?mode=edit, D4/D5 없음)
-// 안내문 2,000자 + 4영역 순서(위/아래)·표시 + 색상 테마 + 페이지 분위기 + 제목 글꼴·굵기 + 페이지 이미지 표시. 저장 실패 시 편집 내용 보존 (POL-026)
 import { useState, useTransition } from 'react';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { useRouter } from 'next/navigation';
@@ -57,7 +55,6 @@ export function HomeEditor({
   const [images, setImages] = useState<PageImages>(pageImages);
   const [font, setFont] = useState(titleFont);
   const [weight, setWeight] = useState(titleWeight);
-  // 템플릿에서 복사된 이미지가 있는 탭만 (여기서는 표시 여부만 고른다)
   const templateTabs = PORTAL_TABS.filter((tab) => pageImages[tab]);
   const [error, setError] = useState<AppError | null>(null);
   const [pending, start] = useTransition();
@@ -89,8 +86,6 @@ export function HomeEditor({
         action={
           <Button
             onClick={() => {
-              // A-06: 충돌 안내를 닫고 편집 화면으로 — 입력(안내문·영역 순서)은 그대로 두고,
-              // refresh 로 받은 최신 version 이 다음 저장의 baseVersion 이 된다
               setError(null);
               router.refresh();
             }}
@@ -154,7 +149,7 @@ export function HomeEditor({
                 data-key={tab}
                 className="flex items-center gap-3 rounded-md border px-3 py-2"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- /api/files 302 서명 URL (next/image 최적화 대상 아님) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={routes.file(pageImages[tab]!)}
                   alt=""

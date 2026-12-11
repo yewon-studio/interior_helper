@@ -1,4 +1,3 @@
-// D-10·D-12·D-15·D-16 계정 순수 함수 — 업체 주소 자동 생성·임시 비밀번호·첫 로그인 상태
 import { describe, expect, it } from 'vitest';
 import { RESERVED_SLUGS, SLUG_PATTERN } from '@/shared/contracts/domain';
 import {

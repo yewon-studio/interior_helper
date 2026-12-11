@@ -1,4 +1,3 @@
-// FW-02 시공팀 사진 상세 (D2) — 본인 사진만 공정·촬영일·설명 수정, 공개·보관 없음 (REQ-222, POL-005)
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -23,10 +22,9 @@ export default async function FieldPhotoDetailPage({ params, searchParams }: Pro
   if (!isUuid(photoId) || !isUuid(project)) notFound();
   const ctx = await getAccessContext();
   const sites = await listFieldSites(ctx);
-  if (!sites.some((s) => s.projectId === project)) notFound(); // 만료·회수·다른 현장 차단 (C-T06)
+  if (!sites.some((s) => s.projectId === project)) notFound();
   const access = await requireProjectAccess(project, ['field']);
   const photo = await getPhoto(project, photoId, access);
-  // 보관 사진은 시공팀에게 없는 항목 — 편집 UI 도 열지 않고 404 (C-03)
   if (!photo || photo.archived) notFound();
   const t = await getTranslations('photos');
   const own = photo.uploaderId === ctx.userId;

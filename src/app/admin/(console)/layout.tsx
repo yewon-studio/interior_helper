@@ -1,4 +1,3 @@
-// src/app/admin/(console)/layout.tsx — 사이트 관리 영역 셸 (A2). 비로그인 → 관리자 로그인, 관리자가 아니면 404
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { getAccessContext } from '@/features/core';

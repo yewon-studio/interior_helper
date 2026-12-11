@@ -1,8 +1,4 @@
 'use client';
-// 사이트 관리자 콘솔 › 업체 상세(ADM-03) › 공개 홈페이지 (CR-PF-20)
-//  - 공개 주소·공개 여부·공개 사례 수 (보기)
-//  - 홈페이지 이름: 큰 제목과 왼쪽 위 이름. 비우면 업체 이름. 업체는 못 고친다
-//  - 대표자·사업자등록번호: 사업자등록증과 맞는지 확인하고 잠그기 / 풀기 (확인 창)
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

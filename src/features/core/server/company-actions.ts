@@ -1,5 +1,4 @@
 'use server';
-// src/features/core/server/company-actions.ts (A · TASK-015·016) — 업체 정보·로고·기본 템플릿 (POL-030: owner/manager)
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -44,7 +43,6 @@ export async function updateCompany(
   return ok({ version: data.version });
 }
 
-/** 로고 연결 — 파일은 B 어댑터(개발 중 STUB)로 올린 company_logo, DB 트리거 company_logo_check 가 검사 */
 export async function setCompanyLogo(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = parseInput(companyLogoSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -65,7 +63,6 @@ export async function setCompanyLogo(raw: unknown): Promise<ActionResult<{ versi
   return ok({ version: data.version });
 }
 
-/** REQ-052 기본 템플릿 (안내문 + 4영역 + 테마 + 페이지별 이미지 + 분위기) — 이미지 파일은 DB 트리거 company_settings_page_images_check 가 검사 */
 export async function updateTemplate(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = parseInput(templateUpdateSchema, raw);
   if (!parsed.ok) return parsed.result;

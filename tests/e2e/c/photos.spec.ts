@@ -1,4 +1,3 @@
-// C-T03 · C-T04 — PM 다중 업로드의 부분 실패·재시도, 고객은 공개 사진·허용 다운로드만 (REQ-210~213, INT-06)
 import { expect, test } from '@playwright/test';
 import { hasSeed, loginAs, PNG_1X1, seed, unique } from './support/env';
 
@@ -9,7 +8,6 @@ test('C-T03 3장 중 1장 업로드 실패 → 실패분만 재시도 → 최종
   const pm = await loginAs(browser, 'PM1');
   const list = `/app/${seed.slug}/projects/${seed.p1}/photos`;
   const description = unique('E2E 부분 실패');
-  // 첫 번째 서명 업로드 요청만 끊는다 (네트워크 실패 주입, NFR-008)
   let aborted = false;
   await pm.route('**/storage/v1/object/upload/sign/**', async (route) => {
     if (!aborted) {
@@ -32,10 +30,8 @@ test('C-T03 3장 중 1장 업로드 실패 → 실패분만 재시도 → 최종
   await expect(pm.locator('li[data-stage="failed"]')).toHaveCount(1);
   await expect(pm.locator('li[data-stage="done"]')).toHaveCount(2);
   await pm.locator('[data-ui-key="photo-upload-retry"]').click();
-  // 모두 성공하면 입력 상태가 끝나고 목록으로 (?mode 제거)
   await expect(pm).toHaveURL(new RegExp(`${list}$`));
   await pm.reload();
-  // 목록은 30개 단위라 전체 개수 대신 이번에 올린 고유 설명의 카드 3장을 센다 (다른 실행이 남긴 사진과 무관)
   await expect(pm.locator('li[data-key]').filter({ hasText: description })).toHaveCount(3);
 });
 
@@ -53,7 +49,6 @@ test('C-T04 고객은 비공개 사진·파일에 접근할 수 없고, 공개 �
   await pm.locator('[data-ui-key="photo-upload-submit"]').click();
   await expect(pm).toHaveURL(new RegExp(`${list}$`));
   await pm.reload();
-  // C-10: 고유 설명으로 이번에 올린 카드만 집는다 (.first() 로 다른 비공개 사진을 잡지 않도록)
   const card = pm.locator('li[data-key]').filter({ hasText: description });
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('비공개');
@@ -67,7 +62,6 @@ test('C-T04 고객은 비공개 사진·파일에 접근할 수 없고, 공개 �
   expect(file.status()).toBe(404);
   expect(file.headers()['cache-control']).toContain('no-store');
 
-  // PM 이 공개 → 고객 상세 열람 가능
   await pm.goto(`${list}/${photoId}`);
   await pm.locator('[data-ui-key="photo-publish-toggle"]').click();
   await expect(

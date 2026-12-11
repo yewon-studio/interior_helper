@@ -1,4 +1,3 @@
-// src/app/(public)/page.tsx (A · REQ-009) — PUB-01 공개 랜딩. DB 조회 없음
 import { FolderKanban, MessagesSquare, Camera, ShieldCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/shared/ui/button-link';

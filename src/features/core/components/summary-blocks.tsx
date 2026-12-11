@@ -1,4 +1,3 @@
-// src/features/core/components/summary-blocks.tsx (A · TASK-006·009) — 개요·고객 홈의 요약 블록 (원본 D4 로 링크만, 편집 복제 없음)
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -19,7 +18,6 @@ function SummaryList({
 }: {
   block: Block;
   emptyText: string;
-  /** 고객 홈: 요청을 '메모'로 부른다 (CU-06 — 고객 화면의 요청 탭은 '메모 대화') */
   customer?: boolean;
 }) {
   const t = useTranslations();
@@ -78,7 +76,6 @@ export function Panel({
   );
 }
 
-/** 개요(PM-03)의 최근 업데이트·다음 일정 */
 export function OverviewBlocks({ recent, schedule }: { recent: Block; schedule: Block }) {
   const t = useTranslations('projects');
   return (
@@ -93,10 +90,6 @@ export function OverviewBlocks({ recent, schedule }: { recent: Block; schedule: 
   );
 }
 
-/**
- * 고객 홈 본문 (CL-03 과 PM-03 미리보기가 같은 컴포넌트 — 02 문서 6.6).
- * 테마 색 안내문 + 설정된 순서·표시의 4영역 (페이지 이미지·분위기는 PageCanvas 가 감싼다). 비공개 항목은 provider(RLS)가 이미 제외한 결과만 받는다.
- */
 export function CustomerHomeBody({
   project,
   blocks,

@@ -1,4 +1,3 @@
-// D-31 · D-32 · D-33 메모 — 자동 제목 · 연결 항목 저장 · 항목 메모 조회 · 미답변 판정 · 대화형 표시
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { createSupabaseFake } from '@/features/requests/testing';

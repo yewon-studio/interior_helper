@@ -1,7 +1,3 @@
-// D-32 · D-33 · CU-05 · CU-06 도안 · 자재 옆 메모 (서버 컴포넌트) — CR-6 메모 패널 제공 계약
-// 보고 있는 항목에 자동 연결된 메모만 보여 준다. 고객: 본인 메모 + 새 메모 입력 / 편집자: 전체 메모 + 답변
-// 사용: B 의 도안 · 자재 상세 화면이 <ItemMemoSection> 으로 감싼다 (레이아웃은 MemoLayout)
-// 2026-11: 고객은 메모 탭과 같은 대화창(MemoChat) + 자주 쓰는 말 버튼 입력줄(ChatComposer). 편집자 화면은 그대로
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -28,11 +24,9 @@ export async function ItemMemoSection({
   viewer: ProjectAccess;
   targetType: RequestTargetType;
   targetId: string;
-  /** 고객이 새 메모를 쓸 수 있는가 (공개 · 보관 안 된 항목만 — DB 트리거도 확인) */
   canMemo: boolean;
   children: ReactNode;
 }) {
-  // 시공팀은 메모를 보지 않는다 (POL-005)
   if (viewer.as === 'field') return <>{children}</>;
   const t = await getTranslations('requests');
   const ctx = await getAccessContext();
@@ -79,7 +73,7 @@ export async function ItemMemoSection({
             editor
               ? t('memo.emptyEditor')
               : viewer.preview
-                ? t('memo.emptyPreview') // 담당자의 고객 화면 미리보기 — 입력칸이 없으니 안내만
+                ? t('memo.emptyPreview')
                 : t('memo.emptyCustomer')
           }
           className="py-4"
@@ -112,7 +106,6 @@ export async function ItemMemoSection({
           </section>
         ))
       )}
-      {/* 담당자의 고객 화면 미리보기는 읽기 전용 */}
       {!editor && canMemo && !viewer.preview ? (
         <MemoComposer
           kind="memo"

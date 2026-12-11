@@ -1,5 +1,3 @@
-// A-03: 가입·초대 신규 계정 실패는 이메일 존재 여부와 관계없이 같은 중립 응답 (CONFLICT + ref)
-//       + 실패 응답 시간 평준화(levelFailureTiming) 호출 — 대기 자체는 timing.test.ts 에서 검사
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '@/shared/lib/rate-limit';
 import { createFakeSupabase, type Responder } from './testing/fake-supabase';
@@ -76,11 +74,9 @@ describe('A-03 signupCompany 중립 응답', () => {
     const other = await run(signupCompany(null, signupForm()));
     expect(exists).toMatchObject({ ok: false, error: { code: 'CONFLICT' } });
     expect(other).toMatchObject({ ok: false, error: { code: 'CONFLICT' } });
-    // ref 는 둘 다 있다(값은 매번 다름) — 응답 모양이 같다
     expect(Object.keys((exists as { error: object }).error).sort()).toEqual(
       Object.keys((other as { error: object }).error).sort(),
     );
-    // A-03 응답 시간 평준화: 두 실패 모두 요청 시작 시각 기준으로 대기한다
     expect(h.level).toHaveBeenCalledTimes(2);
     expect(typeof h.level.mock.calls[0]?.[0]).toBe('number');
   });
@@ -126,7 +122,7 @@ describe('A-03 signupCompany 중립 응답', () => {
     expect(await run(signupCompany(null, signupForm()))).toEqual({
       redirect: 'REDIRECT:/select-area',
     });
-    expect(h.level).not.toHaveBeenCalled(); // 성공 경로는 대기 없음
+    expect(h.level).not.toHaveBeenCalled();
   });
 });
 

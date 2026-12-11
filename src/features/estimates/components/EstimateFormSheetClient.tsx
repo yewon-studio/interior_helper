@@ -1,6 +1,4 @@
 'use client';
-// PM-09 견적 등록 / PM-19 새 버전 Sheet (REQ-131) — PDF 20MB, 표시명·변경 설명 필수, 번호는 서버 부여
-// 표준 FormSheet(base-ui Dialog) · FormField(aria 자동) · 견적에는 확정 버튼이 없다
 import { useCallback, useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

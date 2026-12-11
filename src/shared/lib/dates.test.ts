@@ -1,4 +1,3 @@
-// src/shared/lib/dates.test.ts (A · 스타터 고정)
 import { describe, expect, it } from 'vitest';
 import {
   formatCalendarDate,

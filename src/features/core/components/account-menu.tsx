@@ -1,6 +1,4 @@
 'use client';
-// src/features/core/components/account-menu.tsx (A · TASK-001·008·015) — 헤더 계정 메뉴: 언어·비밀번호 변경·영역 전환·로그아웃
-// 마이페이지 없음(1.4 제외 범위) — 개인 설정은 이 메뉴의 대화상자(화면 상태)
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -39,7 +37,6 @@ export function AccountMenu({
 }: {
   displayName: string;
   canSwitchArea: boolean;
-  /** 'sidebar': 업체 영역 왼쪽 메뉴 맨 아래 — 첫 글자 동그라미 + 이름을 칸 너비로 */
   variant?: 'header' | 'sidebar';
 }) {
   const t = useTranslations();
@@ -136,7 +133,6 @@ export function AccountMenu({
   );
 }
 
-/** REQ-006 비밀번호 변경 대화상자 */
 function ChangePasswordDialog({
   open,
   onOpenChange,

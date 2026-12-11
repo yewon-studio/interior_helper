@@ -1,4 +1,3 @@
-// TASK-209 연동 계약 테스트 — SummaryProvider · NextScheduleProvider · NotificationTargetResolver (integration.ts 3·4장)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/requests/testing';
 
@@ -11,7 +10,6 @@ vi.mock('next-intl/server', () => ({
 
 import { getAccessContext } from '@/features/core';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
-// A 의 등록부와 같은 방식으로 가져온다: 이름은 계약 타입의 camelCase, default 도 같은 값
 import requestsTarget, {
   notificationTargetResolver as resolveRequestsTarget,
 } from './notification-target';
@@ -241,7 +239,6 @@ describe('notification target resolvers (A-T07)', () => {
       href: `/portal/projects/${projectId}/requests/r1`,
       screenId: 'CL-16',
     });
-    // 편집자(app)는 작성자 조건 없음, 고객(portal)은 본인 작성분만 (C-01 이중 검증)
     expect(fake.opsOf('requests', 0).some((o) => o.args[0] === 'author_id')).toBe(false);
     expect(fake.opsOf('requests', 1)).toContainEqual({ op: 'eq', args: ['author_id', 'u1'] });
   });

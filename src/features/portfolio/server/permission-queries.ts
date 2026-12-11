@@ -1,10 +1,8 @@
-// 업체관리자: 포트폴리오 권한 — 구성원별 단계 · 대기 요청 (RLS: 요청은 업체관리자에게 업체 전체가 보인다)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { displayNames } from '@/features/core/server/participant-queries';
 import { normalizeLevel, type PortfolioLevel } from '../lib/access';
 
-/** 구성원 id → 단계 (담당자만 의미 있음) */
 export async function loadMemberPortfolioLevels(
   companyId: string,
 ): Promise<Map<string, PortfolioLevel>> {

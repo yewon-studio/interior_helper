@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/project-shell.tsx (A · TASK-003, CT ProjectShell) — 프로젝트 탭·전환 (클라이언트 부분)
 import Link from 'next/link';
 import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -11,7 +10,6 @@ export function ProjectTabsNav({
   variant = 'default',
 }: {
   tabs: { key: string; label: string; href: string }[];
-  /** 'underline': 고객 화면 — 넓은 간격 · 차콜 밑줄 (메인페이지와 같은 느낌) */
   variant?: 'default' | 'underline';
 }) {
   const t = useTranslations('common.nav');
@@ -53,9 +51,6 @@ export function ProjectTabsNav({
   );
 }
 
-/** 헤더의 프로젝트 전환 — 선택 즉시 같은 탭이 아닌 해당 프로젝트 개요로 (이전 데이터 잔존 방지)
- *  현재 프로젝트가 목록(options)에 없으면(보관됨·최근 50개 밖) 맨 앞에 현재 항목을 넣어 선택 값이 맞게 보인다.
- *  보관된 프로젝트면 "(보관) 이름" (A-12) */
 export function ProjectSwitcher({
   current,
   currentName,
@@ -63,7 +58,6 @@ export function ProjectSwitcher({
   options,
 }: {
   current: string;
-  /** 현재 프로젝트 이름 — options 에 없을 때(보관됨) 표시용 */
   currentName?: string;
   currentArchived?: boolean;
   options: { id: string; name: string; href: string }[];

@@ -1,4 +1,3 @@
-// src/app/(public)/terms/page.tsx — PUB-02 이용약관 (A9). 로그인 없이 읽는다
 import { getTranslations } from 'next-intl/server';
 import { LegalDocument } from '@/features/admin';
 

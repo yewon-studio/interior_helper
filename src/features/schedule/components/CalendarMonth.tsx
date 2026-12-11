@@ -1,5 +1,3 @@
-// 월간 캘린더 (02 문서 6.4) — 일요일 시작, 오늘 강조, 칸마다 시각순 칩, 많으면 "+N" (md 이상)
-// 모바일(md 미만)은 CalendarWeekList 가 대신 그린다
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatCalendarDate, type DateLocale } from '@/shared/lib/dates';
@@ -27,7 +25,6 @@ export function CalendarMonth({
   events: ScheduleEvent[];
   eventHref: (e: ScheduleEvent) => string;
   dayHref: (day: string) => string;
-  /** 전체 캘린더(PM-30): 칩에 프로젝트 이름 */
   projectNames?: Map<string, string>;
   showVisibility?: boolean;
   label: string;

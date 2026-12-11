@@ -1,4 +1,3 @@
-// src/app/admin/(console)/settings/page.tsx — ADM-05 사이트 설정 (A6)
 import { getTranslations } from 'next-intl/server';
 import { SiteSettingsForm } from '@/features/admin/components/SiteSettingsForm';
 import { getSiteSettings } from '@/features/admin/server/queries';

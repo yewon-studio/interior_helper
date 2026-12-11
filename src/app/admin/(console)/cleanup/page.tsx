@@ -1,4 +1,3 @@
-// src/app/admin/(console)/cleanup/page.tsx — ADM-06 자동 정리 (A7)
 import { getTranslations } from 'next-intl/server';
 import { CleanupPanel } from '@/features/admin/components/CleanupPanel';
 import { listCleanupCandidates } from '@/features/admin/server/queries';

@@ -1,4 +1,3 @@
-// src/shared/ui/notice.tsx (A) — 톤 안내 상자 (보관됨·비공개·읽기 전용 등 화면 안 안내). 아이콘+문구, 색만으로 의미 전달 금지
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
@@ -25,13 +24,11 @@ export function Notice({
   uiKey,
 }: {
   tone?: Tone;
-  /** null 이면 아이콘 없음, 생략하면 톤 기본 아이콘 */
   icon?: LucideIcon | null;
   title?: ReactNode;
   children?: ReactNode;
   role?: 'status' | 'alert' | 'note';
   className?: string;
-  /** data-ui-key (선택) */
   uiKey?: string;
 }) {
   const Icon = icon === null ? null : (icon ?? DEFAULT_ICON[tone]);

@@ -15,7 +15,7 @@ describe('NoDrag', () => {
     const { container } = render(
       <div>
         <NoDrag />
-        {/* eslint-disable-next-line @next/next/no-img-element -- 끌기 막기 확인용 일반 이미지 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" src="data:," />
         <a href="/x">링크</a>
         <p>글자</p>

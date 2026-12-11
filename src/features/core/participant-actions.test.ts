@@ -1,5 +1,3 @@
-// A-04: 초대 폐기 전에 앱에서 권한 확인 (프로젝트 초대 = 편집자, 업체 초대 = owner/manager) — P-02 이중 검증
-// A-10: assignPm 재활성화 시 기간 초기화·영향 행 확인
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { called, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import { P1, X, Y, accessResponder, authOf, chain, type Who } from './testing/access-fixture';

@@ -1,12 +1,8 @@
--- c_field_access.test.sql
--- 시공팀 열람 검증 — 통합본 7장 F1·F2·F8·F9·F11 (20261026000200_c_field_access.sql)
--- 실행: npm run db:test (Supabase CLI test db). 트랜잭션 안에서 실행 후 롤백.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to public, extensions;
 select * from no_plan();
 
--- ---- 시드: owner(…01) 업체 소유자 / crew(…05) 배정 중 시공팀 / crew2(…06) 배정 끝난 시공팀 / cust(…04) 고객 ----
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-0000-0000-000000000001', 'owner@test.local', '{"display_name":"소유자"}'),
   ('a0000000-0000-0000-0000-000000000005', 'crew@test.local',  '{"display_name":"시공팀"}'),
@@ -24,7 +20,6 @@ insert into public.project_participants (project_id, company_id, user_id, role, 
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006', 'field', current_date - 20, current_date - 5);
 insert into public.project_participants (project_id, company_id, user_id, role) values
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'customer');
--- 일정 1, 확정 도안 1(+미확정 1), 확정 자재 1
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated"}', false);
 set app.system_write = 'on';
 insert into public.schedule_events (id, company_id, project_id, title, start_date, created_by, is_public) values
@@ -51,7 +46,6 @@ select set_config('request.jwt.claims', '', true);
 
 set local role authenticated;
 
--- ===== F1 현장 목록 · F2 기본 모두 꺼짐 =====
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select ok((select not show_schedule and not show_designs and not show_materials from public.field_site('b0000000-0000-0000-0000-000000000001')), 'F2 설정 없으면 탭 모두 꺼짐');
 select is_empty($$ select * from public.field_schedule('b0000000-0000-0000-0000-000000000001') $$, 'F2 일정 탭 꺼짐 → 0행');
@@ -62,7 +56,6 @@ select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-0000000
 select is_empty($$ select * from public.field_sites() $$, 'POL-006 배정 끝난 시공팀 현장 목록 0행');
 select is_empty($$ select * from public.field_site('b0000000-0000-0000-0000-000000000001') $$, 'POL-006 배정 끝난 시공팀 현장 0행');
 
--- ===== F2 설정은 담당자만 =====
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select throws_ok($$ insert into public.project_field_settings (project_id, show_schedule) values ('b0000000-0000-0000-0000-000000000001', true) $$,
   '42501', null, 'F2 시공팀은 탭 설정 불가');
@@ -70,7 +63,6 @@ select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-0000000
 select lives_ok($$ insert into public.project_field_settings (project_id, show_schedule, show_designs, show_materials)
   values ('b0000000-0000-0000-0000-000000000001', true, true, true) $$, 'F2 담당자가 탭 켬');
 
--- ===== F2 켜진 탭은 보기만 =====
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select is((select count(*) from public.field_schedule('b0000000-0000-0000-0000-000000000001')), 1::bigint, 'F2 일정 보임');
 select ok((select title = '거실 도안' and preview_file_ids = array['e0000000-0000-0000-0000-000000000012'::uuid] from public.field_designs('b0000000-0000-0000-0000-000000000001')),
@@ -85,7 +77,6 @@ update public.project_field_settings set show_designs = false, show_materials = 
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select is((select count(*) from public.files where id in ('e0000000-0000-0000-0000-000000000011','e0000000-0000-0000-0000-000000000012','e0000000-0000-0000-0000-000000000013')), 0::bigint, 'F2 탭 다시 끄면 파일 안 보임');
 
--- ===== F9 시공팀 사진 공개 =====
 insert into public.files (id, company_id, project_id, kind, path, original_name, mime, size_bytes, status, uploaded_by) values
   ('e0000000-0000-0000-0000-000000000021', 'c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'photo_original', 'p/21.jpg', '21.jpg', 'image/jpeg', 10, 'pending', 'a0000000-0000-0000-0000-000000000005');
 reset role;
@@ -111,13 +102,11 @@ select ok((select not is_public from public.photos where id = 'f0000000-0000-000
 select ok((select is_public from public.photos where id = 'f0000000-0000-0000-0000-000000000002'), 'F9 바로 공개 켜짐 → 공개 저장');
 set local role authenticated;
 
--- ===== F8 본인 사진 보관 (공개 전만) =====
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select lives_ok($$ update public.photos set archived_at = now() where id = 'f0000000-0000-0000-0000-000000000001' $$, 'F8 공개 전 본인 사진 보관');
 select throws_ok($$ update public.photos set archived_at = now() where id = 'f0000000-0000-0000-0000-000000000002' $$,
   'P0001', 'forbidden', 'F8 공개된 사진은 시공팀이 보관 불가');
 
--- ===== F11 일정 변경 알림 =====
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 update public.schedule_events set start_date = current_date + 1 where id = 'd1000000-0000-0000-0000-000000000001';
 reset role;

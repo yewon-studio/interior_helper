@@ -1,4 +1,3 @@
-// D-30 일정 진행 상태 — 저장 · 검증 · 표시
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createSupabaseFake, NotFoundSignal } from '@/features/requests/testing';

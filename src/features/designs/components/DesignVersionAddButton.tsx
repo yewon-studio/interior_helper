@@ -1,5 +1,4 @@
 'use client';
-// PM-14 새 버전 올리기 (REQ-102) — 이전 버전은 보존, 확정 상태면 재확인 필요로 전환
 import { useCallback, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -44,7 +43,6 @@ export function DesignVersionAddButton({
     setFile(null);
     setNote('');
   };
-  /** 사용자 닫기 — 업로드·저장 중에는 닫지 않는다 */
   const close = () => {
     if (!busy) reset();
   };

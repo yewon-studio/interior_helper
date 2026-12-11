@@ -1,6 +1,3 @@
-// src/app/(auth)/change-password/page.tsx (A · D-15·D-16) — AUTH-06 첫 로그인 비밀번호 변경
-// 디자이너가 만든 계정은 메일로 받은 임시 비밀번호로 처음 로그인한 뒤 여기서 자기 비밀번호를 정한다.
-// 이 화면은 getAccessContext 를 부르지 않는다 (그 함수가 이 화면으로 보내기 때문)
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { FirstPasswordForm } from '@/features/core/components/auth-forms';

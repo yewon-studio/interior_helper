@@ -1,5 +1,3 @@
-// 페이지 이동 표시줄 (성능 개선 ①): 사이트 안 링크 클릭 때만 켜지고, 주소가 바뀌면 꺼진다
-// next/link 도 결국 <a> 로 그려지고 컴포넌트는 모든 <a> 클릭을 보므로, 라우터 없이 맨 <a> 로 시험한다
 /* eslint-disable @next/next/no-html-link-for-pages */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,7 +20,6 @@ function setup(links: React.ReactNode) {
       {links}
     </>,
   );
-  // 실제 이동은 막는다 (jsdom 은 이동하지 않지만 next/link 처럼 기본 동작 취소)
   document.addEventListener('click', preventNavigation);
   return view;
 }

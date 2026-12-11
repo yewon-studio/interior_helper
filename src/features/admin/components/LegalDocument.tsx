@@ -1,4 +1,3 @@
-// src/features/admin/components/LegalDocument.tsx — 약관·개인정보처리방침 본문 (A9). 문안은 messages/*/admin.json legal.*
 import { useTranslations } from 'next-intl';
 
 const SECTIONS = { terms: 7, privacy: 6 } as const;

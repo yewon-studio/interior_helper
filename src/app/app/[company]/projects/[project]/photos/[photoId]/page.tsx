@@ -1,4 +1,3 @@
-// PM-17 사진 상세 (D4) — 정보 수정·공개·보관 (REQ-212, REQ-213)
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

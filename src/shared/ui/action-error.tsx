@@ -1,6 +1,4 @@
 'use client';
-// src/shared/ui/action-error.tsx (A) — Server Action 실패 표시: errors.<code> + 문의 코드, 충돌이면 [최신 내용 불러오기]
-// 02 문서 5장 상태 6종 "충돌(VERSION_CONFLICT·STALE_REVISION → 새로고침 안내)". 입력값은 클라이언트 상태라 유지된다
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -11,12 +9,10 @@ import type { AppError } from '@/shared/contracts/errors';
 
 const CONFLICT_CODES = new Set(['VERSION_CONFLICT', 'STALE_REVISION', 'CONFLICT']);
 
-/** 최신 내용을 다시 불러와야 하는 오류인가 */
 export function isConflictCode(code: string): boolean {
   return CONFLICT_CODES.has(code);
 }
 
-/** toast 등 한 줄 문구: "오류 문구 (문의 코드)" */
 export function useActionErrorText() {
   const t = useTranslations();
   return useCallback(
@@ -35,7 +31,6 @@ export function ActionError({
   uiKey = 'conflict-load-latest',
 }: {
   error: AppError | null | undefined;
-  /** 최신 불러오기 뒤 호출 (폼 초기화·draft 갱신 등) */
   onReload?: () => void;
   className?: string;
   uiKey?: string;

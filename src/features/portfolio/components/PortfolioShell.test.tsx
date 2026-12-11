@@ -45,7 +45,7 @@ describe('PortfolioShell', () => {
       </PortfolioShell>,
     );
     const shell = document.querySelector('[data-ui-key="portfolio-shell"]') as HTMLElement;
-    expect(shell.style.getPropertyValue('--background')).toBe('#E9DCC8'); // 샌드
+    expect(shell.style.getPropertyValue('--background')).toBe('#E9DCC8');
     expect(shell.style.getPropertyValue('--muted-foreground')).toBe('#625C53');
     expect(shell.style.getPropertyValue('--primary')).toBe('#484D49');
     expect(shell).toHaveAttribute('data-tone', 'sand');
@@ -85,7 +85,7 @@ describe('PortfolioShell', () => {
     const banner = screen.getByRole('status');
     expect(banner).toHaveTextContent(p.preview.publicOff);
     expect(banner).toHaveTextContent('비공개 사례 2건 포함');
-    expect(within(banner).queryByRole('link', { name: p.preview.openPublic })).toBeNull(); // 꺼져 있으면 공개 링크 없음
+    expect(within(banner).queryByRole('link', { name: p.preview.openPublic })).toBeNull();
   });
 });
 
@@ -101,7 +101,6 @@ describe('머리', () => {
     expect(h1.querySelector('img')).toHaveAttribute('alt', '킹왕짱인테리어');
     cleanup();
     wrap(<PortfolioIntro company={{ ...company, titleLogo: true }} />);
-    // 로고가 없으면 켜도 이름 글자
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('킹왕짱인테리어');
   });
   it('상세 머리: 평·주·완공 숫자, 없는 값은 칸째 빼고, 뒤로 링크', () => {
@@ -162,7 +161,7 @@ describe('로고 숨기기', () => {
     );
     expect(
       document.querySelector('[data-ui-key="portfolio-home-link"]')!.querySelectorAll('span'),
-    ).toHaveLength(2); // 첫 글자 칸 + 이름
+    ).toHaveLength(2);
   });
 });
 
@@ -186,7 +185,6 @@ describe('로고만 크게', () => {
         <main />
       </PortfolioShell>,
     );
-    // 로고가 없으면 켜도 기존처럼 첫 글자 칸 + 이름
     expect(
       document.querySelector('[data-ui-key="portfolio-home-link"]')!.querySelectorAll('span'),
     ).toHaveLength(2);

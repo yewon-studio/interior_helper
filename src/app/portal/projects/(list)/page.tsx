@@ -1,7 +1,3 @@
-// src/app/portal/projects/(list)/page.tsx (A · REQ-015) — CL-01 내 프로젝트
-// 2026-11: 목록 화면 없이 가장 최근에 바뀐 우리 집(프로젝트) 홈으로 바로 보낸다.
-// 집이 여러 채인 고객은 프로젝트 머리의 '다른 집' 칩으로 옮겨 다닌다 (PortalProjectHeader).
-// 열 수 있는 집이 없거나 조회에 실패했을 때만 이 화면이 보인다.
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getAccessContext } from '@/features/core';
@@ -17,7 +13,6 @@ export default async function MyProjectsPage() {
     ...new Set(ctx.participations.filter((p) => p.role === 'customer').map((p) => p.projectId)),
   ];
   const groups = await listPortalProjects(ids);
-  // 조회가 updated_at 내림차순이라 첫 묶음의 첫 집이 가장 최근에 바뀐 집
   const latest = groups?.[0]?.projects[0];
   if (latest) redirect(routes.portal.project(latest.id, 'home'));
 

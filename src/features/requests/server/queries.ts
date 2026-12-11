@@ -1,5 +1,3 @@
-// requests 조회 — Server Component 에서 호출. snake_case → camelCase 변환은 여기서만 (헌법 7.1)
-// 권한은 RLS(row_visible_requests)가 판정한다: 고객은 본인이 쓴 요청만 (POL-018)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
@@ -19,7 +17,6 @@ type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
 async function profileNames(supabase: Supabase, ids: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
-  // 볼 수 없는 프로필(can_see_profile)은 빠진다 → 화면에서 대체 문구
   const { data } = await supabase.from('profiles').select('id, display_name').in('id', unique);
   return new Map((data ?? []).map((p) => [p.id, p.display_name]));
 }
@@ -31,7 +28,6 @@ interface TargetRow {
   target_id: string | null;
 }
 
-/** D-32: 연결 항목 이름 — 도안 제목 · 자재 이름 (호출자 RLS 로 볼 수 있는 것만, 없으면 label null) */
 export async function targetsOf(
   supabase: Supabase,
   rows: TargetRow[],
@@ -77,7 +73,6 @@ export async function listRequests(
       'id, title, status, author_id, created_at, updated_at, archived_at, target_type, target_id, request_replies(created_at), request_corrections(created_at)',
     )
     .eq('project_id', projectId);
-  // POL-018 이중 검증: RLS 와 같은 조건을 쿼리에도 둔다
   if (viewer.as !== 'editor') query = query.eq('author_id', userId);
   query = f.archived ? query.not('archived_at', 'is', null) : query.is('archived_at', null);
   if (f.status) query = query.eq('status', f.status);
@@ -117,10 +112,6 @@ export async function listRequests(
   return { items, hasMore: rows.length > f.size };
 }
 
-/**
- * PM-16 / CL-16 — 볼 수 없으면 null (페이지가 notFound).
- * POL-018 이중 검증 (C-01): 편집자가 아니면 본인이 쓴 요청만 — 목록(listRequests)·RLS 와 같은 조건.
- */
 export async function getRequestDetail(
   projectId: string,
   requestId: string,
@@ -187,10 +178,6 @@ export async function getRequestDetail(
   };
 }
 
-/**
- * CU-04: 목록 카드에 보일 항목별 메모 수 — listItemMemos 와 같은 조건(보관 제외 · 고객은 본인 메모만).
- * 결과: { [targetId]: 개수 } (메모가 없는 항목은 키가 없다)
- */
 export async function countItemMemos(
   projectId: string,
   viewer: ProjectAccess,
@@ -223,10 +210,6 @@ export interface ItemMemo {
   entries: RequestThreadEntry[];
 }
 
-/**
- * D-32 · CU-05: 한 항목(도안 · 자재)에 달린 메모와 대화 — 보관되지 않은 것만, 오래된 순.
- * 권한은 RLS: 고객은 본인 메모만, 편집자는 전체 (POL-018 이중 검증으로 쿼리에도 조건)
- */
 export async function listItemMemos(
   projectId: string,
   viewer: ProjectAccess,
@@ -302,10 +285,6 @@ export interface MemoConversationItem extends ItemMemo {
   target: RequestTarget | null;
 }
 
-/**
- * CL-06 메모(대화창) — 고객 본인의 메모와 그 정정 · 답변을 한 대화로 (보관 제외, 최근 limit 개를 오래된 순으로).
- * 권한은 RLS: 고객은 본인 메모만 (POL-018 이중 검증으로 쿼리에도 author_id 조건)
- */
 export async function listMemoConversation(
   projectId: string,
   viewer: ProjectAccess,
@@ -379,7 +358,6 @@ export async function listMemoConversation(
   };
 }
 
-/** 대화창에서 메모에 연결할 수 있는 항목 — 고객이 볼 수 있는 공개 · 미보관 도안 · 자재 (RLS) */
 export async function listMemoTargets(
   projectId: string,
 ): Promise<{ type: RequestTargetType; id: string; label: string }[]> {

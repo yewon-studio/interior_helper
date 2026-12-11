@@ -1,4 +1,3 @@
-// src/app/app/[company]/settings/layout.tsx (A · TASK-015·016) — PM-60 설정: 업체 정보·구성원·기본 템플릿·저장공간·포트폴리오(CR-PF-08) 분류 탭
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';

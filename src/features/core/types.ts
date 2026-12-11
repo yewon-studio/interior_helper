@@ -1,4 +1,3 @@
-// src/features/core/types.ts (A) — 화면용 타입 (camelCase)
 import type { CustomerTitleFont, CustomerTitleWeight } from './customer-style';
 import type {
   HomeSections,
@@ -28,7 +27,6 @@ export interface ProjectDetail extends ProjectListItem {
   homeTheme: HomeTheme;
   pageImages: PageImages;
   pageTone: PageTone;
-  /** 고객 화면 제목 글꼴·굵기 (customer-style.ts) */
   titleFont: CustomerTitleFont;
   titleWeight: CustomerTitleWeight;
   createdAt: string;
@@ -46,7 +44,6 @@ export interface ParticipantItem {
   validUntil: string | null;
   revokedAt: string | null;
   version: number;
-  /** 'active' | 'pending'(시작 전) | 'expired'(종료 후) | 'revoked' */
   state: 'active' | 'pending' | 'expired' | 'revoked';
 }
 
@@ -67,7 +64,6 @@ export interface MemberItem {
   role: MemberRole;
   createdAt: string;
   version: number;
-  /** D-36: 담당자(pm)의 프로젝트 생성 권한 (owner·manager 는 항상) */
   canCreateProjects: boolean;
 }
 
@@ -100,6 +96,5 @@ export interface NotificationItem {
   createdAt: string;
   readAt: string | null;
   projectName: string | null;
-  /** 현재 권한으로 다시 조회한 대상 제목 (못 보면 null) */
   targetTitle: string | null;
 }

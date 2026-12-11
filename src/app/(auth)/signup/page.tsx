@@ -1,4 +1,3 @@
-// src/app/(auth)/signup/page.tsx (A · REQ-001) — AUTH-02 업체 셀프 가입
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { SignupForm } from '@/features/core/components/auth-forms';

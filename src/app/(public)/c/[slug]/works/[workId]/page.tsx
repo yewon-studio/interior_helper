@@ -1,4 +1,3 @@
-// PUB-11 공개 사례 상세 — 머리(평·주·완공) → 비포·애프터 → 공간 탭 사진(크게 보기) → 상담 띠
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

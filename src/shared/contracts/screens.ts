@@ -1,14 +1,3 @@
-/**
- * 화면 레지스트리 — 기계가 읽는 원본 (docs/02_화면구조_뎁스_디자인.md 는 이 파일을 설명할 뿐이다)
- * 소유: 박예원 (2026-11 한 사람 통합).
- *
- * 규칙
- * - SCREEN_ID 는 재번호·재사용 금지. 폐기 시 status: 'retired'.
- * - depth 는 정보 계층(D1~D4)이다. 클릭 수·URL 슬래시 수가 아니다. 폼·필터·확정·업로드는 화면 상태(D5 없음).
- * - route 는 Next.js App Router 경로 패턴. 실제 URL 은 반드시 ./routes.ts 의 빌더로 만든다.
- * - 각 page.tsx 의 최상위 <main> 에 data-screen-id={SCREEN_ID} 를 붙인다 (TC-907 이 검사).
- */
-
 export type Area = 'public' | 'auth' | 'app' | 'portal' | 'field' | 'admin' | 'system';
 export type Owner = 'A' | 'B' | 'C';
 export type ScreenStatus = 'active' | 'state' | 'retired';
@@ -18,19 +7,17 @@ export interface ScreenDef {
   parent: string | null;
   depth: 0 | 1 | 2 | 3 | 4;
   area: Area;
-  /** App Router 경로 패턴. state(화면 상태)는 부모 경로 + query */
   route: string;
   owner: Owner;
   reqs: string[];
   status: ScreenStatus;
-  titleKey: string; // messages/<locale>/<ns>.json 의 키
+  titleKey: string;
 }
 
 const P = '/app/[company]/projects/[project]';
 const C = '/portal/projects/[project]';
 
 export const SCREENS = [
-  // ── 공개·인증 (A) ───────────────────────────────────────────────
   {
     id: 'PUB-01',
     parent: null,
@@ -42,7 +29,6 @@ export const SCREENS = [
     status: 'active',
     titleKey: 'common.screen.landing',
   },
-  // 공개 포트폴리오 (CR-PF-01) — 업체 주소로 누구나
   {
     id: 'PUB-10',
     parent: null,
@@ -132,9 +118,7 @@ export const SCREENS = [
     titleKey: 'auth.screen.selectArea',
   },
 
-  // ── PM 영역 /app/[company] ──────────────────────────────────────
   {
-    // 업체 첫 화면 (대시보드) — 오늘 확인할 일 · 진행 중 프로젝트 · 이번 주 일정 · 최근 사진
     id: 'PM-00',
     parent: null,
     depth: 1,
@@ -465,7 +449,6 @@ export const SCREENS = [
     titleKey: 'settings.screen.portfolio',
   },
 
-  // ── 고객 영역 /portal ───────────────────────────────────────────
   {
     id: 'CL-01',
     parent: null,
@@ -643,8 +626,6 @@ export const SCREENS = [
     titleKey: 'notifications.screen.list',
   },
 
-  // ── 시공팀 영역 /field ──────────────────────────────────────────
-  // FW-00·04~06: 통합본 7장 F1·F2 (CR-11) — 내 현장 카드와 담당자가 켠 탭(보기만)
   {
     id: 'FW-00',
     parent: null,
@@ -734,7 +715,6 @@ export const SCREENS = [
     titleKey: 'notifications.screen.list',
   },
 
-  // ── 사이트 관리 /admin (통합본 3장, CR-3) ───────────────────────
   {
     id: 'ADM-00',
     parent: null,
@@ -824,7 +804,6 @@ export const SCREENS = [
     titleKey: 'admin.screen.audit',
   },
 
-  // ── 약관·탈퇴 (A9·A10) ──────────────────────────────────────────
   {
     id: 'PUB-02',
     parent: null,
@@ -859,7 +838,6 @@ export const SCREENS = [
     titleKey: 'admin.screen.withdraw',
   },
 
-  // ── 시스템 ─────────────────────────────────────────────────────
   {
     id: 'SYS-403',
     parent: null,
@@ -886,7 +864,6 @@ export const SCREENS = [
 
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
-/** 프로젝트 탭 순서 (PM·고객 공통 분류, 개요/홈과 설정은 업무 탭과 구분해 양 끝에 둔다) */
 export const PROJECT_TABS = [
   'overview',
   'designs',
@@ -909,13 +886,10 @@ export const PORTAL_TABS = [
 ] as const;
 export type PortalTab = (typeof PORTAL_TABS)[number];
 
-/** 시공팀 현장 탭 — 담당자가 프로젝트마다 켠 것만 보인다 (F2, project_field_settings) */
 export const FIELD_TABS = ['schedule', 'designs', 'materials'] as const;
 export type FieldTab = (typeof FIELD_TABS)[number];
 
-/** 영구 제외 범위 — 이 이름/기능의 화면을 만들지 않는다 (11_PRD 제외 범위) */
 export const EXCLUDED_SCREENS = [
-  // '시스템 관리자/OP 영역' — 2차 수정 CR-3 으로 사이트 관리(/admin)를 만든다 (통합본 3장)
   '업체 총관리자 콘솔',
   '요금제·결제',
   '고객 확정 코드 페이지',

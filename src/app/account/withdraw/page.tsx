@@ -1,4 +1,3 @@
-// src/app/account/withdraw/page.tsx — ACC-01 본인 탈퇴 (A10). 로그인한 누구나
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { WithdrawForm } from '@/features/admin/components/WithdrawForm';

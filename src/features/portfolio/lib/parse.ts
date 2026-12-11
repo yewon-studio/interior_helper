@@ -1,4 +1,3 @@
-// 공개 RPC(jsonb) → 화면 타입. 모르는 값·깨진 값은 버리거나 기본값으로 (화면이 깨지지 않게)
 import { z } from 'zod';
 import { PORTFOLIO_SPACES } from '../schema';
 import {
@@ -52,8 +51,7 @@ const companySchema = z.object({
   featuredLimit: z
     .unknown()
     .optional()
-    .transform((v) => clampFeaturedLimit(v)), // 없거나 이상하면 3, 범위 밖은 1~6 으로
-  // 바닥 칸 (없으면 빈 값 — 예전 RPC 와도 호환)
+    .transform((v) => clampFeaturedLimit(v)),
   contactEmail: nstr.optional().catch(null),
   mailOrderNo: nstr.optional().catch(null),
   footerSlogan: str.optional().catch(''),
@@ -119,7 +117,7 @@ const companySchema = z.object({
 });
 
 const workCardSchema = z.object({
-  id: z.guid(), // guid: 시드 데이터처럼 버전 비트가 없는 id 도 받는다 (DB uuid 형식과 같은 기준)
+  id: z.guid(),
   title: z.string(),
   areaLabel: str,
   sizePyeong: nnum,
@@ -131,7 +129,7 @@ const workCardSchema = z.object({
 });
 
 const workImageSchema = imageBase.extend({
-  id: z.guid(), // guid: 시드 데이터처럼 버전 비트가 없는 id 도 받는다 (DB uuid 형식과 같은 기준)
+  id: z.guid(),
   thumbWidth: z.number().int().positive(),
   thumbHeight: z.number().int().positive(),
   space: space.nullable().catch(null),
@@ -147,7 +145,6 @@ export type PortfolioCompany = PublicCompany & { intro: string; pageTone: Portfo
 function toCompany(raw: unknown): PortfolioCompany | null {
   const c = companySchema.safeParse(raw);
   if (!c.success) return null;
-  // 홈페이지 이름이 있으면 큰 제목·왼쪽 위·페이지 제목 모두 그 이름 (업체 이름은 회사 정보 그대로)
   const siteName = c.data.siteName?.trim() || null;
   return {
     ...c.data,
@@ -166,11 +163,9 @@ function toCards(raw: unknown): PublicWorkCard[] {
   });
 }
 
-/** get_public_portfolio(slug) 결과 */
 export function parsePortfolio(raw: unknown): {
   company: PortfolioCompany;
   works: PublicWorkCard[];
-  /** 메인 사진 보드 — 위 슬라이드 · 아래 사례 사진 (수정1차. 예전 RPC 에는 없어 빈 배열) */
   mainSlides: PublicImage[];
   mainCases: PublicImage[];
 } | null {
@@ -206,7 +201,6 @@ export interface PublicWorkDetail extends Omit<PublicWorkCard, 'cover' | 'isFeat
   company: PortfolioCompany;
 }
 
-/** get_public_portfolio_work(slug, id) 결과 */
 export function parseWork(raw: unknown): PublicWorkDetail | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -228,7 +222,6 @@ export function parseWork(raw: unknown): PublicWorkDetail | null {
   };
 }
 
-/** 공유 미리보기(Open Graph) 대표 사진 — 대표 사례 → 첫 사례 순 */
 export function shareCover(works: PublicWorkCard[]) {
   return (works.find((w) => w.isFeatured && w.cover) ?? works.find((w) => w.cover))?.cover ?? null;
 }

@@ -1,4 +1,3 @@
-// 시공팀 현장 선택 (02 문서 6.3) — 0개 안내 / 1개 자동 선택 / 여러 개 선택 요구. 순수 함수.
 export interface FieldSite {
   projectId: string;
   name: string;

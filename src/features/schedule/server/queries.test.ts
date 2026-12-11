@@ -89,7 +89,6 @@ describe('countEventsThisWeek (PM-01 이번 주 일정)', () => {
       ],
     });
     vi.mocked(createServerSupabase).mockResolvedValue(fake.client as never);
-    // 2026-10-28(수) → 2026-10-25(일) ~ 2026-10-31(토)
     expect(await countEventsThisWeek(ctx('pm'), 'c1', '2026-10-28')).toBe(2);
     const ops = fake.opsOf('schedule_events');
     expect(ops).toContainEqual({ op: 'in', args: ['project_id', ['p1']] });

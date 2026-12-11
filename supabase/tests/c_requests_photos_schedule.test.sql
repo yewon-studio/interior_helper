@@ -1,14 +1,8 @@
--- c_requests_photos_schedule.test.sql
--- C(이재서) 요청·사진·일정 테스트 — TC-200~299
--- 실행: supabase test db (pgTAP). 각 파일은 트랜잭션 안에서 실행되고 끝에 롤백된다.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to public, extensions;
 select * from no_plan();
 
--- ---- 공통 시드 (a/b/c 테스트 파일에 동일하게 복제. 변경 시 3개 파일 모두 갱신) ----
--- 사용자: owner1·pm1·pm2 = 업체1 스태프 / cust1(확정권)·cust2 = P1 고객 / field1 = P1 시공팀
---         out1 = 업체2 소유자 / stranger = 소속 없음
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-0000-0000-000000000001', 'owner1@test.local',   '{"display_name":"소유자1"}'),
   ('a0000000-0000-0000-0000-000000000002', 'pm1@test.local',      '{"display_name":"PM1"}'),
@@ -30,7 +24,6 @@ insert into public.company_members (company_id, user_id, role) values
   ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'pm'),
   ('c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000007', 'owner');
 
--- P1: 업체1, pm1 생성, 고객 공개 / P2: 업체1, pm2 생성, 비공개 / P3: 업체2
 insert into public.projects (id, company_id, name, is_public, created_by) values
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', '강남 A현장', true,  'a0000000-0000-0000-0000-000000000002'),
   ('b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', '성수 B현장', false, 'a0000000-0000-0000-0000-000000000003'),
@@ -40,7 +33,6 @@ insert into public.project_participants (project_id, company_id, user_id, role, 
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005', 'customer', false),
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006', 'field', false);
 
--- 준비 완료된 파일 (업로더 pm1, P1) / f9 = 업체2 P3 파일
 insert into public.files (id, company_id, project_id, kind, path, original_name, mime, size_bytes, status, uploaded_by) values
   ('f0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'design_original', 'test/f1.pdf', 'plan-v1.pdf', 'application/pdf', 1000, 'ready', 'a0000000-0000-0000-0000-000000000002'),
   ('f0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'design_original', 'test/f2.pdf', 'plan-v2.pdf', 'application/pdf', 1000, 'ready', 'a0000000-0000-0000-0000-000000000002'),
@@ -50,11 +42,8 @@ insert into public.files (id, company_id, project_id, kind, path, original_name,
   ('f0000000-0000-0000-0000-000000000006', 'c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'photo_original',  'test/f6.jpg', 'site.jpg', 'image/jpeg', 1000, 'ready', 'a0000000-0000-0000-0000-000000000006'),
   ('f0000000-0000-0000-0000-000000000007', 'c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'design_original', 'test/f7.pdf', 'other.pdf', 'application/pdf', 1000, 'ready', 'a0000000-0000-0000-0000-000000000003'),
   ('f0000000-0000-0000-0000-000000000009', 'c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000003', 'design_original', 'test/f9.pdf', 'p3.pdf', 'application/pdf', 1000, 'ready', 'a0000000-0000-0000-0000-000000000007');
--- ---- 공통 시드 끝 ----
 
--- =========================== C: 요청·사진·일정 ===========================
 
--- TC-201 고객 요청 작성
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
 insert into public.requests (id, project_id, company_id, author_id, title, body, status)
@@ -69,11 +58,9 @@ select throws_ok($$ insert into public.requests (project_id, company_id, author_
                     values ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'PM 작성', '본문') $$,
   '42501', null, 'TC-201 PM 은 고객 요청을 대신 작성할 수 없다');
 
--- TC-202 원문 불변
 select throws_ok($$ update public.requests set body = '바뀐 원문' where id = 'a1000000-0000-0000-0000-000000000001' $$,
   'P0001', 'immutable_column:body', 'TC-202 요청 원문은 수정할 수 없다');
 
--- TC-203 정정: 작성자만 / TC-200 같은 프로젝트의 다른 고객은 열람 불가 (D03)
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 select is_empty($$ select 1 from public.requests where id = 'a1000000-0000-0000-0000-000000000001' $$, 'TC-200 같은 프로젝트의 다른 고객은 남의 요청을 볼 수 없다');
 select throws_ok($$ insert into public.request_corrections (request_id, project_id, company_id, author_id, body)
@@ -87,7 +74,6 @@ select throws_ok($$ insert into public.request_replies (request_id, project_id, 
                     values ('a1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', '셀프 답변') $$,
   '42501', null, 'TC-204 고객은 답변을 작성할 수 없다');
 
--- TC-204/205 답변·상태 변경 → 고객 알림
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 select lives_ok($$ insert into public.request_replies (request_id, project_id, company_id, author_id, body)
                    values ('a1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', '반영하겠습니다') $$,
@@ -102,7 +88,6 @@ select ok(exists (select 1 from public.requests where id = 'a1000000-0000-0000-0
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000006","role":"authenticated"}', true);
 select is_empty($$ select 1 from public.requests $$, 'TC-902 시공팀은 고객 요청을 볼 수 없다');
 
--- TC-221 시공팀 사진 업로드: 비공개 강제
 insert into public.photos (id, project_id, company_id, file_id, phase, captured_on, description, is_public, uploaded_by, uploader_role)
 values ('a2000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
         'f0000000-0000-0000-0000-000000000006', 'tile', private.today_kst(), '욕실 벽 타일', true,
@@ -117,7 +102,6 @@ select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-0000000
 select is_empty($$ select 1 from public.photos $$, 'TC-212 고객은 비공개 사진을 볼 수 없다');
 select is_empty($$ select 1 from public.files where id = 'f0000000-0000-0000-0000-000000000006' $$, 'TC-212 고객은 비공개 사진 파일을 조회할 수 없다');
 
--- TC-213 PM 공개 → 고객 노출·알림
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 select ok(exists (select 1 from public.notifications where type = 'photo_uploaded'), 'TC-221 PM 에게 시공팀 업로드 알림');
 update public.photos set is_public = true where id = 'a2000000-0000-0000-0000-000000000001';
@@ -126,7 +110,6 @@ select ok(exists (select 1 from public.photos where id = 'a2000000-0000-0000-000
 select ok(exists (select 1 from public.files where id = 'f0000000-0000-0000-0000-000000000006'), 'TC-213 공개 후 고객이 사진 파일을 조회할 수 있다');
 select ok(exists (select 1 from public.notifications where type = 'photo_published'), 'TC-213 고객에게 사진 공개 알림');
 
--- TC-231 일정 검증·공개 범위
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 select throws_ok($$ insert into public.schedule_events (project_id, company_id, title, start_date, end_date, created_by)
                     values ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', '역전', '2026-10-10', '2026-10-09', 'a0000000-0000-0000-0000-000000000002') $$,

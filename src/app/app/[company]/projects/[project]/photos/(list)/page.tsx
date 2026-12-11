@@ -1,4 +1,3 @@
-// PM-07 사진 목록 + 다중 업로드 (D3) — REQ-210, REQ-211
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -43,7 +42,6 @@ export default async function PmPhotoListPage({ params, searchParams }: Props) {
     listPhotoUploaders(project, access, { archived: filters.archived }),
     getAccessContext(),
   ]);
-  // D-34: 카드에 고객 댓글 수
   const commentCounts = await countPhotoComments(
     items.map((p) => p.id),
     access,

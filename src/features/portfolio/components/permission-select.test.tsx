@@ -1,4 +1,3 @@
-// 2026-11 구성원 표 — 포트폴리오 권한 3칸 버튼: 고른 칸 표시 · 누르면 저장 · 방향키 이동 · 실패하면 그대로
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

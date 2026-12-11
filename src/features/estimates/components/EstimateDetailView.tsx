@@ -1,5 +1,3 @@
-// PM-19 / CL-19 견적 상세 (D4, REQ-132·133) — 선택 버전(?v=N)의 PDF 미리보기·다운로드·변경 설명·공개 시각
-// 견적에는 확정·승인 버튼이 없다. 다운로드는 선택 버전의 file_id 로만 (B-T09)
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ProjectAccess } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
@@ -30,7 +28,6 @@ export async function EstimateDetailView({
   const tf = await getTranslations('files');
   const locale = (await getLocale()) === 'en' ? 'en' : 'ko';
   const editor = viewer.as === 'editor';
-  // D-37: 담당자(pm)는 보기만 — 새 버전 · 공개 · 보관은 업체관리자(owner · manager)
   const manager = editor && (await canManageEstimates(viewer.companyId));
   const v = estimate.selected;
   const hrefFor = (no: number) =>
@@ -70,7 +67,6 @@ export async function EstimateDetailView({
             />
           ) : null}
           {manager ? (
-            // B-05: 보관·복원 (보관 중에는 새 버전·공개 전환을 숨기고 읽기 전용)
             <ArchiveToggle
               action={setEstimateArchived}
               payload={{

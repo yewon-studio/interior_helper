@@ -1,4 +1,3 @@
-// src/features/core/account-utils.ts (A · D-10·D-12) — 계정 관련 순수 함수 (서버·테스트 공용)
 import { randomInt } from 'node:crypto';
 import { RESERVED_SLUGS, SLUG_PATTERN } from '@/shared/contracts/domain';
 
@@ -10,11 +9,6 @@ function randomSuffix(len: number, rnd: (max: number) => number = randomInt): st
   return out;
 }
 
-/**
- * D-10: 가입 이메일 앞부분으로 업체 주소(slug)를 만든다 — 사용자는 주소를 입력하지 않는다.
- * 영문 소문자·숫자·하이픈만 남기고, 쓸 수 없으면 'studio'. 뒤에 임의 4자를 붙여 겹침을 줄인다.
- * 결과는 항상 SLUG_PATTERN(3~40자)을 만족한다.
- */
 export function makeCompanySlug(email: string, rnd?: (max: number) => number): string {
   const local = (email.split('@')[0] ?? '').toLowerCase();
   let base = local
@@ -33,10 +27,6 @@ const PW_LOWER = 'abcdefghijkmnopqrstuvwxyz';
 const PW_DIGIT = '23456789';
 const PW_ALL = PW_UPPER + PW_LOWER + PW_DIGIT;
 
-/**
- * D-12: 임시 비밀번호 12자 — 헷갈리는 글자(0·O·1·l·I) 제외, 대문자·소문자·숫자 각 1자 이상.
- * 비밀번호 규칙(POL-034, 10~72자)을 항상 만족한다.
- */
 export function makeTempPassword(rnd: (max: number) => number = randomInt): string {
   const pick = (set: string) => set[rnd(set.length)] ?? set[0]!;
   const chars = [pick(PW_UPPER), pick(PW_LOWER), pick(PW_DIGIT)];
@@ -48,14 +38,12 @@ export function makeTempPassword(rnd: (max: number) => number = randomInt): stri
   return chars.join('');
 }
 
-/** 임시 비밀번호 유효 시간 (D-16) */
 export const TEMP_PASSWORD_HOURS = 72;
 
 export function tempPasswordExpiry(now = new Date()): string {
   return new Date(now.getTime() + TEMP_PASSWORD_HOURS * 60 * 60 * 1000).toISOString();
 }
 
-/** 첫 로그인 상태 판정 (D-15·D-16) */
 export function firstLoginState(
   profile: { must_change_password: boolean; temp_password_expires_at: string | null } | null,
   now = new Date(),

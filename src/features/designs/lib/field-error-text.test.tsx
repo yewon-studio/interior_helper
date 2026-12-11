@@ -1,4 +1,3 @@
-// B-14 회귀 (P3: kit/feedback → 표준 useFieldErrorText 이전 후에도 유지): 규약 밖 zod 메시지는 원시 키 대신 errors.field.invalid
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';

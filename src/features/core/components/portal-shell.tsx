@@ -1,6 +1,3 @@
-// src/features/core/components/portal-shell.tsx (A) — 고객 영역 셸 (2026-11 새 디자인: 메인페이지와 같은 머리)
-// 왼쪽: 업체 이름 (공개 홈페이지가 있으면 메인페이지로) · 오른쪽: 알림 · 계정(로그아웃 포함)
-// 색·글꼴은 업체 관리 셸과 같은 변수(COMPANY_THEME_CSS)를 이 셸이 있을 때만 건다
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Bell } from 'lucide-react';
@@ -11,11 +8,6 @@ import { AccountMenu } from './account-menu';
 import { COMPANY_THEME_CSS } from './company-shell';
 import { PortalTabs } from './portal-tabs';
 
-/**
- * 고객 화면의 검색 · 필터 줄 — 밑줄형 (2026-11 시안 B: 메인페이지와 같은 잡지 느낌)
- * 테두리 없이 아래 선만, 이름표는 작은 자간 넓은 글씨, 고른 값은 진하게 · 안내 글씨는 연하게, 화살표 · 돋보기는 얇은 선 아이콘.
- * 자재(B) · 현장 사진(C) · 메모 목록(C) 화면 파일은 그대로 두고 고객 셸에서만 모양을 바꾼다. 입력줄(대화창)은 GET · search 폼이 아니라 영향 없음
- */
 const FORM = '[data-portal-shell] main form:is([role="search"], [method="get"])';
 const FIELD = `${FORM} :is(select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]))`;
 const CHEVRON =
@@ -102,9 +94,7 @@ export async function PortalShell({
   canSwitchArea,
   children,
 }: {
-  /** 업체 이름 (여러 업체와 공사 중이면 서비스 이름) */
   brand: string;
-  /** 공개 홈페이지(메인페이지) — 없으면 내 프로젝트 */
   brandHref: string;
   projectsHref: string;
   notificationsHref: string;

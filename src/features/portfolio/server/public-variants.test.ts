@@ -1,5 +1,4 @@
 // @vitest-environment node
-// 공개용 사본: 위치정보·촬영 기기 등 메타데이터가 남지 않는지, 크기·방향이 맞는지
 import { describe, expect, it, vi } from 'vitest';
 import exifr from 'exifr';
 import sharp from 'sharp';
@@ -9,7 +8,6 @@ vi.mock('server-only', () => ({}));
 const { buildPublicVariants, publicPaths, PUBLIC_LONG_EDGE, PUBLIC_THUMB_EDGE } =
   await import('./public-variants');
 
-/** GPS·기기·방향(6 = 90° 회전) EXIF 가 들어 있는 JPEG */
 async function jpegWithExif(width: number, height: number, orientation = 1) {
   return sharp({
     create: { width, height, channels: 3, background: { r: 200, g: 180, b: 150 } },
@@ -31,21 +29,18 @@ async function jpegWithExif(width: number, height: number, orientation = 1) {
 describe('buildPublicVariants', () => {
   it('원본에 있던 GPS·기기 정보가 사본에는 없다', async () => {
     const src = await jpegWithExif(1200, 900);
-    // 전제 확인: 원본에는 실제로 GPS 가 있다
     expect(await exifr.gps(src)).toBeTruthy();
 
     const out = await buildPublicVariants(src);
     expect(out.status).toBe('ok');
     if (out.status !== 'ok') return;
     for (const v of [out.display, out.thumb]) {
-      // exifr 는 WebP 를 읽지 못하므로 sharp 메타데이터 + 바이트 검색으로 확인한다
       const meta = await sharp(v.bytes).metadata();
       expect(meta.format).toBe('webp');
       expect(meta.exif).toBeUndefined();
       expect(meta.icc).toBeUndefined();
       expect(meta.xmp).toBeUndefined();
       expect(meta.orientation).toBeUndefined();
-      // RIFF 안에 EXIF·XMP 청크가 없고, 기기 이름 문자열도 남지 않았다
       const raw = v.bytes.toString('latin1');
       expect(raw.includes('EXIF')).toBe(false);
       expect(raw.includes('XMP ')).toBe(false);

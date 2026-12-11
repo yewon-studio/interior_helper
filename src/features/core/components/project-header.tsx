@@ -1,4 +1,3 @@
-// src/features/core/components/project-header.tsx (A · TASK-003) — ProjectHeader: 이름·현장·기간·상태·현재 공정 (02 문서 2.1, integration.ts 2장)
 import type { ReactNode } from 'react';
 import { MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';

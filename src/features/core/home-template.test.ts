@@ -1,4 +1,3 @@
-// REQ-052 기본 템플릿 확장 (CR-A-10) — 스키마·테마 보정·updateTemplate 권한 이중 검증 (정상·예외·권한 거부)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { callOf, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import { X, accessResponder, authOf, chain, type Who } from './testing/access-fixture';

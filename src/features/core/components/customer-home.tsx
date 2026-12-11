@@ -1,7 +1,3 @@
-// src/features/core/components/customer-home.tsx (A · TASK-009, REQ-016) — CL-03 고객 홈 = 마이페이지 (2026-11 새 디자인)
-// 칸: 공사 진행(+업체 인사말) → 도안 → 최근 현장 사진 → 다음 일정. 순서 · 표시는 고객 홈 꾸미기 값(home_sections)
-//   overview = 공사 진행 · documents = 도안(견적은 홈에 보이지 않음 — 견적 탭에서) · recent = 최근 현장 사진 · schedule = 다음 일정
-// 고객 화면(CL-03)과 개요의 고객 화면 미리보기(PM-03)가 같은 컴포넌트를 쓴다. 공개 항목만 (B·C provider 가 고객 권한 RLS 로 조회)
 import Link from 'next/link';
 import { ChevronRight, FileImage } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -28,7 +24,6 @@ import { constructionProgress } from '../my-home';
 import type { ProjectDetail } from '../types';
 import { EYEBROW } from './portal-project-header';
 
-/** 인사말 왼쪽 선 색 = 고객 홈 꾸미기의 색상 테마 (토큰만) */
 const QUOTE_RULE: Record<HomeTheme, string> = {
   brand: 'border-tone-brand-fg',
   info: 'border-tone-info-fg',
@@ -51,7 +46,6 @@ async function safe<T>(label: string, projectId: string, fn: () => Promise<T>, f
   }
 }
 
-/** 도안 확정 상태 (고객이 볼 수 있는 공개 도안만 — RLS) */
 async function confirmStates(ids: string[]): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();
   const supabase = await createServerSupabase();
@@ -108,7 +102,6 @@ export async function CustomerHome({
     | 'endDate'
     | 'status'
   >;
-  /** 고객 권한(as: 'customer') — 미리보기도 고객과 같은 공개 범위로 */
   access: ProjectAccess;
 }) {
   const t = await getTranslations('projects');
@@ -227,7 +220,7 @@ export async function CustomerHome({
                     <Link href={d.href} className="group block" data-ui-key="customer-home-design">
                       <span className="bg-card text-muted-foreground grid aspect-[4/3] place-items-center overflow-hidden border">
                         {d.thumbnailFileId ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- /api/files 가 권한 확인 후 서명 주소로 보낸다
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={routes.file(d.thumbnailFileId)}
                             alt=""
@@ -285,7 +278,7 @@ export async function CustomerHome({
                     <Link href={p.href} className="group block" data-ui-key="customer-home-photo">
                       <span className="bg-muted block aspect-[4/3] overflow-hidden">
                         {p.thumbnailFileId ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- /api/files 가 권한 확인 후 서명 주소로 보낸다
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={routes.file(p.thumbnailFileId)}
                             alt=""
@@ -320,7 +313,6 @@ export async function CustomerHome({
             ) : (
               <ul className="divide-y">
                 {schedule.value.map((e) => {
-                  // at = 'YYYY-MM-DDTHH:MM:00+09:00' (시작 시각 없는 일정은 00:00)
                   const ymd = e.at.slice(0, 10);
                   const hm = e.at.slice(11, 16);
                   const [, m, d] = ymd.split('-');

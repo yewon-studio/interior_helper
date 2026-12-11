@@ -1,4 +1,3 @@
-// src/app/(public)/privacy/page.tsx — PUB-03 개인정보처리방침 (A9). 로그인 없이 읽는다
 import { getTranslations } from 'next-intl/server';
 import { LegalDocument } from '@/features/admin';
 

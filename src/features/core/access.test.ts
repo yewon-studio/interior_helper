@@ -1,4 +1,3 @@
-// A-T03·A-T05 / TC-017·TC-018 접근 판정 (requireProjectAccess 의 순수 판정부) — 정상·예외·권한 거부
 import { describe, expect, it } from 'vitest';
 import { decideProjectAccess } from './server/access';
 

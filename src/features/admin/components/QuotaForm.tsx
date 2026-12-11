@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/QuotaForm.tsx — 업체별 저장공간 한도 (A6). 비우면 사이트 기본값
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
