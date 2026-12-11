@@ -11,7 +11,9 @@ export function toUploadOutcome(status: number, body: string): UploadOutcome {
   let parsed: { statusCode?: unknown; error?: unknown; message?: unknown } = {};
   try {
     parsed = JSON.parse(body) as typeof parsed;
-  } catch {}
+  } catch {
+    // 본문이 JSON 이 아니면 상태 코드로만 판단
+  }
   const dup =
     String(parsed.statusCode) === '409' ||
     [parsed.error, parsed.message].some(

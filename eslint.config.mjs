@@ -29,18 +29,16 @@ const BANNED = [
   'next/router',
 ].map((name) => ({
   name,
-  message: '00 헌법 5.2 금지 기술입니다. 꼭 필요하면 eslint.config.mjs 의 허용 목록을 고치세요.',
+  message: '금지 패키지입니다(SPEC.md). 꼭 필요하면 eslint.config.mjs 의 허용 목록을 고치세요.',
 }));
 
 const ADMIN = {
   name: '@/shared/lib/supabase/admin',
   message:
-    'service_role 클라이언트는 허용 파일(core/server/auth-actions.ts, files/server/*, portfolio/server/public-copy.ts)에서만 씁니다 (TC-909).',
+    'service_role 클라이언트는 허용 파일(core/server/auth-actions.ts, files/server/*, admin/server/auth-admin.ts, portfolio/server/public-copy.ts)에서만 씁니다.',
 };
 
-const PATTERNS = [
-  { group: ['../../*'], message: '상대 경로 대신 @/ 별칭을 쓰세요 (00 헌법 6.1).' },
-];
+const PATTERNS = [{ group: ['../../*'], message: '상대 경로 대신 @/ 별칭을 쓰세요.' }];
 
 export default defineConfig([
   ...nextVitals,
@@ -50,7 +48,6 @@ export default defineConfig([
     'node_modules/**',
     'next-env.d.ts',
     'supabase/**',
-    'ai/**',
     'docs/**',
     'scripts/**',
     'src/shared/contracts/database.types.ts',

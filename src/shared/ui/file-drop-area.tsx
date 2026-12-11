@@ -48,7 +48,9 @@ export function FileDropArea({
           const dt = new DataTransfer();
           keep.forEach((f) => dt.items.add(f));
           list = dt.files;
-        } catch {}
+        } catch {
+          // DataTransfer 미지원 브라우저: 거르지 않고 넘겨 받는 쪽에서 다시 검사
+        }
       }
     }
     if (list.length) onFiles(list);

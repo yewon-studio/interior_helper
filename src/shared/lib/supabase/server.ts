@@ -47,6 +47,7 @@ export async function createServerSupabase() {
               cookieStore.set(name, value, options);
             }
           } catch {
+            // Server Component 렌더 중에는 쿠키를 쓸 수 없다(세션 갱신은 proxy.ts 에서 처리)
           }
         },
       },

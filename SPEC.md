@@ -1,6 +1,6 @@
 # SPEC — 인테리어 서포터 (기술 큰그림)
 
-> 원본은 코드다. 이 문서는 구조와 원칙을 요약하며, 다르면 코드가 맞다.
+> 이 문서는 구조와 원칙을 요약한다. 코드·`INTENT.md` 와 어긋나면 임의로 판단하지 말고 사용자에게 물어본다.
 > 무엇을·왜는 `INTENT.md`. 세부 동작은 각 기능 폴더의 `server/`·`schema.ts` 와 `supabase/migrations/` 를 본다.
 
 ## 1. 한눈에 보기
@@ -212,7 +212,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
                              사진 썸네일, 위장 파일은 rejected. 동시·재시도 안전
 ⑤ 업무 행 insert(또는 create RPC) : DB 트리거가 파일을 연결하며 ready 상태·미연결·같은 프로젝트·
                                    종류·업로더 본인을 검사 (private.attach_file)
-⑥ 다운로드 /api/files/{id} : 사용자 권한으로 재조회 → 60초 서명 URL 302, 실패는 모두 404
+⑥ 다운로드 /api/files/{id} : 사용자 권한으로 재조회 → 60초 서명 URL 302, 권한·상태 실패는 모두 404(서명 실패만 500)
 ```
 
 - 규격은 `FILE_RULES`·관련 상수(`src/shared/contracts/domain.ts`).
@@ -253,7 +253,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 
 | 항목 | 상태 |
 |---|---|
-| DB 타입 | `database.types.ts` 는 10/27 에 임시 도구로 만든 파일이라 이후 마이그레이션이 빠져 있다. `npm run db:types` 로 다시 생성해야 한다 |
+| DB 타입 | `database.types.ts` 는 10/27 임시 생성본에 이후 변경을 수동 편집해 둔 상태라 실제 DB 와 어긋날 수 있다. `npm run db:types` 로 다시 생성해야 한다 |
 | 업체 승인 | 가입 업체가 `pending` 으로 남고 승인 수단이 없다(`set_company_status` 는 service_role 전용) |
 | 용량 한도 | 관리자가 정하는 `site_settings`·`company_quotas` 가 업로드와 저장공간 화면에 적용되지 않는다 |
 | 요청 제한 | 프로세스 메모리 기반이라 서버리스 다중 인스턴스에서 약하다 |

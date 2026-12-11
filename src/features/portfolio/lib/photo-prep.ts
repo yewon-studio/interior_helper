@@ -20,6 +20,8 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
       const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', q));
       if (blob && blob.size <= PHOTO_MAX_BYTES) return blob;
     }
-  } catch {}
+  } catch {
+    // 브라우저가 못 읽는 형식이면 원본을 넘겨 서버에서 형식 오류로 안내
+  }
   return file;
 }
