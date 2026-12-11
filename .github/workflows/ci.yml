@@ -1,0 +1,62 @@
+# CI — npm run check 와 같은 검사를 단계별로 돌린다 (CLAUDE.md 의 커밋 전 정적 검사 + test + build).
+# DB(pgTAP, db:test)와 E2E(Playwright)는 원격 개발 Supabase 가 필요해서 여기서 돌리지 않는다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # ESLint 캐시와 Next 빌드 캐시. 키는 커밋마다 새로 만들고, 같은 lockfile 의 가장 최근 캐시를 이어 쓴다.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/eslint
+            .next/cache
+          key: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # 포맷 검사 + 일반·구조 lint (npm run format:check + lint 의 Biome 부분). 위반은 PR 에 주석으로 표시된다.
+      - name: Biome
+        run: npx biome ci --reporter=github .
+
+      # React Compiler react-hooks 규칙과 @next/next 규칙 (npm run lint 의 ESLint 부분)
+      - name: ESLint
+        run: npx eslint --cache --cache-location node_modules/.cache/eslint/
+
+      - name: Typecheck (TS 7)
+        run: npm run typecheck
+
+      - name: i18n 메시지 키
+        run: npm run check:messages
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
