@@ -1,4 +1,4 @@
-name: 회의
+name: 회의 안건
 description: 함께 모여 점검하거나 정할 안건이 있을 때
 title: '[회의] '
 labels: ['회의']
