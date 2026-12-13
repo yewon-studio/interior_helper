@@ -175,4 +175,4 @@ npm run dev                 # http://localhost:3000
 
 ## 프로젝트 문서
 
-[`docs/`](docs/) (제품 정의·화면 구조·아키텍처) · [`수정1차_변경내역.md`](수정1차_변경내역.md) · [`AGENTS.md`](AGENTS.md)
+[`docs/`](docs/) (제품 정의·화면 구조·아키텍처) · [`수정1차_변경내역.md`](docs/참고/수정1차_변경내역.md) · [`AGENTS.md`](AGENTS.md)
