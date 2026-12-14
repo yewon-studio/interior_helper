@@ -1,0 +1,36 @@
+name: 현황 점검
+description: 현황을 조사하고 정책을 정할 때 (용량, 설정, 기존 기능)
+title: '[점검] '
+labels: ['점검']
+body:
+  - type: textarea
+    id: target
+    attributes:
+      label: 점검 대상과 이유
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 지금 알고 있는 것
+      description: 코드 · 설정 · 문서에서 확인한 사실
+  - type: textarea
+    id: items
+    attributes:
+      label: 점검 항목
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: decide
+    attributes:
+      label: 점검 뒤 정할 것
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      placeholder: 예) 현황표가 있고, 정책이 결정되어 기록됨
+    validations:
+      required: true

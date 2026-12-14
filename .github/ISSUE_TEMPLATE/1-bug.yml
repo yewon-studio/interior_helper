@@ -1,0 +1,55 @@
+name: 버그 신고
+description: 화면이나 기능이 기대와 다르게 동작할 때
+title: '[버그] '
+labels: ['버그']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제
+      description: 누가, 어느 화면에서, 무엇을 하다가 어떤 문제를 겪었나요?
+      placeholder: 예) 업체 담당자가 사례 추가 화면에서 사진을 골라도 0장으로 표시된다
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작 / 실제 동작
+      value: |
+        - 기대:
+        - 실제:
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 근거
+      description: 화면 캡처(테스트 데이터만), 오류 메시지, 관련 코드 위치
+  - type: dropdown
+    id: env
+    attributes:
+      label: 환경
+      multiple: true
+      options:
+        - PC
+        - 휴대폰
+        - 실제 사이트
+        - 미리보기 주소
+        - 로컬
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      placeholder: 예) 사진을 고르면 고른 장수가 바로 보이고 저장된다
+    validations:
+      required: true

@@ -171,3 +171,7 @@ npm run dev                 # http://localhost:3000
 | `messages/{ko,en}/` | 한국어·영어 문구 |
 
 </details>
+
+## 프로젝트 문서
+
+[`INTENT.md`](INTENT.md) (제품 의도) · [`SPEC.md`](SPEC.md) (기술 구조) · [`docs/`](docs/) (기획 · 협업 · 개선 기록)

@@ -1,0 +1,44 @@
+name: 결정 필요
+description: 여러 방법 중 함께 골라야 할 때 (정책, 방식, 범위)
+title: '[결정 필요] '
+labels: ['결정 필요']
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: 결정할 것
+      description: 한두 문장으로
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 지금 정해야 하나
+      description: 현재 동작, 의도와 어긋나는 점, 근거(코드 위치 · 캡처 · 수치)
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: 선택지 비교
+      value: |
+        | | A. | B. | C. |
+        |---|---|---|---|
+        | 장점 | | | |
+        | 단점 | | | |
+        | 바꿀 범위 | | | |
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: 추천과 이유
+  - type: textarea
+    id: followup
+    attributes:
+      label: 결정 뒤 할 일
+      value: |
+        - [ ]
+  - type: markdown
+    attributes:
+      value: 결정이 나면 **결정 · 이유 · 감수하는 점 · 할 일**을 이 이슈에 댓글로 남깁니다.
