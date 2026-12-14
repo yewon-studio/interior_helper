@@ -1,4 +1,3 @@
-// src/features/core/server/history-queries.ts (A · TASK-014) — 변경이력 PM-40/41 (POL-028: 트리거 기록, 스태프만, 권한 범위만)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
@@ -10,9 +9,9 @@ import type { AuditItem } from '../types';
 export interface HistoryFilter {
   projectId?: string;
   objectType?: string;
-  from?: string; // YYYY-MM-DD (KST)
+  from?: string;
   to?: string;
-  cursor?: string; // 마지막 id (bigint identity — 시간순과 같은 방향)
+  cursor?: string;
 }
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;

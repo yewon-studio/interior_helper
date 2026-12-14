@@ -1,6 +1,3 @@
-// src/app/app/[company]/settings/members/page.tsx (A · TASK-015, REQ-051·005) — PM-62 구성원
-// PM 초대(owner/manager)·관리자 초대·지정·해제·제거(owner)·재설정 링크(owner/manager, 소유자 제외). 소유자 행 변경 불가
-// 담당자별 권한: 프로젝트 생성(D-36) · 포트폴리오 단계(없음 / 사례 올리기 / 전체 관리)
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';
 import {
@@ -46,7 +43,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
   if (staff.role !== 'owner' && staff.role !== 'manager') {
     return (
       <main data-screen-id="PM-62">
-        {/* A-15: E2E 는 문구 대신 표준 키(state-forbidden)로 판정 */}
         <ForbiddenState />
       </main>
     );
@@ -72,8 +68,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
     listPortfolioAccessRequests(staff.companyId),
   ]);
 
-  // 2026-11 구성원 표 개선: 이름(첫 글자 동그라미) · 역할(글자형 드롭다운) · 생성(스위치 + 가능/불가) · 포트폴리오(3칸 버튼) · 합류일 · ⋯ 메뉴
-  // 휴대폰(768px 미만)은 표 대신 구성원마다 카드
   const rows = (members ?? []).map((m) => {
     const self = m.userId === ctx.userId;
     const locked = m.role === 'owner';
@@ -107,7 +101,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
       ) : (
         <span className="text-muted-foreground text-sm">{t(`settings.memberRole.${m.role}`)}</span>
       );
-    // D-36 · CA-07: 담당자만 켜고 끈다 — 업체관리자(소유자·관리자)는 항상 가능
     const create =
       m.role === 'pm' ? (
         <CreatePermissionSwitch
@@ -119,7 +112,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
       ) : (
         <span className="text-muted-foreground text-sm">{t('settings.members.createAlways')}</span>
       );
-    // 포트폴리오: 담당자만 단계를 고른다 — 업체관리자는 항상 전체 관리
     const portfolio =
       m.role === 'pm' ? (
         <PortfolioAccessSelect
@@ -227,7 +219,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
 
   return (
     <main data-screen-id="PM-62" className="flex flex-col gap-5">
-      {/* D-36 · CA-07: 담당자의 프로젝트 생성 권한 요청 — 처리할 일이므로 구성원 표 위에 */}
       {createRequests === null ? (
         <Panel title={t('settings.createRequests.title')}>
           <ErrorState />
@@ -262,7 +253,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
         </Panel>
       ) : null}
 
-      {/* 포트폴리오 권한 요청 — 생성 권한 요청과 같은 자리 */}
       {portfolioRequests === null ? (
         <Panel title={t('portfolio.permission.requestsTitle')}>
           <ErrorState />
@@ -315,7 +305,6 @@ export default async function MembersPage({ params }: { params: Promise<{ compan
         )}
       </Panel>
 
-      {/* D-13·D-17: 고객·시공팀 계정 — 업체 설정에서도 만든다(프로젝트 선택). 이 업체 접근을 한 번에 회수 */}
       <Panel
         title={t('settings.externals.title')}
         action={

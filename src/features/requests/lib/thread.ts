@@ -1,4 +1,3 @@
-// 요청 스레드 — 원문 → 정정 → 답변을 서버 시각순으로 (POL-019). 순수 함수.
 import type { RequestThreadEntry, RequestThreadKind } from '../types';
 
 interface RawEntry {

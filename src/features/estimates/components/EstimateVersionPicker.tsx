@@ -1,5 +1,4 @@
 'use client';
-// PM-19 / CL-19 버전 선택 (?v=N) — 선택 버전의 PDF 미리보기·다운로드가 같은 버전을 가리킨다 (REQ-132)
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { NativeSelect } from '@/shared/ui/native-fields';
@@ -11,7 +10,6 @@ export function EstimateVersionPicker({
 }: {
   versions: { versionNo: number; versionLabel: string; isPublic: boolean }[];
   selectedNo: number;
-  /** versionNo → routes.app|portal.estimate(..., N) 로 만든 정규 경로 */
   hrefs: Record<number, string>;
 }) {
   const t = useTranslations('estimates');

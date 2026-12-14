@@ -1,5 +1,4 @@
 'use client';
-// 일정 등록(?mode=new)·수정(?mode=edit) Sheet — REQ-231. 시각 없으면 종일, 종료일 포함, KST 달력 값
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -57,10 +56,8 @@ export function ScheduleFormSheet({
   projectId: string;
   companySlug: string;
   event?: ScheduleEvent;
-  /** 새 일정 시작일 기본값 (선택한 날 또는 오늘, KST) */
   defaultDate: string;
   relatedOptions: RelatedOption[];
-  /** 관련 항목 선택지를 프로젝트별로 묶을 때 쓰는 이름 (편집 가능한 프로젝트, 다른 프로젝트 연결 허용) */
   projectNames: Record<string, string>;
 }) {
   const t = useTranslations();
@@ -110,7 +107,7 @@ export function ScheduleFormSheet({
             form.setError(field as (typeof FIELDS)[number], { message: keys[0] });
           }
         }
-        return; // 입력 보존
+        return;
       }
       setServerError(null);
       if (mode === 'new') {
@@ -134,8 +131,6 @@ export function ScheduleFormSheet({
   const endTimeError = err('endTime');
   const relatedError = err('relatedId');
   const options = relatedOptions.filter((o) => o.type === relatedType);
-  // 현재 프로젝트를 먼저, 나머지 프로젝트는 이름순으로 묶는다
-  // Object.groupBy 는 iOS Safari 16 에 없어 직접 묶는다 (NFR-005)
   const byProject = new Map<string, RelatedOption[]>();
   for (const o of options) byProject.set(o.projectId, [...(byProject.get(o.projectId) ?? []), o]);
   const groups = [...byProject]
@@ -224,7 +219,6 @@ export function ScheduleFormSheet({
               {...form.register('description')}
             />
           </FormField>
-          {/* D-30 진행 상태 */}
           <FormField
             id="schedule-progress"
             label={t('schedule.field.progress')}

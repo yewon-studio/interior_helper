@@ -1,4 +1,3 @@
-// REQ-052 TemplateForm (CR-A-10) — 미리보기 즉시 반영 · 페이지별 이미지·분위기 · 저장 값 · 충돌 시 입력 보존
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

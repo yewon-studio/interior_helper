@@ -1,5 +1,4 @@
 'use client';
-// PM-14 비교 이미지 등록 (REQ-104): 이미지 직접 업로드 또는 PDF 선택 페이지 → PNG(긴 변 2400px)
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -112,7 +111,6 @@ function VersionSelect({
   value: string;
   onChange: (v: string) => void;
   allowWhole: boolean;
-  /** FormField 가 주입하는 id·aria-* */
   id?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
@@ -136,7 +134,6 @@ type FormProps = {
   designId: string;
   versions: PreviewVersionOption[];
   onDone: () => void;
-  /** 업로드·저장 중 → Sheet 닫힘·탭 전환 막기 */
   onBusyChange: (busy: boolean) => void;
 };
 

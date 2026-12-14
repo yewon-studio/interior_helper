@@ -127,7 +127,6 @@ describe('updatePhoto (REQ-213, REQ-222)', () => {
       captured_on: null,
       description: '',
     });
-    // C-06: update 자체에 본인 조건 (확인~갱신 사이 TOCTOU 차단), C-04: 보관 제외
     expect(fake.opsOf('photos', 1)).toContainEqual({ op: 'eq', args: ['uploaded_by', 'f1'] });
     expect(fake.opsOf('photos', 1)).toContainEqual({ op: 'is', args: ['archived_at', null] });
   });

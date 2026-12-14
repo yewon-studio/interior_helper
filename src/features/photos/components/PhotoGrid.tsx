@@ -1,5 +1,3 @@
-// 사진 목록 — 촬영일 기준 묶음, 카드 → 상세 (PM-07 · CL-07 · FW-01)
-// 촬영일 구획 머리 + 카드 격자(모바일 2열 · lg 3열). 카드 전체가 상세 링크
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Archive, MessageSquare } from 'lucide-react';
@@ -21,10 +19,8 @@ export function PhotoGrid({
 }: {
   items: PhotoItem[];
   detailHref: (photo: PhotoItem) => string;
-  /** 고객 화면에는 공개 여부를 그리지 않는다 (공개분만 보이므로) */
   showVisibility: boolean;
   showUploader: boolean;
-  /** D-34 · CU-07 사진별 댓글 수 — 시공팀 화면은 넘기지 않는다 (POL-005) */
   commentCounts?: Record<string, number>;
 }) {
   const t = useTranslations('photos');

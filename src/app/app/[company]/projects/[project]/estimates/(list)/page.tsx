@@ -1,4 +1,3 @@
-// PM-09 견적 목록 (D3) — REQ-130·131. 진행/보관함·더 보기는 화면 상태(query)
 import { getTranslations } from 'next-intl/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';
@@ -27,7 +26,6 @@ export default async function EstimatesPage({
   const limit = parseLimit(sp.limit);
   const [{ items, hasMore }, manager] = await Promise.all([
     listEstimates(project, access, { archived, limit }),
-    // D-37: 견적 등록은 업체관리자만 — 담당자에게는 등록 버튼 · '올려 시작하세요' 안내를 보이지 않는다
     canManageEstimates(access.companyId),
   ]);
   const t = await getTranslations('estimates');

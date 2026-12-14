@@ -1,4 +1,3 @@
-// P3 UI 표준 — ActionError(충돌 시 최신 불러오기) · useActionErrorText · RouteError(재시도·문의 코드)
 import { cleanup, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';

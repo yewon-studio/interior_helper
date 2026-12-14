@@ -1,6 +1,4 @@
 'use server';
-// 확정 실행 (REQ-120, CT06) · 재확인 요청 (REQ-121) — RPC 만 (confirm_target, request_reconfirm)
-// 확정권 판정의 원본은 DB private.can_confirm_on. 앱 검사는 조기 차단용 (B-T07)
 import { revalidatePath } from 'next/cache';
 import { requireProjectAccess } from '@/features/core';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -16,10 +14,6 @@ import { dbFail, invalid } from '@/features/designs/server/result';
 
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
 
-/**
- * B-13: 대상이 경로의 프로젝트 소속인지 RPC 전에 확인한다 (RLS 로 볼 수 있는 행만).
- * 다른 프로젝트 id 로 부르면 canConfirm·revalidate 가 엉뚱한 프로젝트 기준이 되므로 NOT_FOUND 로 끊는다.
- */
 async function targetInProject(
   supabase: Supabase,
   type: ConfirmTargetType,
@@ -53,7 +47,6 @@ function revalidateTarget(access: ProjectAccess, type: ConfirmTargetType, id: st
   }
 }
 
-/** 고객 확정 — 중복·오래된 화면(STALE_REVISION)·권한 없음은 서버가 거절 */
 export async function confirmTarget(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = confirmTargetSchema.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error);
@@ -73,7 +66,6 @@ export async function confirmTarget(raw: unknown): Promise<ActionResult<{ id: st
   return ok({ id: data });
 }
 
-/** PM 재확인 요청 (사유 필수). PM 은 확정 상태를 직접 바꾸지 못한다 (POL-013) */
 export async function requestReconfirm(raw: unknown): Promise<ActionResult> {
   const parsed = reconfirmRequestSchema.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error);

@@ -1,8 +1,4 @@
 'use client';
-// 공개 목록 맨 위 사진 슬라이드 — 천천히 겹쳐 바뀐다 (7초마다, 1.4초 동안 투명도만. 확대·이동 없음)
-// 접근성 (WCAG 2.2.2 움직이는 콘텐츠): 멈춤/재생 버튼 항상 표시 · 마우스를 올리거나 키보드로 안에 들어오면 잠시 멈춤
-//   · 운영체제 '동작 줄이기'면 자동으로 넘기지 않음 · 브라우저 탭이 안 보이면 멈춤 · 자동 넘김 중에는 화면 읽기에 알리지 않음
-// 참고: Stitch 브랜드 시스템은 '자동 넘김 슬라이드'를 금지하지만 제품 결정으로 쓰기로 함 → 위 조건으로 완화
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -15,7 +11,6 @@ import { publicImageUrl } from '../routes';
 export interface Slide {
   id: string;
   title: string;
-  /** 없으면 링크 없이 제목(설명)만 — 메인 사진 보드에서 직접 올린 사진 */
   href?: string;
   image: PublicImage;
 }
@@ -40,13 +35,11 @@ function usePrefersReducedMotion() {
 export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
   const t = useTranslations('portfolio');
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false); // 사용자가 누른 멈춤 (계속 유지)
-  const [hold, setHold] = useState(false); // 마우스·키보드가 안에 있는 동안 잠시 멈춤
+  const [paused, setPaused] = useState(false);
+  const [hold, setHold] = useState(false);
   const [hidden, setHidden] = useState(false);
   const reduced = usePrefersReducedMotion();
   const multi = slides.length > 1;
-  // 성능(perf-step1): 슬라이드는 같은 자리에 투명하게 겹쳐 있어 loading="lazy" 가 듣지 않고 전부 한꺼번에 받았다.
-  // 처음엔 첫 장만 받고, 지금 사진이 다 뜨면 다음 한 장을 미리 받아 둔다 (넘길 때 빈 화면 방지)
   const [warm, setWarm] = useState<ReadonlySet<number>>(() => new Set([0]));
   const warmUp = (...ids: number[]) =>
     setWarm((prev) => (ids.every((i) => prev.has(i)) ? prev : new Set([...prev, ...ids])));
@@ -87,7 +80,6 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
       data-ui-key="portfolio-slideshow"
     >
       <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-[4px] md:aspect-[21/9] md:max-h-[640px]">
-        {/* 자동 넘김 중에는 알리지 않고(off), 멈췄을 때만 바뀐 사진을 알린다(polite) */}
         <div aria-live={running ? 'off' : 'polite'} className="absolute inset-0">
           {slides.map((s, i) => {
             const active = i === index;
@@ -107,7 +99,7 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
                 data-testid="portfolio-slide"
               >
                 {show ? (
-                  /* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소 */
+                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={publicImageUrl(s.image.path)}
                     alt={s.image.caption || s.title}
@@ -117,7 +109,6 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
                     fetchPriority={i === 0 ? 'high' : 'low'}
                     decoding="async"
                     onLoad={() => onShown(i, active)}
-                    // 하이드레이션 전에 이미 다 받은 사진은 onLoad 가 오지 않으므로 complete 로 한 번 더 확인
                     ref={(el) => {
                       if (el?.complete && el.naturalWidth > 0) onShown(i, active);
                     }}
@@ -129,7 +120,6 @@ export function PortfolioSlideshow({ slides }: { slides: Slide[] }) {
           })}
         </div>
 
-        {/* 아래 40% 먹색 그라데이션 위 사례 이름 (Stitch 인증 사진 패널과 같은 처리) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/55 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white md:p-8">
           {current.href ? (

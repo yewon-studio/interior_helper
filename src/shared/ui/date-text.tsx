@@ -1,4 +1,3 @@
-// src/shared/ui/date-text.tsx (A) — KST 날짜·시각 표시 (dates.ts 만 사용, 00 헌법 10.6)
 import { useLocale } from 'next-intl';
 import {
   formatCalendarDate,
@@ -7,9 +6,7 @@ import {
   type DateLocale,
 } from '@/shared/lib/dates';
 
-type Props =
-  | { value: string; kind?: 'datetime' | 'date' }
-  | { value: string; kind: 'calendar' /* date 컬럼 'YYYY-MM-DD' */ };
+type Props = { value: string; kind?: 'datetime' | 'date' } | { value: string; kind: 'calendar' };
 
 export function DateText({ value, kind = 'datetime' }: Props) {
   const locale = (useLocale() === 'en' ? 'en' : 'ko') as DateLocale;
@@ -22,7 +19,6 @@ export function DateText({ value, kind = 'datetime' }: Props) {
   return <time dateTime={value}>{text}</time>;
 }
 
-/** 'YYYY-MM-DD ~ YYYY-MM-DD' 기간 (달력 값, 양 끝 포함) */
 export function PeriodText({
   from,
   until,

@@ -1,5 +1,3 @@
-// src/app/manifest.ts (A · D-18) — 홈 화면에 추가(PWA): 휴대폰에서 앱처럼 열리게 한다.
-// 로그인 유지는 Supabase 세션 쿠키가 자동 갱신으로 이어 준다 (로그아웃 전까지 유지)
 import type { MetadataRoute } from 'next';
 import { routes } from '@/shared/contracts/routes';
 

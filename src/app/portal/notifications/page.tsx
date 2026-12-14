@@ -1,4 +1,3 @@
-// src/app/portal/notifications/page.tsx (A · TASK-010) — CL-50 알림
 import { NotificationsView } from '@/features/core/components/notifications-view';
 import { routes } from '@/shared/contracts/routes';
 

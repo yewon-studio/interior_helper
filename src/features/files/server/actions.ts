@@ -1,6 +1,4 @@
 'use server';
-// 공통 파일 어댑터 (B 제공, A·C 사용) — 계약: integration.ts 5장 FilesApi, 03 문서 3.3
-// 시그니처·반환 형태·오류 코드를 바꾸지 않는다 (A·C 가 같은 시그니처의 STUB 으로 개발 중).
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
@@ -18,10 +16,7 @@ import { checkNameAndSize, extOf, storagePath } from '@/features/files/lib/rules
 import { inspectAndNormalize } from '@/features/files/server/process';
 
 const BUCKET = 'project-files' as const;
-/** 업체 로고를 올릴 수 있는 업체 역할 (files_insert RLS: is_company_manager) */
 const LOGO_ROLES: readonly string[] = ['owner', 'manager'];
-/** finalize 선점(finalized_at 센티널)이 이 시간보다 오래되면 중단된 처리로 보고 다시 선점할 수 있다
- *  ('use server' 파일은 async 함수만 export 할 수 있으므로 내보내지 않는다) */
 const FINALIZE_CLAIM_STALE_MS = 5 * 60_000;
 
 const uploadIntentSchema = z.object({
@@ -33,7 +28,6 @@ const uploadIntentSchema = z.object({
   mime: z.string().max(255),
 });
 
-/** IF-upload-intent: 권한·규격 1차 검사 → files 행(pending) → 서명 업로드 URL (2시간 유효) */
 export async function createUploadIntent(
   input: UploadIntentInput,
 ): Promise<ActionResult<UploadIntent>> {
@@ -43,12 +37,10 @@ export async function createUploadIntent(
   }
   const { kind, projectId, companyId, fileName, sizeBytes, mime } = parsed.data;
 
-  // 1차: 앱 검사 (2차는 files_insert RLS 가 종류별로 다시 검사)
   const ctx = await getAccessContext();
   if (kind === 'company_logo') {
     if (projectId !== null) return fail('VALIDATION_FAILED');
     const m = ctx.memberships.find((x) => x.companyId === companyId);
-    // B-16: 허용목록 방식 (새 역할이 생겨도 기본 거부)
     if (!m || !LOGO_ROLES.includes(m.role)) return fail('FORBIDDEN');
   } else {
     if (!projectId) return fail('VALIDATION_FAILED');
@@ -120,23 +112,11 @@ interface FileRow {
 const ROW_COLUMNS =
   'id, company_id, project_id, kind, bucket, path, original_name, status, reject_reason, width, height, uploaded_by';
 
-/**
- * IF-upload-finalize: 실제 바이트 검사(형식 헤더·크기·디코딩) → 이미지 재인코딩(EXIF 제거) → ready/rejected
- *
- * B-02 동시 실행·재시도 규칙
- * - 선점: `finalized_at` 을 센티널로 쓴다. status='pending' 이고 finalized_at 이 비었을(또는 오래된 선점일) 때만
- *   원자적 update 로 선점한다. 선점 못 하면 저장된 결과(이미 ready/rejected) 또는 FILE_NOT_READY(처리 중).
- * - 실패 경로는 모두 선점을 풀어(finalized_at=null) 다시 시도할 수 있게 한다. status 는 pending 에서만 바꾼다
- *   (DB: 20261013000120 immutable_column:status).
- * - 썸네일은 derived_from 으로 기존 행을 먼저 찾아 재사용한다 (재시도 시 중복 생성 없음).
- *   이번 호출이 올린 썸네일 객체는 행 저장에 실패하면 지운다.
- */
 export async function finalizeUpload(fileId: string): Promise<ActionResult<FinalizedFile>> {
   if (!fileIdSchema.safeParse(fileId).success) return fail('VALIDATION_FAILED');
   const started = Date.now();
   const ctx = await getAccessContext();
 
-  // 사용자 권한으로 행 확인 (00 헌법 9.3: admin 사용 전 사용자 권한 확인)
   const supabase = await createServerSupabase();
   const { data: row, error } = await supabase
     .from('files')
@@ -153,10 +133,8 @@ export async function finalizeUpload(fileId: string): Promise<ActionResult<Final
 
   const admin = createAdminSupabase();
 
-  // 재시도(같은 파일 두 번 finalize)는 저장된 결과를 그대로 돌려준다
   if (row.status !== 'pending') return storedResult(admin, row as FileRow);
 
-  // 원자적 선점 — 동시에 두 번 불려도 한 번만 처리한다
   const claimedAt = new Date().toISOString();
   const staleBefore = new Date(Date.now() - FINALIZE_CLAIM_STALE_MS).toISOString();
   const { data: claimed, error: claimError } = await admin
@@ -187,7 +165,6 @@ export async function finalizeUpload(fileId: string): Promise<ActionResult<Final
     });
     return fail('INTERNAL', { ref });
   } finally {
-    // 실패하면 선점을 푼다 (내 선점일 때만 — 이미 ready/rejected 가 됐으면 조건에 걸리지 않는다)
     if (!finished) await releaseClaim(admin, row.id, claimedAt);
   }
 }
@@ -200,7 +177,6 @@ async function processClaimed(
 ): Promise<ActionResult<FinalizedFile>> {
   const { data: blob, error: dlError } = await admin.storage.from(row.bucket).download(row.path);
   if (dlError || !blob) {
-    // 객체가 아직 없다 = 브라우저 업로드가 끝나지 않음
     return fail('FILE_NOT_READY');
   }
   const original = Buffer.from(await blob.arrayBuffer());
@@ -236,7 +212,6 @@ async function processClaimed(
     return ok({ fileId: row.id, status: 'rejected', rejectReason: result.reason });
   }
 
-  // 이미지: 메타데이터를 지운 재인코딩본으로 같은 경로를 덮어쓴다 (POL-022)
   if (result.reencoded) {
     const { error: upError } = await admin.storage
       .from(row.bucket)
@@ -257,7 +232,7 @@ async function processClaimed(
       return fail('INTERNAL', { ref });
     }
     if (existing.id) {
-      thumbFileId = existing.id; // 재시도: 앞선 시도가 만든 썸네일을 그대로 쓴다
+      thumbFileId = existing.id;
     } else {
       const newId = randomUUID();
       const thumbPath = storagePath(row.company_id, row.project_id, 'photo_thumb', newId, '.webp');
@@ -288,7 +263,6 @@ async function processClaimed(
         finalized_at: new Date().toISOString(),
       });
       if (thumbRowError) {
-        // 방금 올린 객체는 행이 없어 고아가 된다 → 지운다 (B-15 일부)
         await admin.storage.from(row.bucket).remove([thumbPath]);
         const ref = newRef();
         logger.error('file.finalize.thumb_failed', {
@@ -322,7 +296,6 @@ async function processClaimed(
     logger.error('file.finalize.ready_failed', { ref, objectId: row.id, dbCode: readyError.code });
     return fail('INTERNAL', { ref });
   }
-  // 선점을 잃었다 (오래된 선점으로 판단돼 다른 요청이 가져감) → 현재 저장 상태 기준으로 응답
   if (!ready?.length) return currentResult(admin, row.id);
   logger.info('file.finalize.ready', { objectId: row.id, durationMs: Date.now() - started });
   return ok({
@@ -335,7 +308,6 @@ async function processClaimed(
   });
 }
 
-/** 원본에서 파생된 썸네일 (가장 먼저 만든 것). 여러 행이어도 오류 없이 첫 행 */
 async function findThumb(admin: Admin, fileId: string): Promise<{ id?: string; error?: true }> {
   const { data, error } = await admin
     .from('files')
@@ -348,7 +320,6 @@ async function findThumb(admin: Admin, fileId: string): Promise<{ id?: string; e
   return { id: data?.[0]?.id };
 }
 
-/** 이미 처리된 파일의 저장된 결과 */
 async function storedResult(admin: Admin, row: FileRow): Promise<ActionResult<FinalizedFile>> {
   const thumb = row.kind === 'photo_original' ? await findThumb(admin, row.id) : {};
   return ok({
@@ -361,7 +332,6 @@ async function storedResult(admin: Admin, row: FileRow): Promise<ActionResult<Fi
   });
 }
 
-/** 선점하지 못한 호출: 끝났으면 저장된 결과, 아직 pending 이면 처리 중(FILE_NOT_READY) */
 async function currentResult(admin: Admin, fileId: string): Promise<ActionResult<FinalizedFile>> {
   const { data, error } = await admin
     .from('files')

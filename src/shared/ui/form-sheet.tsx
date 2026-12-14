@@ -1,6 +1,4 @@
 'use client';
-// src/shared/ui/form-sheet.tsx (A) — 폼 Sheet 표준: 데스크톱 우측(최대 512px) / 모바일 전체 화면 (02 문서 5장, 00 헌법 10.3)
-// base-ui Dialog: 포커스 가두기 · Esc 닫기 · 닫힌 뒤 트리거로 포커스 복귀 · 닫히면 본문 언마운트(입력 초기화)
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,25 +20,19 @@ export type FormSheetProps = {
   title: string;
   description?: ReactNode;
   children: ReactNode;
-  /** 아래 고정 영역 (취소·저장). 제출 버튼은 form="<form id>" 로 본문 form 에 연결 */
   footer?: ReactNode;
-  /** 트리거 버튼 문구 — 주면 트리거 버튼을 그린다 */
   triggerLabel?: ReactNode;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
   triggerIcon?: ReactNode;
-  /** 트리거를 직접 그릴 때 (base-ui render 요소) */
   trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** 제출 중: Esc·바깥 클릭·닫기 버튼으로 닫히지 않는다 */
   busy?: boolean;
-  /** 트리거 `${uiKey}-open`, 패널 `${uiKey}`, 닫기 `${uiKey}-close` */
   uiKey?: string;
   closeLabel?: string;
   className?: string;
-  /** 사진 위주 시트: PC 에서 화면 전체로 열고, 본문·아래 버튼은 가운데 880px 폭으로 모은다 */
   wide?: boolean;
 };
 

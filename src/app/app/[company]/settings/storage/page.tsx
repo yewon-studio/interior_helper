@@ -1,4 +1,3 @@
-// src/app/app/[company]/settings/storage/page.tsx (A · TASK-016, REQ-053) — PM-64 저장공간: 사용량 / 1GB, 80% 경고 (NFR-012)
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';
 import { Panel } from '@/features/core/components/summary-blocks';

@@ -190,7 +190,6 @@ describe('changeRequestStatus (REQ-205)', () => {
     const eqs = fake.opsOf('requests').filter((o) => o.op === 'eq');
     expect(eqs).toContainEqual({ op: 'eq', args: ['version', 3] });
     expect(eqs).toContainEqual({ op: 'eq', args: ['status', 'open'] });
-    // C-04: 보관되지 않은 행만 갱신
     expect(fake.opsOf('requests')).toContainEqual({ op: 'is', args: ['archived_at', null] });
   });
 

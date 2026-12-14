@@ -1,4 +1,4 @@
-# render.yaml — Render Blueprint (ADR-003, docs/03_아키텍처_데이터_보안.md)
+# render.yaml — Render Blueprint
 # 소유: 통합 책임자 · 운영 배포는 통합 책임자만.
 # 연결(2026-10-28 확인): Render 는 이 저장소(nasaro-pro/interior-supporter)의 main 에 연결돼 있다
 #   (배포 기록이 GitHub Deployments 에 남음: b400b2e 10/24 · 507960f 10/27).

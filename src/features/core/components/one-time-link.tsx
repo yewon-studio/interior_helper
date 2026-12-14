@@ -1,6 +1,4 @@
 'use client';
-// src/features/core/components/one-time-link.tsx (A · REQ-003·005) — 초대·재설정 링크를 한 번만 보여 주는 대화상자 (02 문서 6.7)
-// 메일 발송 없음 — 복사해 직접 전달. 닫으면 다시 볼 수 없다 (DB 에는 해시만 저장)
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Copy } from 'lucide-react';
@@ -37,7 +35,7 @@ export function OneTimeLinkDialog({
       await navigator.clipboard.writeText(link);
       toast.success(t('common.toast.copied'));
     } catch (e) {
-      void e; // 클립보드 권한 거부 — 사용자가 직접 선택해 복사하도록 안내
+      void e;
       toast.error(t('common.toast.copyFailed'));
     }
   };

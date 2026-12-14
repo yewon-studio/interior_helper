@@ -1,12 +1,9 @@
-// src/features/core/components/customer-preview.tsx (A) — 담당자의 고객 화면 미리보기 진입 버튼 · 미리보기 안내 띠
-// 진입 · 종료는 쿠키를 다루는 라우트 핸들러라 next/link 대신 일반 <a> 로 이동한다 (클라이언트 이동 · prefetch 금지)
 import { useTranslations } from 'next-intl';
 import { Eye, LogOut } from 'lucide-react';
 import { buttonVariants } from '@/shared/ui/button';
 import { routes } from '@/shared/contracts/routes';
 import { cn } from '@/shared/lib/utils';
 
-/** 담당자 프로젝트 헤더의 [고객 화면 미리보기] */
 export function CustomerPreviewButton({
   companySlug,
   projectId,
@@ -27,7 +24,6 @@ export function CustomerPreviewButton({
   );
 }
 
-/** 고객 화면 위쪽 띠 — 미리보기 중 · 읽기 전용 · 끝내기 */
 export function CustomerPreviewBanner({
   projectId,
   isPublic,

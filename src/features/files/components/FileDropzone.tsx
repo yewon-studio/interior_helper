@@ -1,5 +1,4 @@
 'use client';
-// 파일 선택·끌어 놓기 (REQ-060). 규격 문구는 FILE_RULES 에서 만든다.
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { FILE_RULES } from '@/shared/contracts/domain';

@@ -1,4 +1,3 @@
-// src/features/core/server/client-queries.ts (A · TASK-013) — 고객 카드 PM-20/21 (POL-032: 카드 1 : 프로젝트 N)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
@@ -57,7 +56,6 @@ export async function listClients(
   };
 }
 
-/** A-11: 경로의 업체 카드만 (여러 업체 구성원이 A 업체 경로로 B 업체 카드를 열지 못하게) */
 export async function getClient(clientId: string, companyId: string): Promise<ClientItem | null> {
   const supabase = await createServerSupabase();
   const { data } = await supabase
@@ -69,10 +67,6 @@ export async function getClient(clientId: string, companyId: string): Promise<Cl
   return data ? toItem(data) : null;
 }
 
-/**
- * 고객 카드에 연결된 프로젝트 — 유효 연결(archived_at is null)·편집 가능한 것만
- * (A-11: 링크 대상도 현재 편집 권한 범위, TR-06. RLS 는 고객 열람분도 합쳐 보여 준다)
- */
 export async function listClientProjects(
   clientId: string,
   companyId: string,
@@ -113,7 +107,6 @@ export async function listClientProjects(
   }));
 }
 
-/** 연결 가능한 프로젝트 = 편집 가능 + 아직 어떤 카드에도 연결되지 않음 (D03) */
 export async function listLinkableProjects(
   companyId: string,
 ): Promise<{ id: string; name: string }[]> {
@@ -129,7 +122,7 @@ export async function listLinkableProjects(
       .from('client_projects')
       .select('project_id')
       .eq('company_id', companyId)
-      .is('archived_at', null), // DB-08: 해제된 연결은 다시 연결할 수 있다
+      .is('archived_at', null),
     editableProjectIds(companyId),
   ]);
   const linked = new Set((links ?? []).map((l) => l.project_id));

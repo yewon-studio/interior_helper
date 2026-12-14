@@ -1,4 +1,3 @@
-// 담당자의 고객 화면 미리보기 — DB 로 보내는 미리보기 헤더를 언제 붙이는가
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));

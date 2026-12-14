@@ -1,4 +1,3 @@
-// src/app/admin/(console)/companies/[companyId]/page.tsx — ADM-03 업체 상세 (A4 소유자 변경 · A6 저장공간 한도 · CR-PF-20 공개 홈페이지)
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { OwnerChangeForm } from '@/features/admin/components/OwnerChangeForm';

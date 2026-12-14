@@ -1,5 +1,3 @@
-// src/app/app/[company]/projects/(list)/page.tsx (A · TASK-005) — PM-01 프로젝트 목록·검색·상태 필터·요약·생성 Sheet (REQ-010·011)
-// 요약 수치는 목록 위 (목록과 같은 권한 범위) · 카드에 최근 현장 사진 (25번 시안)
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';
@@ -36,7 +34,7 @@ export default async function ProjectsPage({
   const { company } = await params;
   const staff = await requireCompanyStaff(company);
   const sp = await searchParams;
-  const slug = staff.slug; // A-09: 정규 주소명 (URL 대소문자와 무관)
+  const slug = staff.slug;
   const t = await getTranslations();
   const status = (PROJECT_STATUSES as readonly string[]).includes(sp.status ?? '')
     ? (sp.status as ProjectStatus)
@@ -46,11 +44,8 @@ export default async function ProjectsPage({
   const [list, counts, permission, unanswered, thisWeek] = await Promise.all([
     listProjects(staff.companyId, { q: sp.q, status, archived, cursor: sp.cursor }),
     projectStatusCounts(staff.companyId),
-    // D-36: 담당자는 업체관리자가 준 생성 권한이 있을 때만 '생성', 없으면 '권한 요청'
     getCreatePermission(staff.companyId, staff.role, ctx.userId),
-    // D-31: 내 미답변 요청 (같은 권한 범위 — RLS)
     countUnansweredRequests(staff.companyId),
-    // 이번 주 일정 (편집 가능한 프로젝트 · 달력과 같은 주)
     countEventsThisWeek(ctx, staff.companyId),
   ]);
   const covers = await projectCovers(list.items.map((p) => p.id));
@@ -69,7 +64,6 @@ export default async function ProjectsPage({
   return (
     <main data-screen-id="PM-01" className="flex flex-col gap-6">
       <PageHeader
-        // 담당자는 배정된 프로젝트만 보인다 → '내 담당 프로젝트'
         title={staff.role === 'pm' ? t('projects.screen.myAssigned') : t('projects.screen.list')}
         actions={
           <ProjectCreateEntry
@@ -83,7 +77,6 @@ export default async function ProjectsPage({
 
       {counts ? (
         <section aria-label={t('projects.list.summaryTitle')}>
-          {/* 한 줄로 이어진 칸: 이름 왼쪽 · 숫자 오른쪽 (휴대폰은 3칸씩 두 줄) */}
           <ul className="bg-card grid grid-cols-3 overflow-hidden rounded-lg border lg:grid-cols-6">
             {PROJECT_STATUSES.map((s, i) => (
               <li
@@ -113,7 +106,6 @@ export default async function ProjectsPage({
               </li>
             ))}
             <li className="min-w-0 border-l max-lg:border-t">
-              {/* D-31: 답할 요청이 있으면 강조 */}
               <div
                 className={cn(
                   'flex h-full items-baseline justify-between gap-2 px-3 py-3 md:px-4',
@@ -244,7 +236,6 @@ export default async function ProjectsPage({
           />
         )
       ) : (
-        // 카드 격자 (모바일 1열 · sm 2열 · xl 3열) — 위에 최근 현장 사진
         <ul className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
           {list.items.map((p) => {
             const cover = covers.get(p.id);
@@ -257,7 +248,7 @@ export default async function ProjectsPage({
                 >
                   <span className="bg-muted text-muted-foreground grid aspect-[16/9] place-items-center overflow-hidden">
                     {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- /api/files 가 권한 확인 후 서명 주소로 보낸다
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={routes.file(cover)}
                         alt=""

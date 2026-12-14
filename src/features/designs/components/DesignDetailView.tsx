@@ -1,6 +1,3 @@
-// PM-14 / CL-14 도안 상세 (D4) — 같은 컴포넌트 + viewer.as 로 동작 버튼만 다르게 (02 문서 5장)
-// 헤더(제목·상태 배지·주요 동작) → 메타 → 본문(비교) → 사이드(기록·버전)
-// 고객 화면에는 비공개 항목·과거 버전·편집 버튼·내부 행위자·미확정 배지를 그리지 않는다
 import { ItemMemoSection } from '@/features/requests/components/ItemMemoPanel';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Download } from 'lucide-react';
@@ -52,12 +49,10 @@ export async function DesignDetailView({
   const confirmer = viewer.as === 'customer' && viewer.canConfirm;
   const current = design.versions.find((v) => v.versionNo === design.currentVersion) ?? null;
   const currentExt = current?.file ? extOf(current.file.name) : '';
-  // D-20: 브라우저에서 미리 볼 수 없는 원본(CAD·3D·PSD 등)은 비교 이미지를 연결하라고 안내
   const isCad =
     currentExt !== '' && !['.pdf', '.png', '.jpg', '.jpeg', '.webp'].includes(currentExt);
   const versioned = { projectId: viewer.projectId, id: design.id, baseVersion: design.version };
   const ownPreview = candidates.find((c) => c.designId === design.id);
-  // 비교 이미지가 없어도 원본이 이미지(JPG·PNG·WebP)면 그 이미지를 크게 보여 준다
   const originalIsImage = !!current?.file && IMAGE_MIMES.has(current.file.mime);
   const heroFileId = ownPreview?.fileId ?? (originalIsImage ? current!.file!.id : null);
   const hasImage = heroFileId !== null;
@@ -78,7 +73,6 @@ export async function DesignDetailView({
   );
 
   return (
-    // D-32 · CU-05: 옆 메모 (PC 오른쪽 패널 · 모바일 하단 시트) — CR-6
     <ItemMemoSection
       viewer={viewer}
       targetType="designs"
@@ -95,7 +89,6 @@ export async function DesignDetailView({
                 label={design.isPublic ? tc('visibility.public') : tc('visibility.private')}
               />
             ) : null}
-            {/* 미확정 배지는 PM 화면만 (고객에게는 그리지 않는다) */}
             {editor || design.confirmState !== 'none' ? (
               <ConfirmStateBadge
                 state={design.confirmState}
@@ -103,13 +96,11 @@ export async function DesignDetailView({
               />
             ) : null}
             {design.archivedAt ? <ArchivedBadge label={tc('filter.archived')} /> : null}
-            {/* D-26·D-27 공간·대표 */}
             <SpaceBadge label={design.space ? tm(`space.${design.space}`) : t('space.all')} />
             {design.isMain ? <MainBadge label={t('main.badge')} /> : null}
           </div>
           {editor ? (
             <div className="flex flex-wrap gap-2">
-              {/* B-06: 보관된 도안은 읽기 전용 — 수정·공개·새 버전은 복원 후 */}
               {design.archivedAt ? null : (
                 <>
                   <DesignEditButton
@@ -160,7 +151,6 @@ export async function DesignDetailView({
           {editor && !design.isPublic ? (
             <Notice tone="neutral">{tc('state.privateItem')}</Notice>
           ) : null}
-          {/* D-27 대표 도안 점검: 고객 도안 첫 화면에 크게 보일 수 있는지 */}
           {editor && design.isMain && !design.isPublic && !design.archivedAt ? (
             <Notice tone="attention" uiKey="design-main-hidden">
               {t('main.hiddenNotice')}
@@ -179,7 +169,6 @@ export async function DesignDetailView({
           ) : null}
         </header>
 
-        {/* 전체 이미지 — 비교 이미지가 1개뿐이거나 없어도(원본이 이미지) 그대로 크게 보여 준다 */}
         {heroFileId ? (
           <figure className="flex min-w-0 flex-col gap-2" data-ui-key="design-image">
             <a
@@ -189,7 +178,7 @@ export async function DesignDetailView({
               className="bg-muted focus-visible:ring-ring/50 block overflow-hidden rounded-md border outline-none focus-visible:ring-3"
               aria-label={t('image.openFull')}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302)라 next/image 최적화 대상이 아님 */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={routes.file(heroFileId)}
                 alt={design.title}
@@ -225,7 +214,6 @@ export async function DesignDetailView({
                 <dt className="text-muted-foreground">{t('field.original')}</dt>
                 <dd className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="min-w-0 truncate">{current.file.name}</span>
-                  {/* B-T02: 비교 이미지와 무관하게 원본 다운로드 가능 */}
                   <FileDownloadLink
                     fileId={current.file.id}
                     uiKey="design-original-download"
@@ -240,7 +228,6 @@ export async function DesignDetailView({
           </dl>
         </section>
 
-        {/* 고객: 확정권 고객에게만 확정 버튼 (REQ-120) */}
         {confirmer ? (
           <ConfirmButton
             projectId={viewer.projectId}
@@ -300,8 +287,6 @@ export async function DesignDetailView({
               ))}
             </ul>
           )}
-          {/* 비교는 이미지가 2개 이상일 때만 — 1개면 위 '전체 이미지'로 보여 준다.
-              이 도안에 비교 이미지가 없으면 다른 도안끼리의 비교라 헷갈리지 않게 접어 둔다 */}
           {candidates.length < 2 ? (
             <p className="text-muted-foreground text-meta">{t('compare.needTwo')}</p>
           ) : ownPreview ? (
@@ -320,7 +305,6 @@ export async function DesignDetailView({
           )}
         </Section>
 
-        {/* 확정권 고객은 ConfirmButton 이 현재 확정 기록을 보여 준다 (중복 표시 없음) */}
         {confirmer ? null : <ConfirmRecord records={design.confirmations} showHistory={editor} />}
 
         {editor ? (

@@ -1,4 +1,3 @@
-// photos 조회 — 권한은 RLS(row_visible_photos): 편집자 전체 / 시공팀 배정 현장 전체 / 고객 공개분만
 import 'server-only';
 import { logger } from '@/shared/lib/logger';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -59,7 +58,6 @@ export async function listPhotos(
 ): Promise<{ items: PhotoItem[]; hasMore: boolean }> {
   const supabase = await createServerSupabase();
   let query = supabase.from('photos').select(COLUMNS).eq('project_id', projectId);
-  // POL-004 이중 검증: 고객은 공개분만 (RLS 와 같은 조건)
   if (viewer.as === 'customer') query = query.eq('is_public', true);
   query = f.archived ? query.not('archived_at', 'is', null) : query.is('archived_at', null);
   if (f.phase) query = query.eq('phase', f.phase);
@@ -83,11 +81,6 @@ export async function listPhotos(
 
 const UPLOADER_SCAN_LIMIT = 1000;
 
-/**
- * 업로더 필터 선택지 — 이 프로젝트에 내가 볼 수 있는 사진을 올린 사람 (C-02).
- * 목록(listPhotos)과 같은 조건: 고객은 공개분만(POL-004 이중 검증), 보관 탭 여부도 목록과 같게.
- * 최근 1000행만 훑는다 — 잘리면 경고 로그 + truncated=true (선택지가 일부일 수 있음).
- */
 export async function listPhotoUploaders(
   projectId: string,
   viewer: ProjectAccess,
@@ -109,10 +102,6 @@ export async function listPhotoUploaders(
   return { items, truncated };
 }
 
-/**
- * PM-17 · CL-17 · FW-02 — 볼 수 없으면 null.
- * 고객은 공개분만 (POL-004 이중 검증, RLS 와 같은 조건). 보관 여부는 페이지가 판단한다(편집자는 보관본도 본다).
- */
 export async function getPhoto(
   projectId: string,
   photoId: string,
@@ -129,10 +118,6 @@ export async function getPhoto(
   return toItem(row, names);
 }
 
-/**
- * D-34 · CU-07 목록 카드의 댓글 수 — listPhotoComments 와 같은 조건(고객은 자기 대화만, 편집자는 전체).
- * 시공팀은 댓글을 보지 않으므로 빈 결과 (POL-005). 결과: { [photoId]: 개수 }
- */
 export async function countPhotoComments(
   photoIds: string[],
   viewer: ProjectAccess,
@@ -149,7 +134,7 @@ export async function countPhotoComments(
   const { data, error } = await query.limit(5000);
   if (error) {
     logger.warn('photos.comments.count_failed', { dbCode: error.code });
-    return {}; // 개수는 보조 표시 — 실패해도 목록은 보여 준다
+    return {};
   }
   const counts: Record<string, number> = {};
   for (const r of data ?? []) counts[r.photo_id] = (counts[r.photo_id] ?? 0) + 1;
@@ -157,7 +142,6 @@ export async function countPhotoComments(
 }
 
 export interface PhotoCommentThread {
-  /** 대화의 고객 */
   ownerId: string;
   ownerName: string | null;
   comments: {
@@ -165,16 +149,11 @@ export interface PhotoCommentThread {
     body: string;
     authorId: string;
     authorName: string | null;
-    /** 고객 글이면 true, 디자이너 답글이면 false */
     byOwner: boolean;
     createdAt: string;
   }[];
 }
 
-/**
- * D-34 · CU-07 사진 댓글 — 고객별 대화로 묶는다. 고객은 자기 대화만(RLS + 쿼리 이중 검증), 편집자는 전체.
- * 시공팀은 빈 목록.
- */
 export async function listPhotoComments(
   photoId: string,
   viewer: ProjectAccess,

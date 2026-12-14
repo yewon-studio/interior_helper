@@ -1,4 +1,3 @@
-// PM-18 일정 상세 (D4) — 수정 Sheet(?mode=edit)·보관, 관련 항목 링크 (REQ-231, REQ-232)
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -35,7 +34,6 @@ export default async function PmScheduleDetailPage({ params, searchParams }: Pro
   const [period, link, relatedOptions] = await Promise.all([
     getProjectPeriod(project),
     resolveRelatedLink(event, 'app', company),
-    // C-08: 수정 Sheet 가 열렸을 때(?mode=edit)만, 보관 일정은 수정 폼이 없으므로 읽지 않는다
     !event.archived && editing ? loadRelatedChoices(access.companyId) : NO_RELATED_CHOICES,
   ]);
 

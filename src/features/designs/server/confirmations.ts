@@ -1,4 +1,3 @@
-// 확정 기록 조회 (REQ-112 "누가·언제·어느 리비전") — 도안·자재 공용, 호출자 RLS 그대로
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import type { ConfirmTargetType } from '@/features/designs/schema';
@@ -19,7 +18,6 @@ export async function listConfirmations(
   const userIds = [...new Set((data ?? []).map((c) => c.confirmed_by))];
   const names = new Map<string, string>();
   if (userIds.length) {
-    // 이름을 볼 수 없는 프로필(can_see_profile 거부)은 이름 없이 표시한다
     const { data: profiles, error: profileError } = await supabase
       .from('profiles')
       .select('id, display_name')

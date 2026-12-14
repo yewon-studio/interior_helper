@@ -1,4 +1,3 @@
-// P3 UI 표준 · D-8 접근성 — FormField / FormRow 의 aria-invalid · aria-describedby · role=alert, 오류 키 규약
 import { cleanup, renderHook, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';

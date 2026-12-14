@@ -1,4 +1,3 @@
-// src/features/core/server/participant-queries.ts (A · TASK-007·015) — 참여자·초대·구성원 조회
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { todayKst } from '@/shared/lib/dates';
@@ -23,7 +22,6 @@ function participantState(
   return 'active';
 }
 
-/** PM-10 참여자 목록 (RLS: 편집자 = 프로젝트 전체) */
 export async function listParticipants(projectId: string): Promise<ParticipantItem[] | null> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -50,7 +48,6 @@ export async function listParticipants(projectId: string): Promise<ParticipantIt
   }));
 }
 
-/** 대기 중 초대 (프로젝트 또는 업체 구성원 초대) */
 export async function listPendingInvites(
   scope: { projectId: string } | { companyId: string },
 ): Promise<InviteItem[] | null> {
@@ -80,7 +77,6 @@ export async function listPendingInvites(
   }));
 }
 
-/** 업체 구성원 (PM-62, PM 배정 후보) */
 export async function listMembers(companyId: string): Promise<MemberItem[] | null> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -102,7 +98,6 @@ export async function listMembers(companyId: string): Promise<MemberItem[] | nul
   }));
 }
 
-/** D-13·D-17: 업체의 고객·시공팀 계정 — 사람별로 묶어 참여 프로젝트를 보여 준다 (RLS: 편집 가능한 프로젝트만 보임) */
 export interface ExternalAccountItem {
   userId: string;
   displayName: string;
@@ -113,7 +108,6 @@ export interface ExternalAccountItem {
     role: ParticipantRole;
     state: ParticipantItem['state'];
   }[];
-  /** 이 업체에서 아직 유효(회수 안 됨)한 배정이 있는가 */
   hasActive: boolean;
 }
 
@@ -158,7 +152,6 @@ export async function listExternalAccounts(
   return [...byUser.values()];
 }
 
-/** D-13: 업체 설정에서 계정을 만들 때 고를 프로젝트 (보관 제외, 편집 가능한 것만 — RLS) */
 export async function listAssignableProjects(
   companyId: string,
 ): Promise<{ id: string; name: string }[]> {

@@ -1,4 +1,3 @@
-// A-08: 초대 미리보기는 server-only 조회 모듈(공개 Server Action 아님), 로그인 수락은 사용자별 요청 제한
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '@/shared/lib/rate-limit';
 import { createFakeSupabase, type Responder } from './testing/fake-supabase';
@@ -157,7 +156,6 @@ describe('A-08 acceptInvitationAsCurrentUser 요청 제한 invite:user:<userId>'
     expect(before).toBe(10);
     expect(await accept()).toEqual({ ok: false, error: { code: 'RATE_LIMITED' } });
     expect(fake.of('rpc:accept_invitation')).toHaveLength(before);
-    // 형식이 틀린 토큰 대입도 센다 (제한 검사가 형식 검사보다 먼저)
     expect(await accept('bad')).toEqual({ ok: false, error: { code: 'RATE_LIMITED' } });
 
     h.ctx = { userId: 'u2' };

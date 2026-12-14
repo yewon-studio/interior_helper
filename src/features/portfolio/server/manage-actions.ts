@@ -1,5 +1,4 @@
 'use server';
-// 포트폴리오 관리 탭(PM-65) 보조 액션 — 프로젝트 사진 목록(사례 추가 Sheet), 순서 바꾸기
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -12,21 +11,18 @@ export interface ProjectImageOption {
   fileId: string;
   kind: 'photo_original' | 'design_preview' | 'material_image';
   name: string;
-  /** 목록에 보여 줄 작은 그림 (사진은 썸네일 파일, 나머지는 원본) — /api/files 로 연다 */
   previewFileId: string;
   createdAt: string;
 }
 
 const listSchema = z.object({ companyId: z.uuid(), projectId: z.guid() });
 
-/** 사례 추가: 고른 프로젝트의 이미지(현장 사진·도안 이미지·자재 이미지) — 원본 권한 그대로(RLS) */
 export async function listProjectImages(raw: unknown): Promise<ActionResult<ProjectImageOption[]>> {
   const parsed = parseInput(listSchema, raw);
   if (!parsed.ok) return parsed.result;
   const v = parsed.data;
   const auth = await requirePortfolioLevel(v.companyId, 'works');
   if (!auth.ok) return auth.error;
-  // '사례 올리기' 단계는 자기 담당 프로젝트 사진만
   if (auth.a.level === 'works' && !auth.a.myProjectIds.has(v.projectId)) return fail('FORBIDDEN');
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -74,12 +70,11 @@ const reorderSchema = z.object({
     .max(200),
 });
 
-/** 순서 바꾸기 — 바뀐 사례만 저장(낙관적 잠금). 하나라도 충돌하면 VERSION_CONFLICT → 화면이 최신을 다시 불러옴 */
 export async function reorderWorks(raw: unknown): Promise<ActionResult<void>> {
   const parsed = parseInput(reorderSchema, raw);
   if (!parsed.ok) return parsed.result;
   const v = parsed.data;
-  const auth = await requirePortfolioLevel(v.companyId, 'full'); // 순서 = 공개 페이지 순서 → 전체 관리만
+  const auth = await requirePortfolioLevel(v.companyId, 'full');
   if (!auth.ok) return auth.error;
   const supabase = await createServerSupabase();
   const { data: current } = await supabase
@@ -138,7 +133,6 @@ export interface EditWork {
 
 const editRefSchema = z.object({ companyId: z.uuid(), workId: z.guid() });
 
-/** 수정 화면: 사례 한 건 + 사진 (보관 안 된 것). 읽기는 직원 권한(RLS), 쓰기는 각 액션이 다시 확인 */
 export async function loadWorkForEdit(raw: unknown): Promise<ActionResult<EditWork>> {
   const parsed = parseInput(editRefSchema, raw);
   if (!parsed.ok) return parsed.result;

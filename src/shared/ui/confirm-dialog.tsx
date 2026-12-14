@@ -1,6 +1,4 @@
 'use client';
-// src/shared/ui/confirm-dialog.tsx (A) — 위험 동작(보관·회수·폐기·확정) 확인 대화상자 (02 문서 5장 폼 규칙)
-// 실행 방식 두 가지: ① bind 된 Server Action(action) ② 콜백(onConfirm). 트리거형(비제어)·제어형 모두 지원
 import { useState, useTransition, type ComponentProps, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -25,13 +23,10 @@ type ButtonSize = ComponentProps<typeof Button>['size'];
 export type ConfirmDialogProps = {
   title: string;
   body: ReactNode;
-  /** 본문 아래 추가 내용 (확정 대상 요약 등) */
   children?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
-  /** 트리거 `uiKey`, 패널 `${uiKey}-dialog`(트리거 없으면 `uiKey`), 확인 `${uiKey}-confirm`, 취소 `${uiKey}-cancel` */
   uiKey: string;
-  /** 위험 동작 강조 (기본 true) */
   destructive?: boolean;
   trigger?: ReactNode;
   triggerVariant?: ButtonVariant;
@@ -39,15 +34,11 @@ export type ConfirmDialogProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** ① bind 된 Server Action — 성공 시 닫기·toast·router.refresh() */
   action?: () => Promise<ActionResult<unknown>>;
   successMessage?: string;
   onSuccess?: (data: unknown) => void;
-  /** 주면 기본 오류 toast 대신 호출 */
   onError?: (error: AppError) => void;
-  /** ② 콜백 — Promise 를 돌려주면 끝날 때까지 실행 중 표시 */
   onConfirm?: () => void | Promise<unknown>;
-  /** 바깥에서 관리하는 실행 중 상태 */
   pending?: boolean;
 };
 

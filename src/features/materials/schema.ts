@@ -1,8 +1,6 @@
-// 자재 입력 스키마 — 길이·범위는 DB CHECK 와 동일 (materials 테이블). 메시지 규약: errors.field.<key>[:값]
 import { z } from 'zod';
 import { MATERIAL_SPACES } from '@/shared/contracts/domain';
 
-/** 소수 둘째 자리까지 (numeric(12,2)) */
 const twoDecimals = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
 
 export const materialFieldsSchema = z.object({
@@ -17,7 +15,6 @@ export const materialFieldsSchema = z.object({
     .refine(twoDecimals, 'decimal2')
     .nullable(),
   unit: z.string().trim().max(20, 'tooLong:20'),
-  /** B-14: 메시지 없는 검증기는 원시 키가 화면에 보인다 → 규약 키 부여 */
   imageFileId: z.uuid('invalid').nullable(),
   locationNote: z.string().trim().max(200, 'tooLong:200'),
   description: z.string().trim().max(2000, 'tooLong:2000'),
@@ -26,7 +23,6 @@ export type MaterialFields = z.infer<typeof materialFieldsSchema>;
 
 export const materialCreateSchema = materialFieldsSchema.extend({
   projectId: z.uuid(),
-  /** POL-038: 폼을 열 때 만든 id */
   id: z.uuid(),
   isPublic: z.boolean(),
 });
@@ -53,7 +49,6 @@ export const materialArchiveSchema = z.object({
   archived: z.boolean(),
 });
 
-/** POL-012 핵심 필드 — 바꾸면 revision+1, 확정이면 재확인 필요 (DB 트리거와 같은 목록) */
 export const MATERIAL_CORE_FIELDS = [
   'name',
   'category',
@@ -68,7 +63,6 @@ export function coreFieldsChanged(before: MaterialFields, after: MaterialFields)
   return MATERIAL_CORE_FIELDS.some((k) => (before[k] ?? null) !== (after[k] ?? null));
 }
 
-/** 목록 필터 (카테고리·공간·검색어 독립 결합, REQ-110) */
 export interface MaterialFilter {
   category?: string;
   space?: (typeof MATERIAL_SPACES)[number];
@@ -88,25 +82,16 @@ export function parseMaterialFilter(
   };
 }
 
-/** 검색어 정리 — 앞뒤 공백 제거·연속 공백 1칸. 구문 문자는 지우지 않는다 (B-11: "2.5T"·"600*600" 검색) */
 export function normalizeSearch(q: string): string {
   return q.replace(/\s+/g, ' ').trim();
 }
 
-/**
- * B-11: PostgREST or() 안의 ilike 값 — 큰따옴표 값 문법으로 감싸 `,` `(` `)` `.` `:` 가 구문이 되지 않게 한다.
- * 1) LIKE 와일드카드 `\` `%` `_` 를 `\` 로 이스케이프 (글자 그대로 찾기)
- * 2) 큰따옴표 값 안의 `\` `"` 를 `\` 로 이스케이프
- * 양끝 `*` 는 PostgREST 가 `%` 로 바꾸는 포함 검색. 검색어 안의 `*` 도 PostgREST 가 `%` 로 바꾸므로
- * "600*600" 은 그 글자를 포함한 행을 찾는다(더 넓게 일치할 수는 있어도 빠뜨리지 않는다).
- */
 export function ilikeValue(term: string): string {
   const like = term.replace(/[\\%_]/g, (c) => `\\${c}`);
   const quoted = like.replace(/[\\"]/g, (c) => `\\${c}`);
   return `"*${quoted}*"`;
 }
 
-/** 이름·사양 포함 검색 or() 필터 문자열 (빈 검색어면 null) */
 export function materialSearchFilter(q: string | undefined): string | null {
   const term = q ? normalizeSearch(q) : '';
   if (!term) return null;

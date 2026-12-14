@@ -1,6 +1,4 @@
 'use client';
-// D-32 · D-33 메모 입력 — 고객: 이 항목에 새 메모 (제목 없음) · 편집자: 메모에 답변
-// 추가 전용 (원문 수정 · 삭제 없음, POL-019). 실패해도 입력은 남긴다
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

@@ -1,8 +1,5 @@
-// src/features/admin/schema.ts — 사이트 관리 입력 검증. 범위는 마이그레이션 CHECK 와 같다 (20261026000100_a_site_admin.sql)
-// 메시지는 errors.json 의 field.* 키
 import { z } from 'zod';
 
-/** 사이트 설정 화면 값의 범위 (화면은 MB·GB 단위) */
 export const SETTINGS_RANGE = {
   photoMaxMb: { min: 1, max: 100 },
   photoBatchMax: { min: 1, max: 100 },
@@ -16,7 +13,6 @@ const numberIn = (min: number, max: number, int = false) => {
   return n.min(min, { message: 'field.invalid' }).max(max, { message: 'field.invalid' });
 };
 
-/** 빈 값 = null (한도 없음 / 사이트 기본값) */
 const optionalGb = z
   .union([z.string(), z.number(), z.null()])
   .transform((v) => (v === null || v === '' ? null : Number(v)))
@@ -53,7 +49,6 @@ export const purgeFilesSchema = z.object({
   fileIds: z.array(z.uuid()).min(1).max(200),
 });
 
-/** 목록 검색어 (URL ?q=) */
 export const searchSchema = z
   .string()
   .trim()

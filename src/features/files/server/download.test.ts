@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-01 / TC-903: 파일 다운로드 라우트 — 존재 비노출 404 + no-store, 60초 서명 URL 302
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 
@@ -9,7 +8,6 @@ vi.mock('@/shared/lib/logger', () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
   newRef: () => 'ref1234567',
 }));
-// 비로그인 시 307 리다이렉트를 만드는 getAccessContext 는 더 이상 쓰지 않는다 — 불리면 실패
 vi.mock('@/features/core', () => ({
   getAccessContext: vi.fn(() => {
     throw new Error('getAccessContext must not be used by the download route');
@@ -65,7 +63,7 @@ describe('respondWithFile (B-01, TC-903)', () => {
     const { user } = setup({ user: null, file: readyRow });
     const valid = await respondWithFile(fileId, false);
     expect404NoStore(valid);
-    expect(user.calls).toHaveLength(0); // files 조회도 하지 않는다
+    expect(user.calls).toHaveLength(0);
     const invalid = await respondWithFile('zzz', false);
     expect(invalid.status).toBe(valid.status);
   });

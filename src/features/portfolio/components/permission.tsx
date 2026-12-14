@@ -1,7 +1,4 @@
 'use client';
-// 포트폴리오 권한 (프로젝트 생성 권한 create-permission.tsx 와 같은 방식)
-//  - 업체관리자: 구성원 표에서 담당자별 단계 고르기(없음 / 사례 올리기 / 전체 관리), 대기 요청 승인·거절
-//  - 담당자: 포트폴리오 탭에서 권한 요청 (지금보다 높은 단계만)
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -17,7 +14,6 @@ import {
   setPortfolioAccess,
 } from '../server/permission-actions';
 
-/** 업체관리자: 담당자 한 명의 포트폴리오 단계 */
 export function PortfolioAccessSelect({
   companyId,
   memberId,
@@ -44,7 +40,7 @@ export function PortfolioAccessSelect({
     start(async () => {
       const res = await setPortfolioAccess({ companyId, memberId, level: next });
       if (!res.ok) {
-        toast.error(errorText(res.error)); // 실패 → 서버 값 그대로
+        toast.error(errorText(res.error));
         return;
       }
       setValue(next);
@@ -52,7 +48,6 @@ export function PortfolioAccessSelect({
       router.refresh();
     });
   };
-  // 2026-11 구성원 표 개선: 드롭다운 대신 3칸 버튼 묶음 (고른 칸 = 흰 바탕 + ✓). 방향키로 옮겨 다닐 수 있는 라디오 묶음
   return (
     <div
       role="radiogroup"
@@ -107,7 +102,6 @@ export function PortfolioAccessSelect({
   );
 }
 
-/** 업체관리자: 대기 요청 승인·거절 */
 export function PortfolioRequestDecision({
   companyId,
   requestId,
@@ -158,7 +152,6 @@ export function PortfolioRequestDecision({
   );
 }
 
-/** 담당자: 권한 요청 (포트폴리오 탭 위쪽) */
 export function PortfolioAccessRequest({
   companyId,
   level,

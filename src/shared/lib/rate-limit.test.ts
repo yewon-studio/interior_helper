@@ -1,4 +1,3 @@
-// TC-911 로그인·가입 요청 제한 (SEC-017) · A-02 XFF 오른쪽 기준·차단 버킷 축출 보호
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   MAX_KEYS,
@@ -43,7 +42,6 @@ describe('A-02 차단 버킷 축출 보호', () => {
     expect(hitRateLimit('login:email:victim', 5, 60_000, 1).ok).toBe(false);
     for (let i = 1; i < MAX_KEYS + 1; i++) hitRateLimit(`junk:${i}`, 5, 60_000, 2);
     expect(rateLimitKeyCount()).toBeLessThanOrEqual(MAX_KEYS);
-    // 차단 유지
     expect(hitRateLimit('login:email:victim', 5, 60_000, 3).ok).toBe(false);
   });
 

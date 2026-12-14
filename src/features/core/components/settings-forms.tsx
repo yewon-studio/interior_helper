@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/settings-forms.tsx (A · TASK-015·016) — 업체 정보·로고·템플릿(고객 홈 전체, CR-A-10)·구성원 초대·재설정 링크
 import { useActionState, useRef, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -49,7 +48,6 @@ import { OneTimeLinkDialog } from './one-time-link';
 
 type V = ActionResult<{ version: number }> | null;
 
-/** 저장 후 토스트·새로고침 (실패 시 입력 보존) */
 function useSaved(fn: (prev: V, form: FormData) => Promise<NonNullable<V>>) {
   const t = useTranslations('common');
   const router = useRouter();
@@ -107,10 +105,6 @@ export function CompanyInfoForm({
   );
 }
 
-/**
- * 업체 이미지(company_logo kind, 1MB) 업로드 — 서명 URL → finalize. 성공 시 fileId.
- * 로고와 고객 홈 배경(CR-A-10)이 같이 쓴다. 업로드는 B 의 FilesApi 시그니처로만 (헌법 4.1 ④)
- */
 function useCompanyImageUpload(companyId: string) {
   const t = useTranslations();
   const [pending, start] = useTransition();
@@ -140,7 +134,6 @@ function useCompanyImageUpload(companyId: string) {
   return { upload, pending, rule };
 }
 
-/** 로고(1MB) — 업로드는 B 의 FilesApi(개발 중 STUB) 시그니처로만 (헌법 4.1 ④) */
 export function LogoUploader({
   companyId,
   version,
@@ -168,7 +161,7 @@ export function LogoUploader({
     <div className="flex flex-wrap items-center gap-4">
       <div className="bg-muted grid size-16 place-items-center overflow-hidden rounded-md border">
         {logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- /api/files 302 서명 URL (next/image 최적화 대상 아님)
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={logoUrl} alt={t('settings.field.logo')} className="size-full object-contain" />
         ) : (
           <span className="text-muted-foreground text-meta">{t('settings.company.noLogo')}</span>
@@ -205,10 +198,6 @@ export function LogoUploader({
   );
 }
 
-/**
- * REQ-052 기본 템플릿 — 신규 프로젝트 고객 화면 기본값 (CR-A-10)
- * 페이지 분위기(바탕색) + 페이지(탭)별 이미지 + 홈 안내문·색상 테마·4영역, 페이지별 미리보기
- */
 export function TemplateForm({
   companyId,
   version,
@@ -272,7 +261,6 @@ export function TemplateForm({
         action={
           <Button
             onClick={() => {
-              // 입력은 그대로 두고 최신 version 만 다시 받는다 (HomeEditor A-06 과 같은 방식)
               setError(null);
               router.refresh();
             }}
@@ -336,7 +324,7 @@ export function TemplateForm({
                     data-ui-key="template-page-preview"
                   >
                     {fileId ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- /api/files 302 서명 URL (next/image 최적화 대상 아님)
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={routes.file(fileId)} alt="" className="size-full object-cover" />
                     ) : (
                       <ImageOff aria-hidden className="text-muted-foreground size-4" />
@@ -482,7 +470,6 @@ export function TemplateForm({
 const EMPTY_BLOCK = { items: [], failed: false };
 const PREVIEW_BLOCKS = { recent: EMPTY_BLOCK, schedule: EMPTY_BLOCK, documents: EMPTY_BLOCK };
 
-/** REQ-051 구성원 초대 (PM: owner/manager, 관리자: owner) — 링크 1회 표시 */
 export function MemberInviteSheet({
   companyId,
   canInviteManager,
@@ -554,7 +541,6 @@ export function MemberInviteSheet({
   );
 }
 
-/** owner: manager 지정·해제 — 제어형 값, 바꾸기 전 확인, 실패하면 원래 값으로 되돌린다 (A-12) */
 export function MemberRoleSelect({
   companyId,
   memberId,
@@ -566,7 +552,6 @@ export function MemberRoleSelect({
   memberId: string;
   version: number;
   role: 'manager' | 'pm';
-  /** 확인 대화상자에 보일 구성원 이름 */
   name?: string;
 }) {
   const t = useTranslations();
@@ -575,7 +560,6 @@ export function MemberRoleSelect({
   const [value, setValue] = useState<'manager' | 'pm'>(role);
   const [asked, setAsked] = useState<'manager' | 'pm' | null>(null);
   const [busy, setBusy] = useState(false);
-  // 서버 값이 바뀌면(새로고침) 화면 값도 맞춘다
   const [synced, setSynced] = useState(role);
   if (synced !== role) {
     setSynced(role);
@@ -584,7 +568,6 @@ export function MemberRoleSelect({
   const label = (r: 'manager' | 'pm') => t(`settings.memberRole.${r}`);
   return (
     <>
-      {/* 표 안에서는 테두리 없는 글자형 (2026-11 구성원 표 개선): 'PM ⌄' + 마우스 올리면 연한 바탕 */}
       <GhostSelectWrap>
         <NativeSelect
           aria-label={name ? `${t('settings.field.role')} · ${name}` : t('settings.field.role')}
@@ -605,7 +588,7 @@ export function MemberRoleSelect({
       <ConfirmDialog
         open={asked !== null}
         onOpenChange={(open) => {
-          if (!open && !busy) setAsked(null); // 취소 → 원래 값 유지
+          if (!open && !busy) setAsked(null);
         }}
         destructive={false}
         uiKey="member-role-change"
@@ -630,7 +613,7 @@ export function MemberRoleSelect({
             setValue(next);
             toast.success(t('settings.toast.roleChanged'));
           } else {
-            setValue(role); // 실패 → 서버 값으로 되돌림
+            setValue(role);
             toast.error(errorText(res.error));
           }
           setBusy(false);
@@ -642,7 +625,6 @@ export function MemberRoleSelect({
   );
 }
 
-/** 표 안의 드롭다운 — 테두리 없이 글자 + 얇은 화살표 (구성원 표). 화살표는 select 위에 겹쳐 그린다 */
 export const GHOST_SELECT =
   'hover:bg-muted focus-visible:bg-muted h-9 w-auto min-w-0 cursor-pointer appearance-none rounded-md border-0 bg-transparent pr-7 pl-2 text-sm font-medium';
 
@@ -658,7 +640,6 @@ export function GhostSelectWrap({ children }: { children: ReactNode }) {
   );
 }
 
-/** REQ-005 재설정 링크 (owner/manager → 자기 업체 사용자, 소유자 제외) */
 export function ResetLinkButton({
   companyId,
   targetUserId,
@@ -700,10 +681,6 @@ export function ResetLinkButton({
   );
 }
 
-/**
- * 구성원 줄의 ⋯ 메뉴 (2026-11 구성원 표 개선) — 재설정 링크 만들기 · 구성원에서 제거를 한 버튼으로.
- * 고른 뒤의 동작은 예전과 같다: 재설정 링크는 1회용 링크 대화상자, 제거는 확인 대화상자 (removeAction 은 페이지가 묶어 준 서버 액션)
- */
 export function MemberActionsMenu({
   companyId,
   targetUserId,
@@ -713,7 +690,6 @@ export function MemberActionsMenu({
   companyId: string;
   targetUserId: string;
   name: string;
-  /** 없으면 제거 항목을 그리지 않는다 (소유자만 제거 가능) */
   removeAction?: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations();

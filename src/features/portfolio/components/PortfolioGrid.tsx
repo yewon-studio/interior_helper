@@ -1,13 +1,4 @@
 'use client';
-// 공개 포트폴리오 '시공 사례' (PUB-10) — 업체가 관리 탭에서 고른 배열로 그린다
-//  gallery  (C): 4:5 세로 사진 격자 (휴대폰 2열 · PC 3열) + 공간 필터(업체가 켜고 끔)
-//  carousel (D): 본문 폭 안에서 옆으로 넘김 (PC 3장/4장 + 다음 카드 살짝) · 화살표 · 진행 막대 · "01 / 06"
-//  list     (E): 넓은 사진 한 장씩 세로로 (PC 3:2 · 휴대폰 4:3) + 아래에 이름, 그 밑에 평형|기간
-// 휴대폰 따로: 업체가 휴대폰 배열을 PC와 다르게 고르면 둘 다 그리고 화면 폭(md)으로 하나만 보인다
-//   (숨은 쪽 사진은 loading=lazy 라 받지 않음) · 휴대폰 갤러리 칸 수 1/2
-// 여백: '여백 개선안' 기준 — 섹션 위아래 PC 160/180 · 휴대폰 96/110 (main gap 포함), 제목 아래 72/44
-// 카드: 사진 + 사례 이름 + "⌂ 45 PY | ◷ 7 Weeks" 한 줄 (값이 없으면 그 칸을 뺀다). 자세한 정보는 사례 상세에서
-// 맨 위 사진 슬라이드(PortfolioSlideshow)는 페이지가 따로 그린다
 import {
   createContext,
   useCallback,
@@ -38,9 +29,7 @@ import type { PortfolioSpace } from '../schema';
 import { portfolioRoutes, publicImageUrl } from '../routes';
 import { DraftBadge } from './PortfolioPreviewBanner';
 
-/** 업체가 고친 작은 문구 (SELECTED WORKS · 시공 사례) — 배열 컴포넌트마다 넘기지 않고 제목에서 읽는다 */
 const LabelsCtx = createContext<PageLabels | undefined>(undefined);
-/** 관리자 미리보기에서 사례가 하나도 없을 때 깔아 두는 견본 칸 — 누를 수 없고 사진 대신 '사진 자리'를 그린다 */
 const SampleCtx = createContext(false);
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -57,7 +46,6 @@ function WorkCard({
   href: string;
   badge?: ReactNode;
   className?: string;
-  /** E 목록형: 넓은 사진 + 이름과 평형|기간을 한 줄 양 끝에 */
   wide?: boolean;
 }) {
   const t = useTranslations('portfolio');
@@ -71,7 +59,7 @@ function WorkCard({
         )}
       >
         {w.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소. next/image 원격 도메인 설정은 쓰지 않는다
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={publicImageUrl(wide ? w.cover.path : w.cover.thumbPath)}
             alt=""
@@ -147,7 +135,6 @@ function WorkCard({
   );
 }
 
-/** 견본 칸 배지 — 비공개 배지와 같은 모양 */
 function SampleBadge() {
   const t = useTranslations('portfolio');
   return (
@@ -157,7 +144,6 @@ function SampleBadge() {
   );
 }
 
-/** "⌂ 45 PY | ◷ 7 Weeks" — 값이 없는 칸은 빼고, 둘 다 없으면 줄 자체를 안 그린다 */
 function Spec({ w, className }: { w: PublicWorkCard; className?: string }) {
   const t = useTranslations('portfolio.public.spec');
   const items = [
@@ -179,9 +165,6 @@ function Spec({ w, className }: { w: PublicWorkCard; className?: string }) {
       : null,
   ].filter((x): x is NonNullable<typeof x> => x !== null);
   if (!items.length) return null;
-  // 칸이 좁아 두 줄이 되면 아랫줄도 윗줄과 같은 왼쪽에서 시작하고, 줄 맨 앞의 구분선은 보이지 않게 한다.
-  // 방법: 칸마다 앞에 구분선(::before)을 두고, 안쪽 줄을 구분선 폭만큼 왼쪽으로 당긴 뒤 바깥에서 잘라낸다.
-  //       → 각 줄의 첫 칸 구분선은 잘린 영역에 들어가 안 보이고, 줄 사이의 구분선만 보인다. 단어 중간 끊김 없음.
   return (
     <p
       className={cn(
@@ -225,20 +208,14 @@ export function PortfolioGrid({
 }: {
   slug: string;
   works: PublicWorkCard[];
-  /** 관리자 미리보기: 카드 링크를 미리보기 주소로 (서버 → 클라이언트라 함수 대신 표시만 받는다) */
   preview?: boolean;
-  /** 미리보기에서 '비공개' 배지를 붙일 사례 */
   draftIds?: string[];
   layout?: WorksLayout;
   galleryFilter?: boolean;
   carouselPer?: 3 | 4;
-  /** 휴대폰 배열 (null = PC와 같게) */
   mobileLayout?: WorksLayout | null;
-  /** 휴대폰 갤러리 칸 수 */
   mobileCols?: 1 | 2;
-  /** 업체가 고친 문구 (company.labels) */
   labels?: PageLabels;
-  /** 관리자 미리보기 전용 견본 칸 (사례가 없을 때). 공개 페이지에서는 쓰지 않는다 */
   sample?: boolean;
 }) {
   return (
@@ -365,7 +342,6 @@ function Heading({ action, sfx = '' }: { action?: ReactNode; sfx?: string }) {
   );
 }
 
-/* ── C 갤러리 + 공간 필터 ─────────────────────────────────────── */
 function Gallery({
   works,
   href,
@@ -385,7 +361,7 @@ function Gallery({
   const tm = useTranslations('materials');
   const [space, setSpace] = useState<PortfolioSpace | null>(null);
   const counts = spaceCounts(works);
-  const showFilter = filter && counts.length > 1; // 공간이 하나뿐이면 필터가 의미 없다
+  const showFilter = filter && counts.length > 1;
   const shown = filterBySpace(works, showFilter ? space : null);
   return (
     <section
@@ -443,7 +419,6 @@ function Gallery({
   );
 }
 
-/* ── E 목록형 (넓은 사진 한 장씩) ─────────────────────────────── */
 function List({
   works,
   href,
@@ -473,7 +448,6 @@ function List({
   );
 }
 
-/* ── D 가로 넘김 (본문 폭 안에서) ───────────────────────────────── */
 function Carousel({
   works,
   href,
@@ -570,10 +544,8 @@ function Carousel({
           onKeyDown={onKey}
           aria-label={t('public.carouselLabel')}
           className={cn(
-            // relative: 카드 속 화면 읽기 글자(sr-only, absolute)가 넘김 줄 밖 페이지를 가로로 늘리지 않게 이 줄 안에 가둔다
             'focus-visible:ring-ring/50 relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain rounded-sm outline-none focus-visible:ring-3 md:gap-10',
             '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-            // 한 화면 장수 + 다음 카드 살짝 (휴대폰 1.2장 · PC 3.25 / 4.25장)
             '[&>li]:shrink-0 [&>li]:basis-[calc((100%-1rem*0.2)/1.2)]',
             per === 4
               ? 'md:[&>li]:basis-[calc((100%-2.5rem*3.25)/4.25)]'

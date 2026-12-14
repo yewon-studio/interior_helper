@@ -1,4 +1,3 @@
-// PM-06 요청 목록 (D3) — REQ-200. 프로젝트 헤더(h1) 아래 탭 본문이므로 구획 제목은 h2
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

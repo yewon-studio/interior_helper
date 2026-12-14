@@ -1,4 +1,3 @@
-// PM-65 미리보기(화면 상태) — 직원만. 공개 꺼짐·비공개 사례도 공개 화면과 같은 모양으로 확인한다
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { requireCompanyStaff } from '@/features/core';

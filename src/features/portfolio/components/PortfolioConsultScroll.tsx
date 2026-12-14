@@ -1,6 +1,4 @@
 'use client';
-// 공개 페이지 머리 '상담 신청' (2026-11) — 누르면 바닥 칸의 연락처(CONTACT · FOLLOW US)로 부드럽게 내려가고, 연락처 칸을 잠깐 강조한다
-// 휴대폰은 아래 고정 상담 버튼이 있어서 이 버튼은 PC(768px 이상)에서만 보인다. 움직임 줄이기 설정이면 바로 이동
 import { MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { CONTACT_ANCHOR } from '../lib/anchors';

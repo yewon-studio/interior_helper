@@ -1,5 +1,4 @@
 'use client';
-// 업로드 목록 — 순서대로 올리고, 실패한 파일만 다시 시도 (REQ-061, NFR-008, INT-06)
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { FinalizedFile } from '@/shared/contracts/integration';
@@ -20,7 +19,6 @@ interface Item {
 export type UploadedFile = FinalizedFile & {
   status: 'ready';
   name: string;
-  /** D-21: 브라우저에서 고른 원본 파일 (같은 이미지를 비교 이미지로도 올릴 때 사용) */
   source?: File;
 };
 
@@ -49,7 +47,6 @@ export function UploadQueue({
 
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
 
-  // 업로드 중 페이지 이탈 경고
   useEffect(() => {
     if (!busy) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -147,7 +144,6 @@ export function UploadQueue({
                 className="bg-card flex min-w-0 flex-wrap items-center gap-2 rounded-md border px-2 py-1"
               >
                 <span className="min-w-0 flex-1 truncate">{item.file.name}</span>
-                {/* 파일 상태 3톤 (02 문서 7.2): 확인 중 info · 사용 가능 positive · 거절 critical */}
                 <StatusBadge
                   status={
                     item.phase === 'done'

@@ -1,4 +1,3 @@
-// PM-22 자재 수정 전용 페이지 (수정1차) — 시트 대신 화면 가득. 등록은 기존 시트(PM-05) 그대로.
 import { requireEditorIn } from '@/features/designs/server/access';
 import { getMaterial, listMaterialCategories } from '@/features/materials/server/queries';
 import { MaterialEditForm } from '@/features/materials/components/MaterialEditForm';

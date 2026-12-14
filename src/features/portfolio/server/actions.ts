@@ -1,6 +1,4 @@
 'use server';
-// 포트폴리오 관리 (PM-65 제안) — 쓰기는 권한 단계대로 (lib/access.ts · RLS private.portfolio_can_edit_work)
-// 공개 순서: 사례 만들기 → 사진 고르기(공개용 사본) → 고객 동의 기록 → 공개
 import { revalidatePath } from 'next/cache';
 import type { TablesUpdate } from '@/shared/contracts/database.types';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -21,10 +19,6 @@ import { portfolioRoutes } from '../routes';
 import { createPublicCopy, createPublicLogoCopy, removePublicObjects } from './public-copy';
 import { requirePortfolioLevel } from './access';
 
-/**
- * 단계 확인 — full: 대표·관리자·'전체 관리' 담당자 / works: '사례 올리기' 담당자 (자기 담당 프로젝트의 초안만, RLS·트리거가 다시 막음)
- * 반환 모양은 예전 managerOf 와 같다 (auth.m.slug)
- */
 async function managerOf(companyId: string, need: 'works' | 'full' = 'full') {
   const r = await requirePortfolioLevel(companyId, need);
   if (!r.ok) return r;
@@ -37,20 +31,16 @@ function refresh(slug: string, workId?: string) {
   if (workId) revalidatePath(portfolioRoutes.work(slug, workId));
 }
 
-// ── 사례 ──────────────────────────────────────────────────────────────
-
 export async function createWork(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = parseInput(createWorkSchema, raw);
   if (!parsed.ok) return parsed.result;
   const v = parsed.data;
   const auth = await managerOf(v.companyId, 'works');
   if (!auth.ok) return auth.error;
-  // '사례 올리기' 단계는 자기 담당 프로젝트에서만 (RLS 가 다시 막음)
   if (auth.a.level === 'works' && (!v.projectId || !auth.a.myProjectIds.has(v.projectId))) {
     return fail('VALIDATION_FAILED', { fieldErrors: { projectId: ['field.portfolioOwnProject'] } });
   }
   const supabase = await createServerSupabase();
-  // 1) 공사 기간을 비웠으면 원본 프로젝트 기간(시작~끝)으로 채운다
   let durationWeeks = v.durationWeeks;
   if (durationWeeks === null && v.projectId) {
     const { data: project } = await supabase
@@ -84,7 +74,6 @@ export async function updateWork(raw: unknown): Promise<ActionResult<{ version: 
   const v = parsed.data;
   const auth = await managerOf(v.companyId, 'works');
   if (!auth.ok) return auth.error;
-  // 대표 지정·순서는 전체 관리만 (트리거 check_level 이 다시 막음)
   if (auth.a.level !== 'full' && (v.isFeatured !== undefined || v.sortOrder !== undefined))
     return fail('FORBIDDEN');
   const patch: TablesUpdate<'portfolio_works'> = {};
@@ -99,7 +88,6 @@ export async function updateWork(raw: unknown): Promise<ActionResult<{ version: 
   if (v.coverImageId !== undefined) patch.cover_image_id = v.coverImageId;
   if (v.sortOrder !== undefined) patch.sort_order = v.sortOrder;
   const supabase = await createServerSupabase();
-  // 4) 대표 사례는 업체가 정한 수까지 — 넘으면 어느 칸이 문제인지 알려 준다 (DB 트리거 featured_limit 가 다시 막음)
   if (v.isFeatured) {
     const { data: settings } = await supabase
       .from('company_portfolios')
@@ -132,7 +120,6 @@ export async function updateWork(raw: unknown): Promise<ActionResult<{ version: 
   return ok({ version: data.version });
 }
 
-/** 공개·비공개 — 공개하려면 대표 사진이 있어야 한다 (고객 동의 기록은 수정1차에서 없앴다) */
 export async function setWorkStatus(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = parseInput(workStatusSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -165,13 +152,10 @@ export async function setWorkStatus(raw: unknown): Promise<ActionResult<{ versio
   return ok({ version: data.version });
 }
 
-// ── 사진 (공개용 사본) ─────────────────────────────────────────────────
-
 export type AddImageOutcome =
   | { sourceFileId: string; ok: true; imageId: string }
   | { sourceFileId: string; ok: false; code: string };
 
-/** 여러 장을 한 번에 — 성공분은 남기고 실패분만 돌려준다 (업로드 큐와 같은 규칙) */
 export async function addPortfolioImages(
   raw: unknown,
 ): Promise<ActionResult<{ results: AddImageOutcome[] }>> {
@@ -181,7 +165,6 @@ export async function addPortfolioImages(
   const auth = await managerOf(v.companyId, 'works');
   if (!auth.ok) return auth.error;
   const results: AddImageOutcome[] = [];
-  // 512MB 서버 메모리를 고려해 한 장씩 처리
   for (const item of v.items) {
     const r = await createPublicCopy({ companyId: v.companyId, workId: v.workId, ...item });
     results.push(
@@ -211,7 +194,6 @@ export async function archivePortfolioImage(raw: unknown): Promise<ActionResult<
     .maybeSingle();
   if (error) return dbFail('portfolio.image.archive_failed', error, { objectId: v.imageId });
   if (!data) return fail('VERSION_CONFLICT');
-  // 대표 사진이었다면 대표를 비운다 (공개 중인 사례는 공개 RPC 가 보관된 대표를 내보내지 않음)
   await supabase
     .from('portfolio_works')
     .update({ cover_image_id: null })
@@ -222,10 +204,6 @@ export async function archivePortfolioImage(raw: unknown): Promise<ActionResult<
   return ok(undefined);
 }
 
-/**
- * 사진 하나 고치기 — 공간·공간 이름·설명·역할. 비포/애프터는 사례마다 한 장이라
- * 새로 정하면 같은 역할의 다른 사진을 먼저 '일반'으로 돌린다 (DB 유니크 인덱스 portfolio_images_pair_uq)
- */
 export async function updatePortfolioImage(
   raw: unknown,
 ): Promise<ActionResult<{ version: number }>> {
@@ -268,7 +246,6 @@ export async function updatePortfolioImage(
     .maybeSingle();
   if (error) return dbFail('portfolio.image.update_failed', error, { objectId: v.imageId });
   if (!data) return fail('VERSION_CONFLICT');
-  // 비포 사진은 대표로 쓰지 않는다 — 대표였다면 대표를 비운다 (화면이 다시 고르게 안내)
   if (v.role === 'before') {
     await supabase
       .from('portfolio_works')
@@ -279,8 +256,6 @@ export async function updatePortfolioImage(
   refresh(auth.m.slug, data.work_id);
   return ok({ version: data.version });
 }
-
-// ── 공개 페이지 설정 ───────────────────────────────────────────────────
 
 export async function updatePortfolioSettings(
   raw: unknown,
@@ -298,7 +273,6 @@ export async function updatePortfolioSettings(
     .eq('company_id', v.companyId)
     .maybeSingle();
 
-  // 켤 때마다 로고 사본을 새로 만든다 (업체 정보에서 로고를 바꿨을 수 있음)
   let logoPath = current?.logo_path ?? null;
   if (v.isPublic) {
     const logo = await createPublicLogoCopy(v.companyId);
@@ -336,7 +310,6 @@ export async function updatePortfolioSettings(
     logo_only: v.logoOnly,
     title_logo: v.titleLogo,
   };
-  // 사이트 관리자가 잠근 대표자·사업자등록번호는 보내지 않는다 (DB 트리거 business_locked 가 다시 막음)
   const saveFields: Partial<typeof fields> = { ...fields };
   if (current?.business_locked_at) {
     delete saveFields.representative;

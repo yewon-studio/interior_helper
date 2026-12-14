@@ -1,4 +1,3 @@
-// GET /api/files/[fileId] — 권한 재검사 후 단기 서명 URL 로 302 (03 문서 3.3, routes.file)
 import type { NextRequest } from 'next/server';
 import { respondWithFile } from '@/features/files/server/download';
 

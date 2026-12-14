@@ -1,5 +1,3 @@
-// 요청 상세 헤더 (D4: 제목·상태 배지 → 메타, 02 문서 5장) — PM-16·CL-16 공통
-// 프로젝트 헤더(h1)가 위에 있으므로 상세 제목은 h2(20px)
 import { useLocale, useTranslations } from 'next-intl';
 import { Archive, ArrowLeft } from 'lucide-react';
 import { formatDateTime, type DateLocale } from '@/shared/lib/dates';

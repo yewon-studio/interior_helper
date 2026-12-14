@@ -1,5 +1,4 @@
 // @vitest-environment node
-// 도안 목록 이미지 — 비교 이미지가 없으면 현재 버전 원본 이미지(JPG·PNG·WebP)로 대신 보여 준다
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 

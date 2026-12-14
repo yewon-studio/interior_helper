@@ -1,4 +1,3 @@
-// 다중 업로드 큐 상태기계 (02 문서 6.2) — 대기 → 업로드 중 → 확인 중 → 저장 중 → 완료 / 실패 → 재시도. 순수 함수.
 import { FILE_RULES, type PhotoPhase } from '@/shared/contracts/domain';
 import type { ErrorCode } from '@/shared/contracts/errors';
 import { CONVERT_EXTS, extOf } from './image-prep';
@@ -12,7 +11,6 @@ export type UploadError =
 
 export interface UploadItem {
   key: string;
-  /** 사진 행 id — 큐에 넣을 때 한 번 만들고 재시도에도 유지 (POL-038) */
   photoId: string;
   name: string;
   size: number;
@@ -20,20 +18,13 @@ export interface UploadItem {
   stage: UploadStage;
   fileId: string | null;
   thumbFileId: string | null;
-  /** createUploadIntent 결과 — 버킷은 intent 가 정한다 (하드코딩하지 않음, C-07) */
   intent: { bucket: string; path: string; token: string } | null;
-  /** 브라우저가 읽은 EXIF 촬영일 (제안값) */
   exifDate: string | null;
-  /** finalize 가 돌려준 EXIF 촬영일 */
   serverCapturedOn: string | null;
   error: UploadError | null;
-  /** 거절된 파일은 연결할 수 없으므로 재시도 때 새 파일 행이 필요 */
   needsNewFile: boolean;
-  /** 사진별 공정 (F7). null 이면 공통 입력의 공정 */
   phase: PhotoPhase | null;
-  /** 업로드 바이트 진행률 0~1 (F5) */
   progress: number;
-  /** 자동 재시도 횟수 (F6, 표시용) */
   autoRetry: number;
 }
 
@@ -74,12 +65,9 @@ export function createUploadItem(
 }
 
 const RULE = FILE_RULES.photo_original;
-/** 고르는 단계의 원본 상한 — 브라우저가 줄인 뒤(F4) 다시 RULE.maxBytes 로 검사한다. 메모리 보호용 */
 export const RAW_MAX_BYTES = RULE.maxBytes * 3;
-/** 파일 고르기 창에 보이는 확장자 = 서버 허용 + 브라우저 변환(F3) */
 export const PICK_EXTS = [...RULE.exts, ...CONVERT_EXTS] as const;
 
-/** POL-021 + F3·F4: png/jpg/jpeg/webp 와 브라우저가 JPEG 로 바꿀 gif/bmp. HEIC 미지원(안내). 크기는 원본 상한 */
 export function validatePhotoFile(f: {
   name: string;
   size: number;
@@ -92,7 +80,6 @@ export function validatePhotoFile(f: {
   return null;
 }
 
-/** 브라우저 준비(변환·축소) 뒤 최종 크기 검사 (POL-021 20MB) */
 export const fitsUploadLimit = (size: number) => size > 0 && size <= RULE.maxBytes;
 
 export function uploadQueueReducer(state: UploadItem[], action: QueueAction): UploadItem[] {
@@ -159,7 +146,6 @@ export function summarizeQueue(items: UploadItem[]) {
   };
 }
 
-/** 단계별 진행률 바닥값 — 업로드 단계는 바이트 진행률로 채운다 (F5) */
 export const STAGE_PROGRESS: Record<UploadStage, number> = {
   queued: 0,
   uploading: 5,
@@ -169,7 +155,6 @@ export const STAGE_PROGRESS: Record<UploadStage, number> = {
   failed: 0,
 };
 
-/** 막대에 그릴 진행률(0~100): 업로드 중이면 5~70 사이를 바이트 진행률로 */
 export function itemProgress(i: Pick<UploadItem, 'stage' | 'progress'>): number {
   if (i.stage !== 'uploading') return STAGE_PROGRESS[i.stage];
   const lo = STAGE_PROGRESS.uploading;

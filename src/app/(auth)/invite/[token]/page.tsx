@@ -1,5 +1,3 @@
-// src/app/(auth)/invite/[token]/page.tsx (A · REQ-004) — AUTH-03 초대 수락
-// 만료·폐기·없음은 같은 안내(INVITE_INVALID), 사용됨은 INVITE_USED (POL-008)
 import { getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/shared/ui/button-link';
 import { InviteAcceptButton, InviteNewAccountForm } from '@/features/core/components/auth-forms';

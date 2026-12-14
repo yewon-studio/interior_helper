@@ -1,5 +1,3 @@
-// src/app/app/[company]/history/[eventId]/page.tsx (A · TASK-014, REQ-030) — PM-41 이력 상세: 행위자·시각·전후 값
-// 비밀(토큰 해시)은 트리거가 기록하지 않는다 (POL-028). 수정·삭제 불가
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

@@ -1,5 +1,3 @@
-// 일정 상세 PM-18 / CL-18 — 일시·내용·관련 프로젝트·관련 항목 링크(접근 가능한 것만) (REQ-232)
-// 헤더(제목·배지·일시) → 본문(정보) | 사이드(관리) — 02 문서 5장 상세 규칙
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -28,7 +26,6 @@ export function ScheduleDetailView({
   event: ScheduleEvent;
   listHref: string;
   project: { name: string; href: string };
-  /** null = 연결 없음, 'unavailable' = 연결됐지만 볼 수 없음 */
   related:
     | { type: RelatedType; label: string; href: string; projectName: string | null }
     | 'unavailable'
@@ -62,7 +59,6 @@ export function ScheduleDetailView({
                 {tc('filter.archived')}
               </ToneBadge>
             ) : null}
-            {/* 공개/비공개 배지는 사진과 같은 표시 (02 문서 7.2) */}
             <ScheduleProgressBadge progress={event.progress} />
             {showVisibility ? <PhotoVisibilityBadge isPublic={event.isPublic} /> : null}
           </div>

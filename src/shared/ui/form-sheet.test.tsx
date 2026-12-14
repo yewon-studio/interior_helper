@@ -1,4 +1,3 @@
-// P3 UI 표준 — FormSheet: 트리거·제목·설명·footer·닫기(aria-label)·busy 시 닫힘 방지·제어형
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';

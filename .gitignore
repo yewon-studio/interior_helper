@@ -13,6 +13,21 @@ next-env.d.ts
 # database.types.ts 는 Render 빌드에 필요해 커밋한다
 supabase/.temp/
 supabase/.branches/
-_submit/
 .DS_Store
 Thumbs.db
+
+# 로그
+*.log
+npm-debug.log*
+
+# 도구 캐시
+.eslintcache
+.turbo/
+.vercel/
+__pycache__/
+*.pyc
+
+# 개인 에디터·AI 설정
+.vscode/
+.idea/
+.claude/settings.local.json

@@ -1,5 +1,4 @@
 'use client';
-// 요청 작성 Sheet CL-06 (?mode=new) — REQ-201, POL-038(열 때 만든 id 로 중복 방지)
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -19,7 +18,6 @@ import { Textarea } from '@/shared/ui/textarea';
 import { createRequest } from '../server/actions';
 import { REQUEST_LIMITS, requestEntrySchema } from '../schema';
 
-// D-33 · CU-06: 제목 입력 없음 — 서버가 본문 앞부분으로 제목을 만든다
 const formSchema = requestEntrySchema.pick({ body: true });
 type FormValues = { body: string };
 
@@ -59,7 +57,7 @@ export function RequestCreateSheet({ projectId }: { projectId: string }) {
         for (const [field, keys] of Object.entries(res.error.fieldErrors ?? {})) {
           if (field === 'body') form.setError(field, { message: keys[0] });
         }
-        return; // 입력 보존 (공통 AC ③)
+        return;
       }
       toast.success(t('requests.customer.created'));
       form.reset();
@@ -110,7 +108,6 @@ export function RequestCreateSheet({ projectId }: { projectId: string }) {
           </FormField>
         </form>
       </FormSheet>
-      {/* 제출 확인 — 위험 동작이 아니므로 destructive=false. 확인 버튼 data-ui-key: request-submit-confirm */}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

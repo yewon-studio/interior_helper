@@ -1,4 +1,3 @@
-// 달 이동(이전·다음·오늘) + 보기 전환(월간·타임라인) — 링크 기반 (새로고침·뒤로가기 유지)
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ButtonLink } from '@/shared/ui/button-link';

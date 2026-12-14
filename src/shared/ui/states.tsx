@@ -1,5 +1,3 @@
-// src/shared/ui/states.tsx (A) — 화면 상태 6종 공통 컴포넌트 (02 문서 5장): EmptyState·ErrorState·ForbiddenState·FilterEmptyState·ConflictState·ListSkeleton
-// 루트마다 data-ui-key: state-empty · state-filter-empty · state-error · state-forbidden · state-not-found · state-conflict
 import type { ReactNode } from 'react';
 import { FileQuestion, Inbox, RefreshCw, SearchX, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -20,13 +18,11 @@ function StateBox({
 }: {
   icon: ReactNode;
   title: string;
-  /** 제목 요소. 화면 전체가 이 상태 하나일 때(SYS-404 등) h1 로 문서 제목을 준다 */
   titleAs?: 'p' | 'h1' | 'h2';
   children?: ReactNode;
   action?: ReactNode;
   role?: 'alert' | 'status';
   className?: string;
-  /** 상태 종류 표식 (data-ui-key) — e2e 가 화면 상태를 찾는 기준 */
   uiKey: string;
 }) {
   return (
@@ -48,7 +44,6 @@ function StateBox({
   );
 }
 
-/** 빈 상태 + 다음 행동 버튼 */
 export function EmptyState({
   title,
   description,
@@ -59,7 +54,6 @@ export function EmptyState({
   title: string;
   description?: ReactNode;
   action?: ReactNode;
-  /** 기본 Inbox (lucide 요소) */
   icon?: ReactNode;
   className?: string;
 }) {
@@ -77,7 +71,6 @@ export function EmptyState({
   );
 }
 
-/** 필터 결과 없음 + 초기화 (resetHref 를 주면 [필터 초기화] 링크를 그린다) */
 export function FilterEmptyState({
   action,
   message,
@@ -118,7 +111,6 @@ export function FilterEmptyState({
   );
 }
 
-/** 오류 + 재시도 + 문의 코드(ref) */
 export function ErrorState({
   message,
   errorRef,
@@ -129,7 +121,6 @@ export function ErrorState({
   message?: string;
   errorRef?: string;
   action?: ReactNode;
-  /** 클라이언트에서만: [다시 시도] 버튼 (error.tsx 의 reset 등) */
   onRetry?: () => void;
   retryLabel?: string;
 }) {
@@ -159,7 +150,6 @@ export function ErrorState({
   );
 }
 
-/** 권한 없음 (SYS-403 화면 본문으로도 쓰임) */
 export function ForbiddenState({ action }: { action?: ReactNode }) {
   const t = useTranslations('common');
   return (
@@ -175,7 +165,6 @@ export function ForbiddenState({ action }: { action?: ReactNode }) {
   );
 }
 
-/** 없음 (SYS-404 본문) */
 export function NotFoundState({
   action,
   titleAs,
@@ -198,7 +187,6 @@ export function NotFoundState({
   );
 }
 
-/** 충돌 (VERSION_CONFLICT · STALE_REVISION) → 새로고침 안내 */
 export function ConflictState({ action }: { action?: ReactNode }) {
   const t = useTranslations('common');
   return (
@@ -212,7 +200,6 @@ export function ConflictState({ action }: { action?: ReactNode }) {
   );
 }
 
-/** 로딩 (Skeleton) — list: 줄 · grid: 카드 격자 · detail: 상세(제목·메타·본문). 움직임 줄이기 설정이면 깜빡임 없음 */
 export function ListSkeleton({
   rows = 5,
   variant = 'list',

@@ -1,4 +1,3 @@
-// D-24 업로드 전 미리보기 — 고른 파일을 blob URL 로 바로 보여 주고, 사라지면 URL 을 해제한다
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalThumb } from './LocalThumb';

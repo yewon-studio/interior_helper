@@ -1,4 +1,3 @@
-// DB RPC 행 → 화면 모양 — 순수 함수. 생성 타입이 null 을 표시하지 않으므로 여기서 null 을 정리한다
 import { normalizePageTone } from '@/features/core/page-theme';
 import type { MaterialSpace } from '@/shared/contracts/domain';
 import type {
@@ -73,7 +72,6 @@ export type ScheduleRow = Nullable<{
   end_time: string;
 }> & { id: string; title: string; start_date: string };
 
-/** 'HH:MM:SS' → 'HH:MM' (화면은 분 단위) */
 const hm = (v: string | null) => (v ? v.slice(0, 5) : null);
 
 export function toScheduleItem(r: ScheduleRow): FieldScheduleItem {
@@ -98,7 +96,6 @@ export interface DesignRow {
   preview_labels: (string | null)[] | null;
 }
 
-/** 미리보기 id·라벨 두 배열을 짝지어 하나로 */
 export function toDesign(r: DesignRow): FieldDesign {
   const labels = r.preview_labels ?? [];
   return {
@@ -151,7 +148,6 @@ export interface FieldSettingsRow {
   photo_auto_public: boolean;
 }
 
-/** 설정 행이 없으면 기본(모두 꺼짐) */
 export function toAccessSettings(r: FieldSettingsRow | null): FieldAccessSettings {
   if (!r) return DEFAULT_FIELD_ACCESS;
   return {

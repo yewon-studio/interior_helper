@@ -1,4 +1,3 @@
-// P3 UI 표준 — 페이지 골격·상태·버튼: SegmentedTabs · Section · PageHeader · LoadMore · 상태 6종 · ListSkeleton · Button pending · ButtonLink · SwitchField
 import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';

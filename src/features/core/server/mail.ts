@@ -1,7 +1,3 @@
-// src/features/core/server/mail.ts (A · D-14) — 계정 안내 메일 발송 (외부 메일 API 를 fetch 로 직접 호출, 새 패키지 없음)
-// 환경변수: MAIL_API_KEY(Resend API 키), MAIL_FROM(보내는 주소, 예: "인테리어 서포터 <no-reply@example.com>")
-// 둘 중 하나라도 없으면 보내지 않고 'not_configured' — 화면이 임시 비밀번호를 디자이너에게 한 번 보여 준다.
-// 비밀번호 원문은 로그에 남기지 않는다 (헌법 9장).
 import 'server-only';
 import { logger } from '@/shared/lib/logger';
 
@@ -41,7 +37,6 @@ export async function sendMail(msg: MailMessage): Promise<MailResult> {
   }
 }
 
-/** D-14: 아이디·임시 비밀번호 안내 (ko/en) */
 export function accountMail(opts: {
   locale: 'ko' | 'en';
   to: string;
@@ -86,7 +81,6 @@ export function accountMail(opts: {
   };
 }
 
-/** 이미 계정이 있는 사람을 새 프로젝트에 배정했을 때 안내 */
 export function assignedMail(opts: {
   locale: 'ko' | 'en';
   to: string;

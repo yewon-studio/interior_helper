@@ -1,6 +1,4 @@
 'use client';
-// 홈페이지 전용 로고 — 첨부 / 바꾸기 / 빼기 (누르면 바로 적용, [저장] 과 따로) · 로고 숨기기(폼 값, [저장] 으로 반영)
-// 큰 사진은 브라우저에서 긴 변 1024px PNG 로 줄여 보낸다 (투명 배경 유지, 서버 액션 1MB 한도 안). 서버가 다시 검사·변환한다
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -24,7 +22,7 @@ async function shrink(file: File): Promise<Blob> {
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
     return blob ?? file;
   } catch {
-    return file; // 브라우저가 못 읽는 형식 → 서버가 형식 오류로 알려 준다
+    return file;
   }
 }
 
@@ -44,13 +42,10 @@ export function LogoField({
   name: string;
   customLogoPath: string | null;
   companyLogoPath: string | null;
-  /** 로고 숨기기 — 폼 값 ([저장] 으로 반영) */
   hidden: boolean;
   onHiddenChange: (hidden: boolean) => void;
-  /** 이름 대신 로고만 크게 — 폼 값 ([저장] 으로 반영) */
   logoOnly: boolean;
   onLogoOnlyChange: (logoOnly: boolean) => void;
-  /** 큰 제목(슬라이드 위 업체 이름)을 로고로 — 폼 값 */
   titleLogo: boolean;
   onTitleLogoChange: (titleLogo: boolean) => void;
 }) {
@@ -137,7 +132,7 @@ export function LogoField({
           <div className="flex flex-wrap items-center gap-4">
             <div className="bg-muted grid size-16 shrink-0 place-items-center overflow-hidden rounded-md border">
               {shown ? (
-                // eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 주소
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={publicImageUrl(shown)}
                   alt={t('logoAlt', { name })}

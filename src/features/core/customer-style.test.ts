@@ -1,4 +1,3 @@
-// 고객 화면 제목 글꼴 · 굵기 — DB CHECK 와 같은 값만, 나머지는 기본값(노토 산스 · 600)
 import { describe, expect, it } from 'vitest';
 import { customerTitleVars, normalizeTitleFont, normalizeTitleWeight } from './customer-style';
 

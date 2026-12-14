@@ -1,4 +1,3 @@
-// CL-08 고객 일정 (D3) — 공개 일정만, 등록·수정 없음 (REQ-230, POL-004·D13: 프로젝트 공개 AND 일정 공개)
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { requireProjectAccess } from '@/features/core';

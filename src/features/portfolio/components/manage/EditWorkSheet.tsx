@@ -1,7 +1,4 @@
 'use client';
-// PM-65 사례 수정 Sheet — [기본 정보] 이름·지역·평수·기간·완공일·공간·설명 / [사진] 추가·삭제·공간·공간 이름·역할·설명·대표 사진
-// 쓰기는 각 액션이 권한 단계를 다시 확인하고 RLS 가 막는다 ('사례 올리기'는 자기 담당 프로젝트의 초안만)
-// 사진 칸은 고치는 즉시 저장 (칸마다 version 으로 낙관적 잠금). 저장할 때마다 최신을 다시 불러온다
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -45,7 +42,6 @@ export function EditWorkSheet({
   onClose,
 }: {
   companyId: string;
-  /** 열 사례 (null 이면 닫힘) */
   workId: string | null;
   onClose: () => void;
 }) {
@@ -80,7 +76,6 @@ export function EditWorkSheet({
       return res.data;
     });
 
-  // 다른 사례를 열면 화면 상태를 처음으로 (렌더 중 조정 — 효과 안에서 바로 setState 하지 않음)
   const [openedFor, setOpenedFor] = useState(workId);
   if (openedFor !== workId) {
     setOpenedFor(workId);
@@ -106,7 +101,7 @@ export function EditWorkSheet({
           summary: w.summary,
         });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 열 때마다 한 번
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workId]);
 
   const fieldsOf = (w: EditWork): WorkFields => ({
@@ -148,7 +143,6 @@ export function EditWorkSheet({
       router.refresh();
     });
 
-  /** 사진 칸 하나 저장 → 최신 다시 불러오기 */
   const saveImage = (
     img: EditImage,
     patch: Partial<Pick<EditImage, 'space' | 'spaceLabel' | 'caption' | 'role'>>,
@@ -196,7 +190,6 @@ export function EditWorkSheet({
       router.refresh();
     });
 
-  /** 이 사진을 메인 위 슬라이드에도 쓴다 (사본) */
   const toSlide = (img: EditImage) =>
     start(async () => {
       const res = await copyWorkPhotoToSlide({ companyId, imageId: img.id });
@@ -220,7 +213,6 @@ export function EditWorkSheet({
   };
 
   const directInput = useRef<HTMLInputElement>(null);
-  /** 프로젝트 없이 직접 만든 사례 — 사진을 바로 올린다 */
   const addDirect = (list: FileList | null) => {
     if (!work || !list?.length) return;
     const files = [...list].slice(0, 20);
@@ -278,7 +270,6 @@ export function EditWorkSheet({
       setOptions(null);
       setPicks([]);
       const w = await reload(work.id);
-      // 대표 사진이 없으면 방금 추가한 첫 장을 대표로
       const first = res.data.results.find((r) => r.ok);
       if (w && !w.coverImageId && first && first.ok) {
         await updateWork({
@@ -467,7 +458,7 @@ export function EditWorkSheet({
                         )}
                       >
                         <div className="flex flex-col gap-1.5">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 썸네일 */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={publicImageUrl(img.thumbPath)}
                             alt=""
@@ -593,7 +584,6 @@ export function EditWorkSheet({
                 </ul>
               )}
 
-              {/* 사진 추가 — 원본 프로젝트 사진에서 */}
               {!work.projectId ? (
                 <FileDropArea
                   className="flex flex-col gap-2 rounded-md"
@@ -663,7 +653,7 @@ export function EditWorkSheet({
                                 on && 'ring-primary ring-2 ring-offset-1',
                               )}
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 파일 라우트 */}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={routes.file(o.previewFileId)}
                                 alt=""

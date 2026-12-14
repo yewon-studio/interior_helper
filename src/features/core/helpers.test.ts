@@ -1,4 +1,3 @@
-// TC-904 safeNext · REQ-014 고객 홈 영역 · 목록 커서 · URL 쿼리 — 정상·예외
 import { describe, expect, it } from 'vitest';
 import { safeNext } from '@/shared/contracts/routes';
 import { moveSection, normalizeHomeSections, DEFAULT_HOME_SECTIONS } from './home-sections';

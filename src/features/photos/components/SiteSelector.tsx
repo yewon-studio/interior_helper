@@ -1,4 +1,3 @@
-// FW-01 현장 선택 = 필터 (뎁스 아님) — GET 폼, 현장을 고르면 ?project= 로 이동 (REQ-220)
 import { useTranslations } from 'next-intl';
 import { MapPin } from 'lucide-react';
 import { routes } from '@/shared/contracts/routes';

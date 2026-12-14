@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-04 23505 재시도 분기의 소속 확인, B-05 견적 보관·복원, B-06·B-08 공개 전환
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake, NotFoundSignal } from '@/features/files/testing/supabase-fake';
 
@@ -63,7 +62,6 @@ const ctxWith = (role: 'owner' | 'manager' | 'pm') => ({
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(requireProjectAccess).mockResolvedValue(access);
-  // D-37: 견적서 쓰기는 업체관리자 — 기본은 소유자로 확인
   vi.mocked(getAccessContext).mockResolvedValue(ctxWith('owner'));
 });
 

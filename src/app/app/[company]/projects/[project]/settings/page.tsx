@@ -1,5 +1,3 @@
-// src/app/app/[company]/projects/[project]/settings/page.tsx (A · TASK-007·012) — PM-10 프로젝트 설정
-// 기본 정보·공개 / 참여자(pm 배정·고객·시공팀 계정 만들기·기간·회수·확정권) / 시공팀 공개 범위(F2·F9, CR-11) / 보관 — 같은 화면의 구역 (별도 /access 화면 없음, POL-007)
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireProjectAccess } from '@/features/core';
@@ -64,7 +62,6 @@ export default async function ProjectSettingsPage({
   return (
     <main data-screen-id="PM-10" className="flex flex-col gap-5">
       <Panel title={t('projects.settings.basic')}>
-        {/* A-06: 저장·최신 불러오기로 version 이 바뀌면 폼을 새로 그린다 (충돌 화면 고착 방지) */}
         <ProjectBasicsForm key={project.version} project={project} />
       </Panel>
 
@@ -73,7 +70,6 @@ export default async function ProjectSettingsPage({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <AssignPmForm projectId={projectId} candidates={pmCandidates} />
             <div className="flex flex-wrap gap-2">
-              {/* D-12: 초대 링크 대신 계정을 만들어 메일로 아이디·임시 비밀번호를 보낸다 (고객·시공팀 따로) */}
               <ExternalAccountSheet projectId={projectId} role="customer" />
               <ExternalAccountSheet projectId={projectId} role="field" />
             </div>

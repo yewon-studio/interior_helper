@@ -1,4 +1,3 @@
-// finalize 의 실제 바이트 검사·이미지 처리 (03 문서 3.3 ③, SEC-006·007, POL-021·022)
 import 'server-only';
 import exifr from 'exifr';
 import sharp from 'sharp';
@@ -47,7 +46,6 @@ export async function inspectAndNormalize(
     return { status: 'rejected', reason: 'type' };
   }
   if (!IMAGE_FORMATS.includes(format)) {
-    // PDF·DWG·SKP 원본은 바꾸지 않는다 (서버는 형식 헤더만 검사)
     return { status: 'ready', bytes: original, mime: FORMAT_MIME[format], reencoded: false };
   }
 
@@ -60,7 +58,6 @@ export async function inspectAndNormalize(
   if (!meta.width || !meta.height) return { status: 'rejected', reason: 'corrupt' };
   if (meta.width * meta.height > IMAGE_MAX_PIXELS) return { status: 'rejected', reason: 'pixels' };
 
-  // 촬영일은 재인코딩(메타데이터 제거) 전에 읽는다
   let capturedOn: string | undefined;
   if (kind === 'photo_original') {
     try {
@@ -70,7 +67,7 @@ export async function inspectAndNormalize(
       })) as { DateTimeOriginal?: unknown; CreateDate?: unknown } | undefined;
       capturedOn = exifDateToYmd(exif?.DateTimeOriginal) ?? exifDateToYmd(exif?.CreateDate);
     } catch {
-      capturedOn = undefined; // EXIF 가 없거나 깨진 사진은 촬영일 없이 진행 (POL-022)
+      capturedOn = undefined;
     }
   }
 

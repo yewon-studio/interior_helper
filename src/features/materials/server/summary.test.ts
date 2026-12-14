@@ -1,5 +1,4 @@
 // @vitest-environment node
-// INT-01: 고객 viewer 면 공개·미보관 자재만 (편집자 세션의 PM-03 미리보기 대비)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 

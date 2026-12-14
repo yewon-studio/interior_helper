@@ -1,6 +1,3 @@
-// 일정 관련 항목 (REQ-231·REQ-232) — B 코드를 import 하지 않고 사용자 권한으로 원본 테이블만 조회, 링크는 routes 로만.
-// 다른 프로젝트 항목도 연결할 수 있다 (C 결정 2026-10-07): 같은 업체 안, 내가 편집할 수 있는 프로젝트의 항목만 선택지에 둔다.
-// 표시할 때는 현재 사용자 권한(RLS)으로 다시 조회해 볼 수 없으면 링크하지 않는다 → "연결된 항목을 볼 수 없습니다".
 import 'server-only';
 import { getAccessContext } from '@/features/core';
 import { routes } from '@/shared/contracts/routes';
@@ -15,13 +12,11 @@ export interface RelatedOption {
   type: RelatedType;
   id: string;
   projectId: string;
-  /** 사용자 입력 원문 (번역하지 않음). 사진은 설명 또는 촬영일 */
   label: string;
 }
 
 const LIMIT = 200;
 
-/** 편집 가능한 프로젝트들의 항목 (종류별 최근 200개, 보관 제외) — 폼에서 프로젝트별로 묶어 보여 준다 */
 export async function listRelatedOptions(projectIds: string[]): Promise<RelatedOption[]> {
   if (projectIds.length === 0) return [];
   const supabase = await createServerSupabase();
@@ -62,7 +57,6 @@ export async function listRelatedOptions(projectIds: string[]): Promise<RelatedO
       .order('created_at', { ascending: false })
       .limit(LIMIT),
   ]);
-  // 종류별 최근 LIMIT 개만 — 잘렸으면 경고 로그 (선택지가 일부일 수 있음, C-08)
   const truncated = [designs, materials, versions, requests, photos].some(
     (r) => (r.data?.length ?? 0) >= LIMIT,
   );
@@ -101,13 +95,11 @@ export async function listRelatedOptions(projectIds: string[]): Promise<RelatedO
   ];
 }
 
-/** 폼이 닫혀 있을 때 쓰는 빈 선택지 (C-08 — 폼을 열 때만 조회) */
 export const NO_RELATED_CHOICES: { options: RelatedOption[]; names: Record<string, string> } = {
   options: [],
   names: {},
 };
 
-/** 폼 선택지 — 같은 업체에서 편집 가능한 프로젝트 전체의 항목 + 프로젝트 이름 (PM-08 등록·PM-18 수정) */
 export async function loadRelatedChoices(
   companyId: string,
 ): Promise<{ options: RelatedOption[]; names: Record<string, string> }> {
@@ -119,11 +111,6 @@ export async function loadRelatedChoices(
 
 export type RelatedCheck = 'ok' | 'not_found' | 'other_company' | 'archived' | 'not_editable';
 
-/**
- * 저장 전 검사 (C-05) — 선택지(loadRelatedChoices)와 같은 범위만 허용한다:
- * 현재 사용자에게 보이고(RLS) · 같은 업체(P-01) · 보관되지 않았고 · 내가 편집할 수 있는 프로젝트의 항목.
- * 호출자는 'ok' 외에는 모두 같은 오류로 돌려 존재를 숨긴다.
- */
 export async function checkRelatedTarget(
   type: RelatedType,
   id: string,
@@ -147,11 +134,9 @@ export interface RelatedLink {
   type: RelatedType;
   label: string;
   href: string;
-  /** 일정과 다른 프로젝트의 항목이면 그 프로젝트 이름 (같으면 null) */
   projectName: string | null;
 }
 
-/** 상세 화면의 관련 항목 링크 — 현재 사용자 권한으로 볼 수 있을 때만, 항목이 속한 프로젝트의 정규 경로로 */
 export async function resolveRelatedLink(
   event: ScheduleEvent,
   area: 'app' | 'portal',
@@ -222,7 +207,6 @@ export async function resolveRelatedLink(
       break;
     }
     case 'requests': {
-      // 고객은 본인이 쓴 요청만 보인다 (POL-018) — RLS 가 판정
       const { data } = await supabase
         .from('requests')
         .select('id, project_id, title')
@@ -266,7 +250,7 @@ export async function resolveRelatedLink(
       .select('name')
       .eq('id', found.projectId)
       .maybeSingle();
-    if (!data) return null; // 항목은 보여도 프로젝트를 볼 수 없으면 링크하지 않는다
+    if (!data) return null;
     projectName = data.name;
   }
   return { type: found.type, label: found.label, href: found.href, projectName };

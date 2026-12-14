@@ -1,4 +1,3 @@
-// 관리자 미리보기 띠 — 공개 화면과 헷갈리지 않게 맨 위에 항상 보인다 (PM-65 화면 상태)
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
@@ -59,7 +58,6 @@ export function PortfolioPreviewBanner({
   );
 }
 
-/** 미리보기 카드 위 '비공개' 배지 */
 export function DraftBadge() {
   const t = useTranslations('portfolio');
   return (

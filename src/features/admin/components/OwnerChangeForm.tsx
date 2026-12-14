@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/OwnerChangeForm.tsx — 업체 소유자 변경 (A4). 구성원 중에서 고르고 확인 후 실행
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';

@@ -1,5 +1,4 @@
 'use server';
-// requests Server Actions — 03 문서 5.1 표준 형태 (zod → 접근 검사 → RLS → ActionResult)
 import { revalidatePath } from 'next/cache';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -33,7 +32,6 @@ function revalidateRequest(access: ProjectAccess, requestId?: string) {
   }
 }
 
-/** D-32: 메모가 보이는 도안 · 자재 상세 화면도 갱신 */
 function revalidateTarget(access: ProjectAccess, type: RequestTargetType, targetId: string) {
   const { companySlug: c, projectId: p } = access;
   if (type === 'designs') {
@@ -45,7 +43,6 @@ function revalidateTarget(access: ProjectAccess, type: RequestTargetType, target
   }
 }
 
-/** REQ-201: 고객만 작성. 상태 open·작성자·범위는 DB 트리거가 강제 */
 export async function createRequest(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = requestCreateSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -58,16 +55,13 @@ export async function createRequest(raw: unknown): Promise<ActionResult<{ id: st
     project_id: projectId,
     company_id: access.companyId,
     author_id: ctx.userId,
-    // D-33: 제목을 비우면 본문 앞부분으로
     title: title || autoTitle(body),
     body,
-    // D-32: 연결 항목 — 같은 프로젝트의 공개 항목만 (DB 트리거가 확인)
     target_type: targetType,
     target_id: targetId,
   });
   if (error) {
     if (isUniqueViolation(error)) {
-      // POL-038: 같은 id 재시도 → 이미 저장된 행을 성공으로
       const { data } = await supabase.from('requests').select('id').eq('id', id).maybeSingle();
       if (data) {
         revalidateRequest(access, id);
@@ -85,7 +79,6 @@ export async function createRequest(raw: unknown): Promise<ActionResult<{ id: st
   return ok({ id });
 }
 
-/** 같은 프로젝트의 요청인지 먼저 확인 (다른 프로젝트 id 바꿔치기 차단, 존재 숨김) */
 async function requestInProject(projectId: string, requestId: string) {
   const supabase = await createServerSupabase();
   const { data } = await supabase
@@ -130,7 +123,6 @@ async function insertEntry(
   return ok({ id: input.id });
 }
 
-/** REQ-203: 원 작성자(고객)만 정정 추가 — 원문은 그대로, 상태 자동 변경 없음 */
 export async function addRequestCorrection(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = requestEntrySchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -141,18 +133,16 @@ export async function addRequestCorrection(raw: unknown): Promise<ActionResult<{
   return insertEntry('request_corrections', access, parsed.data);
 }
 
-/** REQ-204: 편집자 답변 추가 (수정·삭제 없음) */
 export async function addRequestReply(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = requestEntrySchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
   const access = await requireProjectAccess(parsed.data.projectId, ['editor']);
   const target = await requestInProject(parsed.data.projectId, parsed.data.requestId);
   if (!target) return fail('NOT_FOUND');
-  if (target.archived_at) return fail('CONFLICT'); // C-04: 보관된 요청엔 답변 불가 (서버 강제)
+  if (target.archived_at) return fail('CONFLICT');
   return insertEntry('request_replies', access, parsed.data);
 }
 
-/** REQ-205: 허용 전환만 + version 잠금 */
 export async function changeRequestStatus(
   raw: unknown,
 ): Promise<ActionResult<{ version: number; status: RequestStatus }>> {
@@ -168,19 +158,17 @@ export async function changeRequestStatus(
     .eq('project_id', projectId)
     .eq('version', baseVersion)
     .eq('status', from)
-    .is('archived_at', null) // C-04: 보관된 요청은 상태를 바꿀 수 없다
+    .is('archived_at', null)
     .select('version, status')
     .maybeSingle();
   if (error) return dbFail('request.status.failed', error, { projectId, objectId: requestId });
   if (!data) {
-    // 0행 원인 구분: 없음(존재 숨김) / 보관(CONFLICT) / 다른 사람이 먼저 바꿈(VERSION_CONFLICT)
     return explainZeroRow(await requestInProject(projectId, requestId));
   }
   revalidateRequest(access, requestId);
   return ok({ version: data.version, status: data.status });
 }
 
-/** POL-020: 삭제 대신 보관·복원 (편집자) */
 export async function setRequestArchived(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = requestArchiveSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);

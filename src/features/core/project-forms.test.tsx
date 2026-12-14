@@ -1,4 +1,3 @@
-// A-06: VERSION_CONFLICT 화면 고착·baseVersion 회귀 방지 (ProjectBasicsForm · HomeEditor)
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -85,7 +84,7 @@ describe('A-06 ProjectBasicsForm', () => {
     await submitBasics();
     expect(baseVersionValue()).toBe('2');
     await submitBasics();
-    expect(baseVersionValue()).toBe('2'); // 예전 코드는 여기서 1 로 회귀 → 가짜 충돌
+    expect(baseVersionValue()).toBe('2');
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -98,7 +97,7 @@ describe('A-06 ProjectBasicsForm', () => {
       target: { value: '내가 고친 이름' },
     });
     await submitBasics();
-    expect(screen.queryByDisplayValue('내가 고친 이름')).toBeNull(); // 충돌 안내 화면
+    expect(screen.queryByDisplayValue('내가 고친 이름')).toBeNull();
     expect(byKey('project-basics-reload')).toBeInTheDocument();
     expect(_basicsDraftFor(PID)?.name).toBe('내가 고친 이름');
 
@@ -106,13 +105,12 @@ describe('A-06 ProjectBasicsForm', () => {
       fireEvent.click(byKey('project-basics-reload'));
     });
     expect(refresh).toHaveBeenCalled();
-    // 서버가 다른 사람이 바꾼 최신(version 3)으로 다시 그린다 — 부모 key 변경
     view.rerender(
       wrap(<ProjectBasicsForm key={3} project={project({ name: '남이 바꾼 이름', version: 3 })} />),
     );
     expect(screen.getByDisplayValue('내가 고친 이름')).toBeInTheDocument();
     expect(baseVersionValue()).toBe('3');
-    expect(_basicsDraftFor(PID)).toBeUndefined(); // 한 번 쓰고 지움
+    expect(_basicsDraftFor(PID)).toBeUndefined();
 
     await submitBasics();
     const sent = vi.mocked(updateProject).mock.calls.at(-1)?.[1] as FormData;

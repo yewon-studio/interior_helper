@@ -1,4 +1,3 @@
-// C-T01 · C-T02 — 요청 생성 → PM 답변·상태 → 고객 정정, 원문 보존, 다른 고객 차단 (REQ-200~205, INT-05)
 import { expect, test } from '@playwright/test';
 import { hasSeed, loginAs, seed, unique } from './support/env';
 
@@ -9,7 +8,6 @@ test('C-T01 요청 생성 → 답변 → 정정, 원문 불변·시각순', asyn
   const title = unique('E2E 거실 조명 위치');
   const body = '거실 조명을 창가 쪽으로 옮길 수 있을까요?';
 
-  // 고객 U1: 작성
   const u1 = await loginAs(browser, 'U1');
   await u1.goto(`/portal/projects/${seed.p1}/requests`);
   await expect(u1.locator('main[data-screen-id="CL-06"]:not([aria-busy])')).toBeVisible();
@@ -23,7 +21,6 @@ test('C-T01 요청 생성 → 답변 → 정정, 원문 불변·시각순', asyn
   const requestId = requestUrl.split('/').pop()!;
   await expect(u1.locator('[data-kind="original"]')).toContainText(body);
 
-  // PM1: 목록에서 찾아 답변 + 처리 중
   const pm = await loginAs(browser, 'PM1');
   await pm.goto(`/app/${seed.slug}/projects/${seed.p1}/requests?q=${encodeURIComponent(title)}`);
   await expect(pm.locator(`[data-key="${requestId}"]`)).toContainText('답변 대기');
@@ -35,7 +32,6 @@ test('C-T01 요청 생성 → 답변 → 정정, 원문 불변·시각순', asyn
   await pm.locator('[data-ui-key="request-status-apply"]').click();
   await expect(pm.getByText('처리 중').first()).toBeVisible();
 
-  // 고객 U1: 답변 확인 → 정정 추가, 원문은 그대로
   await u1.goto(requestUrl);
   await expect(u1.locator('[data-kind="reply"]')).toHaveCount(1);
   await u1.locator('#request-correction-body').fill('창가에서 30cm 떨어진 곳이면 좋겠습니다.');
@@ -46,7 +42,6 @@ test('C-T01 요청 생성 → 답변 → 정정, 원문 불변·시각순', asyn
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-kind')));
   expect(kinds).toEqual(['original', 'reply', 'correction']);
   await expect(u1.locator('[data-kind="original"]')).toContainText(body);
-  // 원문 수정 UI 없음
   await expect(u1.locator('[data-ui-key="request-edit"]')).toHaveCount(0);
 });
 
@@ -54,7 +49,6 @@ test('C-T02 다른 고객(U2)은 U1 의 요청을 볼 수 없다 (목록·직접
   const u2 = await loginAs(browser, 'U2');
   await u2.goto(`/portal/projects/${seed.p1}/requests`);
   await expect(u2.locator('main[data-screen-id="CL-06"]:not([aria-busy])')).toBeVisible();
-  // 본인 요청(시드 cust2 요청)은 보이고, U1 요청은 목록에 없다
   await expect(u2.locator(`[data-key="${seed.requestU2}"]`)).toHaveCount(1);
   await expect(u2.locator(`[data-key="${seed.requestU1}"]`)).toHaveCount(0);
   const res = await u2.goto(`/portal/projects/${seed.p1}/requests/${seed.requestU1}`);

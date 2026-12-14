@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/use-admin-error-text.ts — 액션 오류 → 화면 문구 (사유가 있으면 사유, 없으면 오류 코드 문구)
 import { useTranslations } from 'next-intl';
 import type { AppError } from '@/shared/contracts/errors';
 

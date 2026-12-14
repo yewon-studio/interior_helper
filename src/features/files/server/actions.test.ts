@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-02 finalize 재시도·동시 실행, B-16 로고 역할 허용목록
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createSupabaseFake,
@@ -31,7 +30,6 @@ const projectId = '00000000-0000-4000-8000-0000000000b1';
 
 type Row = Record<string, unknown> & { id: string; status: string; finalized_at: string | null };
 
-/** files 테이블을 메모리로 흉내 — update 의 eq/or/is 조건을 실제로 적용해 동시성 의미를 재현한다 */
 function filesTable(initial: Row) {
   const rows: Row[] = [{ ...initial }];
   let failReadyOnce = false;
@@ -40,7 +38,6 @@ function filesTable(initial: Row) {
       if (op === 'eq') return row[args[0] as string] === args[1];
       if (op === 'is') return row[args[0] as string] === args[1];
       if (op === 'or') {
-        // 'finalized_at.is.null,finalized_at.lt."<iso>"'
         const m = /finalized_at\.lt\."([^"]+)"/.exec(args[0] as string);
         return row.finalized_at === null || (!!m && String(row.finalized_at) < m[1]!);
       }
@@ -61,7 +58,6 @@ function filesTable(initial: Row) {
       }
       const hit = rows.filter((r) => matches(r, call));
       for (const r of hit) {
-        // DB: 20261013000120 — pending 을 벗어난 status 는 바뀌지 않는다
         if (r.status !== 'pending' && patch.status && patch.status !== r.status)
           return { error: { code: 'P0001', message: 'immutable_column:status' } };
         Object.assign(r, patch);
@@ -162,7 +158,7 @@ describe('finalizeUpload (B-02)', () => {
     const first = await finalizeUpload(fileId);
     expect(first).toMatchObject({ ok: false, error: { code: 'INTERNAL' } });
     expect(table.rows[0]!.status).toBe('pending');
-    expect(table.rows[0]!.finalized_at).toBeNull(); // 다시 시도할 수 있다
+    expect(table.rows[0]!.finalized_at).toBeNull();
     expect(table.thumbs()).toHaveLength(1);
     const firstThumb = table.thumbs()[0]!.id;
 
@@ -171,13 +167,11 @@ describe('finalizeUpload (B-02)', () => {
     if (!second.ok) return;
     expect(table.thumbs()).toHaveLength(1);
     expect(second.data.thumbFileId).toBe(firstThumb);
-    // 썸네일 객체 업로드는 첫 시도 1번뿐 (원본 덮어쓰기 2번 + 썸네일 1번)
     const thumbUploads = admin.storageApi.upload.mock.calls.filter(([p]) =>
       String(p).includes('photo_thumb'),
     );
     expect(thumbUploads).toHaveLength(1);
 
-    // 세 번째 호출(이미 ready)은 저장된 결과
     const third = await finalizeUpload(fileId);
     expect(third).toMatchObject({ ok: true, data: { status: 'ready', thumbFileId: firstThumb } });
     expect(inspectAndNormalize).toHaveBeenCalledTimes(2);

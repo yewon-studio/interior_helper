@@ -1,5 +1,3 @@
-// 전체 기간 타임라인 (REQ-230) — 프로젝트 기간 전체, 시작일순 막대
-// 날짜 칸 | 제목·막대. 막대는 보조 표시(aria-hidden), 일시는 글자로 함께 보인다
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatCalendarDate, type DateLocale } from '@/shared/lib/dates';
@@ -77,8 +75,7 @@ export function Timeline({
                         ? 'bg-tone-positive-fg'
                         : e.progress === 'in_progress'
                           ? 'bg-tone-info-fg'
-                          : // 예정 = 회색 (달력 칩 테두리와 같은 색 — 진행중 파랑 · 완료 초록과 구분)
-                            'bg-muted-foreground/50',
+                          : 'bg-muted-foreground/50',
                     )}
                     style={{ left: `${span.left}%`, width: `${span.width}%` }}
                   />

@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-06 보관 자재 수정 거부 (확정 무효화 방지), B-08 0행 원인 구분
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake, NotFoundSignal } from '@/features/files/testing/supabase-fake';
 

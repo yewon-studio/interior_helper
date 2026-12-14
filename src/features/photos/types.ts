@@ -1,4 +1,3 @@
-// photos 화면용 타입 (camelCase)
 import type { PhotoPhase } from '@/shared/contracts/domain';
 
 export interface PhotoItem {
@@ -7,7 +6,6 @@ export interface PhotoItem {
   fileId: string;
   thumbFileId: string | null;
   phase: PhotoPhase;
-  /** 'YYYY-MM-DD' 달력 값 */
   capturedOn: string | null;
   description: string;
   isPublic: boolean;

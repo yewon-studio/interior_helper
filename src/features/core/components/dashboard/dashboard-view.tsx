@@ -1,6 +1,3 @@
-// src/features/core/components/dashboard/dashboard-view.tsx (A · PM-00) — 업체 첫 화면 본문
-// 25번 시안: 인사 한 줄 → 숫자 4칸 → (왼쪽) 오늘 확인할 일 · 진행 중 프로젝트 / (오른쪽) 이번 주 · 최근 현장 사진
-// 색은 배지 7톤 토큰만 쓴다 (hex 없음). 각 칸은 원본 화면(D4)으로 링크만 건다 — 편집은 원본에서.
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
@@ -108,7 +105,6 @@ function Kpi({
   );
 }
 
-/** 요청 · 일정 · 도안을 한 목록으로 */
 type TodoRow = { key: string; kind: string; title: string; meta: string; href: string };
 
 function TodoList({ rows, empty }: { rows: TodoRow[]; empty: string }) {
@@ -159,7 +155,7 @@ function ProjectCards({ projects, slug }: { projects: DashProject[]; slug: strin
           >
             <span className="bg-muted relative block aspect-[16/9]">
               {p.coverFileId ? (
-                // eslint-disable-next-line @next/next/no-img-element -- /api/files 가 권한 확인 후 서명 주소로 보낸다
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={routes.file(p.coverFileId)}
                   alt=""
@@ -234,13 +230,11 @@ function WeekPanel({
   const when = (e: WeekEvent) => {
     const time = e.startTime ? formatCalendarTime(e.startTime, locale) : t('allDay');
     if (full) return `${formatCalendarDate(e.startDate, locale)} ${time}`;
-    // 이번 주 안이라 요일만 (오늘은 '오늘')
     return e.startDate === data.today
       ? `${t('todayLabel')} ${time}`
       : `${tc(`view.weekdays.${weekdayOf(e.startDate)}`)} ${time}`;
   };
 
-  // 오른쪽 칸: 오늘 이후 일정만 짧게 / 일정 탭: 이번 주 전체
   const list = full
     ? data.weekEvents
     : data.weekEvents.filter((e) => (e.endDate ?? e.startDate) >= data.today).slice(0, 4);
@@ -336,7 +330,7 @@ function PhotoGrid({ photos, many = false }: { photos: DashItem[]; many?: boolea
               data-ui-key="dashboard-photo-open"
             >
               {p.thumbnailFileId ? (
-                // eslint-disable-next-line @next/next/no-img-element -- /api/files 가 권한 확인 후 서명 주소로 보낸다
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={routes.file(p.thumbnailFileId)}
                   alt={`${p.projectName} · ${p.title}`}

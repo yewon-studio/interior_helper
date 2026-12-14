@@ -1,7 +1,4 @@
 'use client';
-// 메인 사진 보드 (수정1차) — 메인 화면에 프로젝트와 무관하게 사진을 올린다.
-//  구역 3개: 위 슬라이드 · 아래 사례 · 미분류(올려만 둠). 메인에 보이는 사진(슬라이드+사례) 합계 20장.
-//  작게 모아 보는 격자(한 줄 10칸) — 사진을 누르거나 마우스를 올리면 동작 버튼이 나온다.
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -27,7 +24,6 @@ import {
 } from '@/features/portfolio/server/photo-actions';
 import type { ManageMainPhoto } from '@/features/portfolio/server/manage-queries';
 
-// 아래 사례 구역은 없어졌다 (아래쪽은 시공 사례가 맡는다). 예전에 '사례'로 올린 사진은 미분류로 보인다
 const ZONES: MainZone[] = ['slide', 'unsorted'];
 const zoneOf = (p: ManageMainPhoto): MainZone => (p.zone === 'case' ? 'unsorted' : p.zone);
 const ZONE_KEY = { slide: 'zoneSlide', case: 'zoneCase', unsorted: 'zoneUnsorted' } as const;
@@ -81,7 +77,6 @@ export function MainPhotoBoard({
       const res = await uploadMainPhoto(fd);
       if (!res.ok) {
         failed += 1;
-        // 한도에 닿으면 남은 사진은 시도하지 않는다
         if (res.error.code === 'CONFLICT') {
           failed += files.length - done - 1;
           toast.error(errText(res.error));
@@ -189,7 +184,7 @@ export function MainPhotoBoard({
                         aria-label={`${t(ZONE_KEY[zone])} ${i + 1}`}
                         className="focus-visible:ring-ring/50 block w-full overflow-hidden rounded outline-none focus-visible:ring-3"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- 공개 버킷 사본(썸네일) */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={publicImageUrl(p.thumbPath)}
                           alt=""

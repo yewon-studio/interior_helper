@@ -1,8 +1,4 @@
 'use client';
-// 메모 대화창 입력줄 (2026-11 새 디자인) — 고객이 새 메모를 보낸다 (제목은 서버가 본문 앞부분으로, D-33)
-//  · 메모 탭: 클립 버튼으로 도안 · 자재를 골라 연결할 수 있다 (targets)
-//  · 도안 · 자재 옆 칸: 그 항목에 자동 연결 (fixedTarget) + 자주 쓰는 말 버튼 (chips)
-// 추가 전용(원문 수정 · 삭제 없음, POL-019). 실패해도 입력은 남긴다. Ctrl/⌘+Enter 로도 보낸다
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -30,11 +26,8 @@ export function ChatComposer({
   chips = false,
 }: {
   projectId: string;
-  /** 연결할 수 있는 항목 (메모 탭) */
   targets?: Target[];
-  /** 이 항목에 자동 연결 (도안 · 자재 옆 칸) */
   fixedTarget?: { type: RequestTargetType; id: string };
-  /** 자주 쓰는 말 버튼 */
   chips?: boolean;
 }) {
   const t = useTranslations();

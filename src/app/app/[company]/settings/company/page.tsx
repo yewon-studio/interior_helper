@@ -1,4 +1,3 @@
-// src/app/app/[company]/settings/company/page.tsx (A · TASK-015, REQ-050) — PM-61 업체 정보·로고 (owner/manager)
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireCompanyStaff } from '@/features/core';

@@ -1,5 +1,4 @@
 'use client';
-// 견적 PDF 미리보기 (REQ-132) — 권한 재검사 라우트에서 받은 같은 버전의 바이트를 pdfjs 로 그린다
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { routes } from '@/shared/contracts/routes';

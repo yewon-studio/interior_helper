@@ -1,4 +1,3 @@
-// DB-05 후속: 접근 판정·배정 알림 해석이 projects 직접 조회 대신 project_brief RPC 를 쓴다 (시공팀 회귀 방지)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { called, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import { P1, U, X, accessResponder, authOf, chain, type Who } from './testing/access-fixture';

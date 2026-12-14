@@ -20,12 +20,8 @@
     "db:push": "supabase db push",
     "db:test": "supabase test db --linked",
     "db:types": "node scripts/db-types.mjs",
-    "check:ownership": "node scripts/check-ownership.mjs",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run check:messages && npm run test && npm run build",
     "env:init": "node scripts/init-env.mjs",
-    "submit": "node scripts/export-submission.mjs",
-    "merge:submissions": "node scripts/merge-submissions.mjs",
-    "starter:manifest": "node scripts/make-starter-manifest.mjs",
     "check:messages": "node scripts/check-messages.mjs"
   },
   "dependencies": {

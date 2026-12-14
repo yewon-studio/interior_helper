@@ -1,5 +1,3 @@
-// src/features/admin/server/queries.ts — 사이트 관리 화면 조회 (A3~A8). 모두 관리자 RPC 를 RLS 사용자 권한으로 부른다
-// RPC 오류는 화면 오류 경계(error.tsx)로 보낸다 — 조용히 빈 목록으로 바꾸면 "자료 없음"으로 오인된다
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import {
@@ -21,7 +19,6 @@ import type {
   SiteSettings,
 } from '../types';
 
-/** 목록 한 번에 보여 주는 수 */
 export const ADMIN_PAGE_SIZE = 50;
 
 const raise = (what: string, code?: string): never => {
@@ -46,12 +43,10 @@ export async function listCompanies(q?: string, offset = 0): Promise<AdminCompan
   return (data ?? []).map(toCompanyRow);
 }
 
-/** 업체 1곳 (목록 RPC 를 id 로 좁혀 쓴다 — 별도 RPC 를 늘리지 않는다) */
 export async function getCompany(companyId: string): Promise<AdminCompanyRow | null> {
   const rows = await listCompanies();
   const hit = rows.find((r) => r.id === companyId);
   if (hit) return hit;
-  // 첫 쪽에 없으면 끝까지 찾는다 (업체 수가 적은 운영 초기 기준)
   for (let offset = ADMIN_PAGE_SIZE; ; offset += ADMIN_PAGE_SIZE) {
     const page = await listCompanies(undefined, offset);
     const found = page.find((r) => r.id === companyId);
@@ -77,7 +72,6 @@ export async function listUsers(q?: string, offset = 0): Promise<AdminUserRow[]>
   return (data ?? []).map(toUserRow);
 }
 
-/** 업로드 한도·기본 저장공간 (로그인 사용자 누구나 읽는다 — 업로드 화면도 쓴다) */
 export async function getSiteSettings(): Promise<SiteSettings | null> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from('site_settings').select('*').maybeSingle();

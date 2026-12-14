@@ -1,4 +1,3 @@
-// 일정 일시 표시 — date/time 달력 값은 시간대 변환 없이 dates.ts 로 (POL-023, 헌법 10.6)
 import { formatCalendarDate, formatCalendarTime, type DateLocale } from '@/shared/lib/dates';
 
 export function formatEventWhen(
@@ -24,7 +23,6 @@ export function formatEventWhen(
   return e.startTime ? text : `${text} · ${labels.allDay}`;
 }
 
-/** 칩에 쓰는 짧은 시각 (종일이면 라벨) */
 export function chipTime(startTime: string | null, locale: DateLocale, allDay: string): string {
   return startTime ? formatCalendarTime(startTime, locale) : allDay;
 }

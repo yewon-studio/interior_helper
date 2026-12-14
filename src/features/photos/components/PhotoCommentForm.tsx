@@ -1,5 +1,4 @@
 'use client';
-// D-34 · CU-07 사진 댓글 입력 — 고객: 새 댓글 / 디자이너: 그 고객 대화에 답글. 추가 전용
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -19,7 +18,6 @@ export function PhotoCommentForm({
 }: {
   projectId: string;
   photoId: string;
-  /** 디자이너 답글일 때 답할 고객 */
   threadOwner?: string | null;
 }) {
   const t = useTranslations();
@@ -30,7 +28,6 @@ export function PhotoCommentForm({
   const [fieldError, setFieldError] = useState<string>();
   const [pending, start] = useTransition();
   const reply = threadOwner !== null;
-  // 한 화면에 여러 사진의 입력칸이 있을 수 있다(마이홈) — 사진 id 까지 넣어 id 가 겹치지 않게
   const inputId = `photo-comment-${photoId}-${threadOwner ?? 'new'}`;
 
   const submit = (event: FormEvent) => {

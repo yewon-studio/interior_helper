@@ -1,4 +1,3 @@
-// A-03: 실패 응답 시간 평준화 — 요청 시작부터 최소 시간(+지터)까지 기다린다
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   FAILURE_JITTER_MS,
@@ -14,8 +13,8 @@ afterEach(() => {
 
 describe('A-03 remainingDelay', () => {
   it('정상: 빠른 실패(422)와 느린 실패는 같은 목표 시각까지 맞춘다', () => {
-    const fast = remainingDelay(0, 50, 0); // 50ms 만에 실패
-    const slow = remainingDelay(0, 400, 0); // 400ms 만에 실패
+    const fast = remainingDelay(0, 50, 0);
+    const slow = remainingDelay(0, 400, 0);
     expect(50 + fast).toBe(FAILURE_MIN_MS);
     expect(400 + slow).toBe(FAILURE_MIN_MS);
   });

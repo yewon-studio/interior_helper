@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/project-forms.tsx (A · TASK-005·007) — 프로젝트 생성 Sheet(PM-01)·기본 정보 폼(PM-10)
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -30,12 +29,10 @@ function StatusSelect({ id, defaultValue }: { id: string; defaultValue: ProjectS
   );
 }
 
-/** REQ-011: 이름·현장·기간·상태 → 생성 후 PM-03. id 는 Sheet 를 열 때 만든다 (POL-038) */
 export function ProjectCreateSheet({ companySlug }: { companySlug: string }) {
   const t = useTranslations('projects');
   const [state, action] = useActionState(createProject, null);
   const [id] = useState(() => crypto.randomUUID());
-  // D-02: 열림 상태를 ?mode=new 와 동기화 — 빈 화면 '생성' 링크·버튼·새로고침 모두 같은 상태
   const [mode, setMode] = useSearchParamState('mode');
   const open = mode === 'new';
   const fe = state && !state.ok ? state.error.fieldErrors : undefined;
@@ -82,14 +79,8 @@ export function ProjectCreateSheet({ companySlug }: { companySlug: string }) {
   );
 }
 
-/**
- * A-06: 충돌 뒤 "최신 불러오기" 로 넘어갈 때 사용자가 입력한 값을 잠시 보관한다 (프로젝트별 1개).
- * 부모가 key={project.version} 으로 다시 그리므로 컴포넌트 상태는 사라진다 → 모듈 범위에 둔다.
- * 새 인스턴스가 마운트되면 꺼내 쓰고 지운다.
- */
 const basicsDrafts = new Map<string, Record<string, string>>();
 
-/** 테스트 전용 */
 export function _basicsDraftFor(projectId: string) {
   return basicsDrafts.get(projectId);
 }
@@ -102,16 +93,14 @@ function formValues(form: FormData): Record<string, string> {
   return out;
 }
 
-/** REQ-017: 기본 정보·현재 공정·고객 공개 (PM-10 기본 정보 구역) — 부모는 key={project.version} 을 준다 */
 export function ProjectBasicsForm({ project }: { project: ProjectDetail }) {
   const t = useTranslations();
   const router = useRouter();
-  // A-06: 성공한 저장의 version 을 상태로 기억한다. 이후 검증 오류가 나도 baseVersion 이 되돌아가지 않는다
   const [baseVersion, setBaseVersion] = useState(project.version);
   const [conflict, setConflict] = useState(false);
   const [draft, setDraft] = useState(() => basicsDrafts.get(project.id) ?? null);
   useEffect(() => {
-    basicsDrafts.delete(project.id); // 한 번 꺼내 쓴 입력은 지운다
+    basicsDrafts.delete(project.id);
   }, [project.id]);
 
   const [state, action] = useActionState(
@@ -140,8 +129,6 @@ export function ProjectBasicsForm({ project }: { project: ProjectDetail }) {
         action={
           <Button
             onClick={() => {
-              // 최신 내용으로 다시 그린다(부모 key 변경 → 새 인스턴스가 보관한 입력을 채운다).
-              // 버전이 그대로면(행을 볼 수 없게 됨 등) 같은 인스턴스에서 폼으로 돌아간다
               setConflict(false);
               router.refresh();
             }}

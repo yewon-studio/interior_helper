@@ -1,5 +1,4 @@
 'use client';
-// PM-14 / PM-15 재확인 요청 (REQ-121) — 사유 필수. 확정 상태일 때만 보인다. 위험 동작 → AlertDialog
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

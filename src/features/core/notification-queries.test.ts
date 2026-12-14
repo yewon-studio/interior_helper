@@ -1,4 +1,3 @@
-// A-07 알림 영역 구분·수신자 명시 / A-14 프로젝트 이름 일괄 조회·해석기 동시성 제한
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { called, callOf, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import {
@@ -89,7 +88,6 @@ describe('A-07 영역별 알림 종류', () => {
     expect(isTypeInArea('item_published', 'app')).toBe(false);
     expect(isTypeInArea('item_published', 'portal')).toBe(true);
     expect(isTypeInArea('request_created', 'portal')).toBe(false);
-    // CR-11(F11): 시공팀은 일정 탭이 켜진 현장의 일정 변경도 받는다
     expect(typesForArea('field')).toEqual(['assignment_changed', 'schedule_changed']);
     expect(isTypeInArea('item_published', 'field')).toBe(false);
     for (const a of ['app', 'portal', 'field'] as const)
@@ -145,7 +143,7 @@ describe('A-07/A-14 listNotifications', () => {
     expect(called(q, 'eq', 'recipient_id', U)).toBe(true);
     expect(called(q, 'in', 'type', typesForArea('app'))).toBe(true);
     expect(called(q, 'eq', 'company_id', X)).toBe(true);
-    expect(fake.of('projects')).toHaveLength(1); // 일괄 1회
+    expect(fake.of('projects')).toHaveLength(1);
     expect((callOf(fake.of('projects')[0]!, 'in')?.[2] as string[]).sort()).toEqual(
       [P1, P2].sort(),
     );

@@ -1,5 +1,3 @@
-// 일정 달력 계산 — 'YYYY-MM-DD' 달력 값끼리의 산술만 한다 (POL-023: 시간대 변환 없음). 순수 함수.
-// Date.UTC 는 달력 칸 계산용 숫자 도구로만 쓰고, 표시는 dates.ts 로 한다.
 import { weekdayOf } from '@/shared/lib/dates';
 
 const DAY_MS = 86_400_000;
@@ -53,7 +51,6 @@ export function daysInMonth(month: string): number {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
 
-/** 월간 그리드 — 일요일 시작, 앞뒤 달 날짜로 주를 채운다 (REQ-230) */
 export function buildMonthGrid(month: string): string[][] {
   const first = `${month}-01`;
   const last = `${month}-${pad(daysInMonth(month))}`;
@@ -66,7 +63,6 @@ export function buildMonthGrid(month: string): string[][] {
   return weeks;
 }
 
-/** 기준일이 속한 주(일~토) — 모바일 주간 목록 */
 export function weekDays(anchor: string): string[] {
   const start = addDaysYmd(anchor, -weekdayOf(anchor));
   return Array.from({ length: 7 }, (_, i) => addDaysYmd(start, i));
@@ -76,7 +72,6 @@ export function eventEnd(e: { startDate: string; endDate: string | null }): stri
   return e.endDate ?? e.startDate;
 }
 
-/** 그날 걸친 일정 (종료일 포함) — 종일 먼저, 그다음 시작 시각·제목·id 순 */
 export function eventsOnDay<
   T extends {
     id: string;
@@ -97,7 +92,6 @@ export function eventsOnDay<
     });
 }
 
-/** 타임라인 범위 — 프로젝트 공사 기간과 일정 범위를 합친다 */
 export function timelineRange(
   project: { startDate: string | null; endDate: string | null },
   events: { startDate: string; endDate: string | null }[],
@@ -114,7 +108,6 @@ export function timelineRange(
   return { from, to: to < from ? from : to };
 }
 
-/** 타임라인 막대 위치(%) — 종료일 포함 */
 export function spanPercent(
   range: { from: string; to: string },
   start: string,

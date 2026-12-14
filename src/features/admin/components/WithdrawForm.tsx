@@ -1,5 +1,4 @@
 'use client';
-// src/features/admin/components/WithdrawForm.tsx — 본인 탈퇴 (A10). 확인 체크 후 제출, 성공하면 서버가 첫 화면으로 보낸다
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/shared/ui/checkbox';

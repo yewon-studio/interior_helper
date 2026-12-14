@@ -1,4 +1,3 @@
-// src/shared/ui/button-link.tsx (A) — 버튼 모양의 링크 (next/link). 서버 컴포넌트에서도 쓸 수 있다
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { VariantProps } from 'class-variance-authority';

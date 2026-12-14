@@ -1,5 +1,4 @@
 'use client';
-// 일정 보관·복원 PM-18 — 삭제 없음 (POL-020). 보관은 확인 대화상자(AlertDialog), 복원은 즉시
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -53,7 +52,6 @@ export function ScheduleArchiveButton({
           {t('common.action.restore')}
         </Button>
       ) : (
-        // 트리거 schedule-archive · 패널 schedule-archive-dialog · 확인 schedule-archive-confirm
         <ConfirmDialog
           trigger={
             <>

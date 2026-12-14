@@ -1,5 +1,4 @@
 // @vitest-environment node
-// INT-01: 고객 viewer 면 공개 버전 + 보관되지 않은 견적만. B-07: 고객은 published_at 순, 비공개 버전은 '등록' 문구
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 
@@ -40,7 +39,6 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('estimates summaryProvider.recent (INT-01, B-07)', () => {
   it('고객 viewer: 공개 버전만, published_at 순, 보관된 상위 견적은 제외', async () => {
-    // e-archived 는 상위 견적 archived_at 필터로 제목이 돌아오지 않는다
     const fake = useFake(
       [v({}), v({ id: 'v2', estimate_id: 'e-archived' })],
       [{ id: 'e1', title: '1차 견적' }],

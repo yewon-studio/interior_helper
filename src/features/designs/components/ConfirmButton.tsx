@@ -1,9 +1,4 @@
 'use client';
-// CL-14 / CL-15 확정 버튼 (REQ-120, 02 문서 6.5) — 확정권 고객에게만 그린다. 3상태:
-//   none            → [이 도안/자재 확정]
-//   confirmed       → "○○님이 2026-10-06 14:20 확정(리비전 2)" (버튼 없음)
-//   needs_reconfirm → 재확인 필요 배지(attention) + [변경됨 — 다시 확정]
-// 클릭 → AlertDialog(확정 대상 요약) → RPC. STALE_REVISION 이면 "내용이 바뀌었습니다…" + 새로고침
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -31,12 +26,9 @@ export function ConfirmButton({
   projectId: string;
   targetType: ConfirmTargetType;
   targetId: string;
-  /** 화면이 보고 있는 리비전 (도안 = 현재 버전, 자재 = revision) */
   revision: number;
   state: ConfirmState;
-  /** 대화상자에 보여 줄 확정 대상 요약 */
   summary: string;
-  /** confirmed 일 때 보여 줄 기록 문구 (designs.record.line 으로 서버에서 만든 값) */
   confirmedLine?: string | null;
 }) {
   const t = useTranslations(targetType);

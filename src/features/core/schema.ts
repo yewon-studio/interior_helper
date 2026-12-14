@@ -1,5 +1,3 @@
-// src/features/core/schema.ts (A) — zod 스키마. 길이는 마이그레이션 CHECK 와 같다 (20261006000100_a_foundation.sql)
-// 메시지는 errors.json 의 field.* 키. 인자가 필요한 키는 'field.tooLong|120' 처럼 | 뒤에 값을 붙인다 (FieldError 가 해석).
 import { z } from 'zod';
 import { CUSTOMER_TITLE_FONTS } from './customer-style';
 import {
@@ -25,7 +23,6 @@ const text = (max: number, min = 0) => {
   return s;
 };
 
-/** 빈 문자열 → null 인 선택 날짜 */
 const optionalDate = z
   .string()
   .trim()
@@ -43,7 +40,6 @@ const checkbox = z
 const uuid = z.string().uuid({ message: 'field.invalid' });
 const version = z.coerce.number().int().min(1);
 
-/** POL-034: 10~72자, 흔한 비밀번호·한 글자 반복 거절 */
 const COMMON_PASSWORDS = new Set([
   '1234567890',
   '12345678910',
@@ -91,7 +87,6 @@ export const slugSchema = z
     message: 'field.slugReserved',
   });
 
-// ── 인증 ───────────────────────────────────────────────────────────
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, { message: 'field.required' }).max(PASSWORD_RULE.max),
@@ -144,13 +139,12 @@ export const acceptNewAccountSchema = z
 
 export const localeSchema = z.object({ locale: z.enum(['ko', 'en']) });
 
-// ── 프로젝트 ───────────────────────────────────────────────────────
 const dateOrder = <T extends { startDate: string | null; endDate: string | null }>(v: T) =>
   !v.startDate || !v.endDate || v.endDate >= v.startDate;
 
 export const projectCreateSchema = z
   .object({
-    id: uuid, // POL-038: 폼을 열 때 만든 id
+    id: uuid,
     name: text(120, 1),
     siteAddress: text(200),
     startDate: optionalDate,
@@ -178,7 +172,6 @@ export const homeSectionsSchema = z
   .length(4)
   .refine((v) => new Set(v.map((s) => s.key)).size === 4, { message: 'field.invalid' });
 
-/** 고객 포털 탭 → files.id (CR-A-10) */
 export const pageImagesSchema = z.partialRecord(z.enum(PORTAL_TABS), uuid);
 
 export const homeUpdateSchema = z.object({
@@ -187,10 +180,8 @@ export const homeUpdateSchema = z.object({
   homeMessage: z.string().max(2000, { message: 'field.tooLong|2000' }),
   homeSections: homeSectionsSchema,
   homeTheme: z.enum(HOME_THEMES, { message: 'field.select' }),
-  /** 페이지 이미지는 템플릿에서 복사된 것만 — 프로젝트 화면에서는 유지 또는 제거만 (DB 트리거가 파일 검사) */
   pageImages: pageImagesSchema,
   pageTone: z.enum(PAGE_TONES, { message: 'field.select' }),
-  /** 고객 화면 제목 글꼴·굵기 (customer-style.ts) */
   titleFont: z.enum(CUSTOMER_TITLE_FONTS, { message: 'field.select' }),
   titleWeight: z.union([z.literal(400), z.literal(500), z.literal(600)], {
     message: 'field.select',
@@ -203,7 +194,6 @@ export const projectArchiveSchema = z.object({
   archive: z.boolean(),
 });
 
-// ── 참여자·초대 (REQ-003, REQ-018) ─────────────────────────────────
 const periodRefine = <T extends { validFrom: string | null; validUntil: string | null }>(v: T) =>
   !v.validFrom || !v.validUntil || v.validUntil >= v.validFrom;
 
@@ -232,7 +222,6 @@ export const participantUpdateSchema = z
     validFrom: optionalDate,
     validUntil: optionalDate,
     canConfirm: checkbox,
-    /** 고객 · 시공팀 이름 (PM 은 보내지 않는다 — 업체 구성원 이름은 본인만) */
     displayName: text(80, 1).optional(),
   })
   .refine(periodRefine, { message: 'field.dateOrder', path: ['validUntil'] });
@@ -245,7 +234,6 @@ export const participantRevokeSchema = z.object({
 
 export const inviteRevokeSchema = z.object({ inviteId: uuid, projectId: uuid.nullable() });
 
-// ── 고객 카드 (REQ-020·021) ────────────────────────────────────────
 export const clientCreateSchema = z.object({
   id: uuid,
   name: text(80, 1),
@@ -263,7 +251,6 @@ export const clientCreateSchema = z.object({
 export const clientUpdateSchema = clientCreateSchema.extend({ baseVersion: version });
 
 export const clientLinkSchema = z.object({ clientId: uuid, projectId: uuid });
-/** DB-08 연결 해제 */
 export const clientUnlinkSchema = clientLinkSchema;
 
 export const clientArchiveSchema = z.object({
@@ -272,7 +259,6 @@ export const clientArchiveSchema = z.object({
   archive: z.boolean(),
 });
 
-// ── 업체 설정 (REQ-050~053) ────────────────────────────────────────
 export const companyUpdateSchema = z.object({
   companyId: uuid,
   baseVersion: version,
@@ -316,8 +302,6 @@ export const memberRemoveSchema = z.object({
 
 export const resetLinkSchema = z.object({ companyId: uuid, targetUserId: uuid });
 
-// ── 디자이너 페이지 2단계 (D-12·D-16·D-17) ─────────────────────────────
-/** D-12: 디자이너가 고객·시공팀 계정을 만들고 프로젝트에 배정 */
 export const externalAccountSchema = z
   .object({
     projectId: uuid,
@@ -334,24 +318,19 @@ export const externalAccountSchema = z
     path: ['canConfirm'],
   });
 
-/** D-16: 임시 비밀번호 재발송 (아직 첫 로그인 변경 전인 계정만) */
 export const resendTempPasswordSchema = z.object({ projectId: uuid, userId: uuid });
 
-/** D-17: 이 업체에서의 고객·시공팀 접근 일괄 회수 */
 export const companyAccessRevokeSchema = z.object({ companyId: uuid, userId: uuid });
 
-/** D-36: 담당자의 프로젝트 생성 권한 요청 */
 export const createPermissionRequestSchema = z.object({
   companyId: uuid,
   note: z.string().trim().max(500, 'field.tooLong').default(''),
 });
-/** D-36 · CA-07: 업체관리자가 요청 승인·거절 */
 export const createPermissionDecideSchema = z.object({
   companyId: uuid,
   requestId: uuid,
   approve: z.boolean(),
 });
-/** D-36 · CA-07: 업체관리자가 담당자 권한 켜기·끄기 */
 export const createPermissionSetSchema = z.object({
   companyId: uuid,
   memberId: uuid,

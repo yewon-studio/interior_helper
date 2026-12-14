@@ -1,5 +1,4 @@
 'use client';
-// PM-05 / CL-05 자재 필터 (REQ-110) — 카테고리·공간·검색어 독립 결합, query 로 표현 (새 뎁스 아님)
 import { useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';

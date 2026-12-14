@@ -1,5 +1,4 @@
 'use client';
-// 처리 상태 변경 PM-16 — 현재 상태에서 허용된 전환만 (REQ-205, ST-200)
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

@@ -1,5 +1,4 @@
 'use client';
-// src/shared/ui/switch-field.tsx (A) — 라벨·설명이 붙은 켜기/끄기 (base-ui Switch: 키보드·스크린리더 지원)
 import type { ComponentProps } from 'react';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/lib/utils';

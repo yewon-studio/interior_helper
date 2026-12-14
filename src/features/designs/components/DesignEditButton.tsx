@@ -1,7 +1,4 @@
 'use client';
-// PM-14 도안 정보 수정 (REQ-106) — 낙관적 잠금, 충돌 시 입력 보존 + 최신 내용 안내
-// B-12: useForm({ values }) 는 props 가 바뀔 때마다(=router.refresh) 입력을 덮어써서 충돌 후 입력이 사라졌다.
-//       → defaultValues + 시트를 열 때만 reset, 새로고침으로 바뀐 baseVersion 만 setValue, 그때 충돌 안내를 지운다.
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -34,7 +31,6 @@ export function DesignEditButton({
   baseVersion: number;
   title: string;
   description: string;
-  /** D-26 */
   space?: MaterialSpace | null;
 }) {
   const t = useTranslations('designs');
@@ -51,14 +47,11 @@ export function DesignEditButton({
   });
 
   const openSheet = () => {
-    // 열 때만 서버 값으로 채운다 (편집 중 새로고침은 입력을 건드리지 않는다)
     reset({ projectId, id, baseVersion, title, description, space });
     setServerError(null);
     setOpen(true);
   };
 
-  // '최신 내용 불러오기' 후 새 버전이 오면 잠금 기준만 바꾸고 충돌 안내를 지운다 (사용자 입력 유지)
-  // (렌더 중 이전 값 비교 — effect 안 setState 금지 규칙, react.dev "you might not need an effect")
   const [seenVersion, setSeenVersion] = useState(baseVersion);
   if (seenVersion !== baseVersion) {
     setSeenVersion(baseVersion);
@@ -71,7 +64,6 @@ export function DesignEditButton({
   const submit = handleSubmit((values) =>
     start(async () => {
       setServerError(null);
-      // 잠금 기준은 항상 최신 props (폼 값이 늦게 반영돼도 안전)
       const res = await updateDesign({ ...values, baseVersion });
       if (!res.ok) {
         setServerError(res.error);

@@ -1,4 +1,3 @@
-// 상태 6종 루트의 표준 data-ui-key (e2e 가 문구 대신 이 키로 판정)
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {

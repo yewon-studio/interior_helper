@@ -1,4 +1,3 @@
-// C-05 — 관련 항목 저장 검증은 선택지와 같은 범위(같은 업체·보관 아님·편집 가능한 프로젝트)만 허용
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/requests/testing';
 

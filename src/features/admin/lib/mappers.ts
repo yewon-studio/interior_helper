@@ -1,4 +1,3 @@
-// src/features/admin/lib/mappers.ts — RPC 결과 행(snake_case) → 화면 타입. DB 를 부르지 않는 순수 함수
 import type {
   AdminAuditRow,
   AdminCompanyRow,
@@ -106,7 +105,6 @@ export function toAuditRow(r: Row): AdminAuditRow {
   };
 }
 
-/** 정리 대상 파일을 저장소 버킷별로 묶는다 (Storage remove 는 버킷 단위 호출) */
 export function groupPathsByBucket(
   files: Pick<CleanupCandidate, 'bucket' | 'path'>[],
 ): Map<string, string[]> {

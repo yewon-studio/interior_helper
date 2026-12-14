@@ -1,4 +1,3 @@
-// src/shared/ui/test-intl.tsx (A) — 컴포넌트 테스트용 next-intl 래퍼 (ko 메시지). 테스트에서만 import 한다
 import { readFileSync } from 'node:fs';
 import type { ReactNode } from 'react';
 import { render } from '@testing-library/react';

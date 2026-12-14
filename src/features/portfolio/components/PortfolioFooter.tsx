@@ -1,7 +1,3 @@
-// 5) 공개 페이지 바닥 칸 — 업체가 관리 탭에서 고친다 (비운 칸은 안 보임). 화면 끝까지 칠하고 안쪽은 본문과 같은 폭
-//  위: [바닥 문구 · FOLLOW US 아이콘]  [CONTACT 전화·상담 시간·이메일]
-//  아래: 사업자 정보 한 줄 · © 줄 · 서비스 표시
-// 색: 분위기(page_tone)를 따라가는 3가지 (same / soft / deep, brand.ts footerColors) — 21개 조합 모두 4.5:1 이상
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -152,7 +148,6 @@ export function PortfolioFooter({ company }: { company: PortfolioCompany }) {
               {company.csHours ? <p className="mb-2 text-[15px]">{company.csHours}</p> : null}
               {company.contactUrl ? (
                 <p className="mb-2 text-[15px]">
-                  {/* 상담 링크 (카카오톡 채널 등) — 2026-11: 머리 '상담 신청'이 이 칸으로 내려오므로 여기서도 연결 */}
                   <a
                     href={company.contactUrl}
                     target="_blank"

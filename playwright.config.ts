@@ -1,4 +1,3 @@
-// playwright.config.ts (A · 스타터 고정) — E2E. 담당별 폴더 tests/e2e/<a|b|c>/ 에 둔다. dev Supabase 필요.
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.APP_ORIGIN ?? 'http://localhost:3000';

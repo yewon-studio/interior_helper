@@ -1,4 +1,3 @@
-// 사진 필터바 — 진행/보관함(분할 탭) + 공정·촬영일 범위·업로더 독립 필터 (REQ-210). GET 폼 (새로고침·뒤로가기 유지)
 import { useTranslations } from 'next-intl';
 import { ListFilter } from 'lucide-react';
 import { PHOTO_PHASES } from '@/shared/contracts/domain';
@@ -23,7 +22,6 @@ export function PhotoFilters({
   filters: PhotoListFilters;
   uploaders: { id: string; name: string | null }[] | null;
   showArchiveTabs: boolean;
-  /** 시공팀 화면의 ?project= 처럼 항상 유지할 query */
   extra?: Record<string, string>;
 }) {
   const t = useTranslations('photos');

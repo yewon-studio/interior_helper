@@ -1,6 +1,4 @@
 'use client';
-// src/features/core/components/participants.tsx (A · TASK-007, REQ-003·018) — PM-10 참여자 구역의 대화형 부분
-// [PM 배정] [고객 계정 만들기] [시공팀 계정 만들기](D-12) · 임시 비밀번호 재발송(D-16) · 이름·기간·확정권 수정 · 회수
 import { useActionState, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -76,7 +74,6 @@ export function AssignPmForm({
   );
 }
 
-/** 이름(고객·시공팀)·기간·확정권 수정 (확정권은 고객만) */
 export function ParticipantEditSheet({ projectId, p }: { projectId: string; p: ParticipantItem }) {
   const t = useTranslations();
   const router = useRouter();
@@ -108,7 +105,6 @@ export function ParticipantEditSheet({ projectId, p }: { projectId: string; p: P
         <input type="hidden" name="projectId" value={projectId} />
         <input type="hidden" name="participantId" value={p.id} />
         <input type="hidden" name="baseVersion" value={p.version} />
-        {/* 고객 · 시공팀 이름 (PM 은 업체 구성원이라 본인이 바꾼다) */}
         {p.role !== 'pm' ? (
           <FormRow
             label={t('auth.field.displayName')}
@@ -169,11 +165,8 @@ export function ParticipantEditSheet({ projectId, p }: { projectId: string; p: P
   );
 }
 
-// ── D-12·D-13·D-16 고객·시공팀 계정 만들기 (초대 링크 대체) ─────────────────────
-
 type Shown = { email: string; tempPassword: string } | null;
 
-/** 메일을 보내지 못했을 때만 임시 비밀번호를 한 번 보여 준다 (닫으면 다시 볼 수 없음) */
 export function TempPasswordDialog({ shown, onClose }: { shown: Shown; onClose: () => void }) {
   const t = useTranslations();
   const text = shown
@@ -224,10 +217,6 @@ function useAccountResultToast() {
   };
 }
 
-/**
- * D-12: 고객·시공팀 계정 만들기. 버튼은 역할마다 따로 (고객 / 시공팀).
- * projectId 를 주면 그 프로젝트로 고정(PM-10), projects 를 주면 프로젝트를 고른다(업체 설정, D-13).
- */
 export function ExternalAccountSheet({
   role,
   projectId,
@@ -377,7 +366,6 @@ export function ExternalAccountSheet({
   );
 }
 
-/** D-16: 임시 비밀번호 재발송 — 첫 로그인 전 계정만 (서버가 판정, 이미 바꾼 계정은 CONFLICT) */
 export function ResendTempPasswordButton({
   projectId,
   userId,

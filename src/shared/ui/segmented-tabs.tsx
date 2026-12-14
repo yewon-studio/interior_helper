@@ -1,5 +1,3 @@
-// src/shared/ui/segmented-tabs.tsx (A) — 링크 기반 분할 탭 (진행/보관함·상태 필터). 목록 상태는 query — 새 뎁스 아님 (02 문서 4장)
-// 현재 칸은 aria-current="page" + 바탕·글자 굵기로 구분 (색만으로 구분하지 않음). 서버·클라이언트 공용
 import Link from 'next/link';
 import { cn } from '@/shared/lib/utils';
 
@@ -9,7 +7,6 @@ export type SegmentedTabItem = {
   label: string;
   current: boolean;
   uiKey?: string;
-  /** 칸 옆 건수 */
   count?: number;
 };
 
@@ -18,7 +15,6 @@ export function SegmentedTabs({
   items,
   className,
 }: {
-  /** nav 이름 (aria-label) */
   label: string;
   items: SegmentedTabItem[];
   className?: string;

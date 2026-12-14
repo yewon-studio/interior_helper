@@ -1,5 +1,3 @@
-// 일정 보드 — 월간(md 이상) + 주간 목록(모바일) + 선택한 날 / 타임라인 (PM-08 · CL-08 · PM-30 공통)
-// 도구 줄(달 이동 | 보기 전환) → 달력. 02 문서 6.4
 import { useTranslations } from 'next-intl';
 import { addDaysYmd, buildMonthGrid, shiftMonth, weekDays } from '../lib/calendar';
 import { scheduleHref, type ScheduleViewState } from '../lib/view-params';
@@ -25,13 +23,9 @@ export function ScheduleBoard({
 }: {
   state: ScheduleViewState;
   today: string;
-  /** routes 로 만든 목록 경로 */
   base: string;
-  /** 전체 캘린더의 ?projects= 처럼 항상 유지할 query */
   extraQuery?: Record<string, string>;
-  /** 월간 그리드 범위의 일정 */
   events: ScheduleEvent[];
-  /** 타임라인 보기일 때: 프로젝트 기간 + 전체 일정 */
   timeline?: {
     project: { startDate: string | null; endDate: string | null };
     events: ScheduleEvent[];
@@ -39,7 +33,6 @@ export function ScheduleBoard({
   eventHref: (e: ScheduleEvent) => string;
   projectNames?: Map<string, string>;
   showVisibility: boolean;
-  /** 빈 달 문구. 호출자가 이미 빈 결과 안내(필터 빈 결과 등)를 보이면 null (C-09 — 이중 표시 방지) */
   emptyText: string | null;
   allowTimeline?: boolean;
 }) {

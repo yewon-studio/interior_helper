@@ -1,5 +1,4 @@
 'use client';
-// D-26~D-28 도안 공간·대표·순서 (디자이너 화면) — 공간 선택칸 · 대표 지정 버튼 · 위/아래 이동
 import { useTransition, type ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -12,7 +11,6 @@ import { useActionErrorText } from '@/shared/ui/action-error';
 import { moveDesign, moveDesignSpace, setMainDesign } from '@/features/designs/server/actions';
 import type { Space } from '@/features/designs/lib/order';
 
-/** 공간 선택 (빈 값 = 전체). react-hook-form register 결과를 그대로 펼쳐 넣는다 */
 export function DesignSpaceSelect({
   legacy,
   ...props
@@ -22,7 +20,6 @@ export function DesignSpaceSelect({
   return (
     <NativeSelect data-ui-key="design-space-select" {...props}>
       <option value="">{t('space.all')}</option>
-      {/* 옛 값(침실·욕실)이 들어 있는 도안은 그 값을 그대로 보여 준다 */}
       {legacy === 'bedroom' || legacy === 'bathroom' || legacy === 'common' ? (
         <option value={legacy}>{tm(`space.${legacy}`)}</option>
       ) : null}
@@ -35,7 +32,6 @@ export function DesignSpaceSelect({
   );
 }
 
-/** react-hook-form: '' → null */
 export const spaceValue = (v: unknown) => (v === '' || v == null ? null : v);
 
 export function MainDesignButton({ projectId, id }: { projectId: string; id: string }) {
@@ -117,7 +113,6 @@ export function DesignMoveButtons({
   );
 }
 
-/** D-28 공간 순서 위/아래 (공간 묶음 제목 옆) */
 export function DesignSpaceMoveButtons({
   projectId,
   space,

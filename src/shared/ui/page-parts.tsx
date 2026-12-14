@@ -1,11 +1,9 @@
-// src/shared/ui/page-parts.tsx (A) — 페이지 머리·더 보기(30개 단위)·브레드크럼 (02 문서 2.1·5장)
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '@/shared/ui/button-link';
 
-/** 페이지 머리: 제목(h1 24px) · 설명 · 보조 정보(건수 등) · 행동 칸. eyebrow(영역/순번)는 사양에 없다 */
 export function PageHeader({
   title,
   description,
@@ -14,7 +12,6 @@ export function PageHeader({
 }: {
   title: ReactNode;
   description?: ReactNode;
-  /** 설명 아래 작은 보조 정보 (예: '12건') */
   meta?: ReactNode;
   actions?: ReactNode;
 }) {
@@ -34,7 +31,6 @@ export function PageHeader({
   );
 }
 
-/** '더 보기'(30개 단위) — href 는 routes 로 만든 경로 + ?cursor= · ?size= · ?limit= 어느 쿼리든. null 이면 그리지 않음 */
 export function LoadMore({
   href,
   label,
@@ -55,7 +51,6 @@ export function LoadMore({
   );
 }
 
-/** D1 › D2 › D3 › D4 */
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   const t = useTranslations('common');
   return (

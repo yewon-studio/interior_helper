@@ -1,6 +1,3 @@
-// 메모 대화창 (CL-06 메모 탭 · 도안 · 자재 옆 메모 칸 공용, 2026-11 새 디자인)
-// 메모(원문) · 정정 · 답변을 시간 순으로 한 대화처럼: 보는 사람 글은 오른쪽(진한 브라운), 상대 글은 왼쪽(연한 베이지)
-// 원문 위에는 연결 항목 카드(도안 · 자재), 아래에는 처리 상태(누르면 메모 상세). 날짜가 바뀌면 구분선
 import Link from 'next/link';
 import { ChevronRight, FileImage, Package } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -42,17 +39,13 @@ export function MemoChat({
 }: {
   memos: ChatMemo[];
   perspective?: 'customer' | 'editor';
-  /** 처리 상태를 누르면 여는 메모 상세 */
   memoHref: (id: string) => string;
-  /** 연결 항목 카드를 누르면 여는 도안 · 자재 화면 (없으면 카드를 그리지 않는다) */
   targetHref?: (target: RequestTarget) => string;
-  /** 옆 메모 칸처럼 좁은 곳 — 날짜 구분선 없이 */
   compact?: boolean;
 }) {
   const t = useTranslations('requests');
   const locale = (useLocale() === 'en' ? 'en' : 'ko') as DateLocale;
 
-  // 메모마다 마지막 내 글 아래에 상태를 붙이고, 전체는 시간 순으로 섞는다
   const flat = memos.flatMap((memo) => {
     const mineIds = memo.entries
       .filter((e) => (perspective === 'customer' ? e.kind !== 'reply' : e.kind === 'reply'))

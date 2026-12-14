@@ -1,5 +1,3 @@
-// src/app/field/sites/[project]/layout.tsx — 시공팀 현장 컨테이너 (F2·F13): 머리글·켜진 탭·페이지 분위기
-// 유효 배정이 아니거나 끝난 현장은 404 (POL-006). 탭은 담당자가 켠 것만 + 현장 사진
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

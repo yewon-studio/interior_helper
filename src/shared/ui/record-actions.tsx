@@ -1,6 +1,4 @@
 'use client';
-// src/shared/ui/record-actions.tsx (A) — 보관/복원 · 고객 공개 전환 버튼 (낙관적 잠금 baseVersion 액션, REQ-106·113·133)
-// 서버 컴포넌트에서 바로 쓸 수 있게 Server Action + 직렬화 가능한 payload 를 받는다
 import { useState, useTransition, type ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -33,7 +31,6 @@ function useRunner(action: VersionedAction, onDone: (ok: boolean) => void) {
   return { pending, run };
 }
 
-/** 보관(확인 대화상자) / 복원(즉시) */
 export function ArchiveToggle({
   action,
   payload,
@@ -80,7 +77,6 @@ export function ArchiveToggle({
   );
 }
 
-/** 고객 공개 전환 — role="switch". confirm 을 주면 공개 전에 확인 */
 export function PublishToggle({
   action,
   payload,

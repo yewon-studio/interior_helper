@@ -47,7 +47,7 @@ describe('PortfolioGrid — 카드', () => {
     );
     expect(card).toHaveTextContent('32PY');
     expect(card).toHaveTextContent('9Weeks');
-    expect(card).toHaveAccessibleName(/32평.*공사 9주/); // 화면 읽기는 한국어로
+    expect(card).toHaveAccessibleName(/32평.*공사 9주/);
     expect(card.textContent).not.toContain('청담동');
   });
   it('평수·기간이 없으면 그 칸을 뺀다', () => {
@@ -135,7 +135,7 @@ describe('PortfolioGrid — D 가로 넘김', () => {
     expect(screen.getByRole('button', { name: portfolio.public.carouselPrev })).toBeDisabled();
     expect(screen.getByRole('button', { name: portfolio.public.carouselNext })).toBeInTheDocument();
     expect(container).toHaveTextContent('01 / 04');
-    expect(screen.queryByRole('group')).toBeNull(); // 가로 넘김엔 필터 없음
+    expect(screen.queryByRole('group')).toBeNull();
   });
 });
 
@@ -176,7 +176,6 @@ describe('PortfolioGrid — 휴대폰 따로', () => {
     expect(m.querySelector('[data-layout="list"]')).not.toBeNull();
     expect(pc).toHaveClass('hidden', 'md:block');
     expect(pc.querySelector('[data-layout="gallery"]')).not.toBeNull();
-    // 제목 id 가 겹치지 않는다
     const ids = [...r.container.querySelectorAll('h2[id]')].map((h) => h.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

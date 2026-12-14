@@ -1,5 +1,4 @@
 'use client';
-// PM-10 '시공팀 공개 범위' 구역 (F2·F9) — 담당자가 시공팀에게 보여 줄 탭과 '시공팀 사진 바로 공개'를 켠다
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

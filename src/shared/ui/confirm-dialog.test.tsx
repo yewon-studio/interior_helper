@@ -1,4 +1,3 @@
-// P3 UI 표준 — ConfirmDialog: ① Server Action(트리거형) ② onConfirm 콜백(제어형) · 위험 강조 · ui-key 접미사
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';

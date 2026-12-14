@@ -1,4 +1,3 @@
-// PM-15 자재 상세 (D4) — REQ-111·112·113·121 · TR-03·04
 import { requireEditorIn } from '@/features/designs/server/access';
 import { getMaterial, listMaterialCategories } from '@/features/materials/server/queries';
 import { MaterialDetailView } from '@/features/materials/components/MaterialDetailView';

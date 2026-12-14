@@ -1,5 +1,4 @@
 // @vitest-environment node
-// D-26 공간 지정 · D-27 대표 도안 · D-28 순서 이동 (서버 액션) + 목록 공간 묶음
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake, NotFoundSignal } from '@/features/files/testing/supabase-fake';
 
@@ -120,7 +119,6 @@ describe('D-28 moveDesign (같은 공간 안에서만)', () => {
       'rpc:reorder_designs': [{ data: null }],
     });
     expect(await moveDesign({ projectId, id, direction: 'up' })).toEqual({ ok: true, data: null });
-    // 묶음: living[d2,id] kitchen[d3] → living[id,d2] kitchen[d3]
     expect(fake.argOf('rpc:reorder_designs', 'rpc')?.[0]).toEqual({
       p_project: projectId,
       p_ids: [id, d2, d3],

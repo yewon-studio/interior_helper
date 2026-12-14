@@ -1,4 +1,3 @@
-// CL-09 견적 목록 (고객, D3) — 공개 버전이 있는 견적만 (RLS) · REQ-130
 import { getTranslations } from 'next-intl/server';
 import { PAGE_SIZE } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';

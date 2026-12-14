@@ -1,4 +1,3 @@
-// D-30 일정 진행 상태 표시 — 색 + 아이콘 + 문구 (색만으로 의미 전달 금지)
 import { useTranslations } from 'next-intl';
 import { Circle, CircleCheck, CircleDot, type LucideIcon } from 'lucide-react';
 import { ToneBadge, type Tone } from '@/shared/ui/tone-badge';
@@ -23,7 +22,6 @@ export function ScheduleProgressBadge({ progress }: { progress: ScheduleProgress
   );
 }
 
-/** 칩 · 타임라인용 작은 아이콘 (스크린 리더용 이름 포함) */
 export function ScheduleProgressIcon({ progress }: { progress: ScheduleProgress }) {
   const t = useTranslations('schedule');
   const Icon = PROGRESS_STYLE[progress].icon;

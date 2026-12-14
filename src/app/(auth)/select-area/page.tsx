@@ -1,4 +1,3 @@
-// src/app/(auth)/select-area/page.tsx (A · REQ-007) — AUTH-05 영역 선택. 영역이 1개면 바로 이동 (REQ-002)
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Building2, Camera, Home } from 'lucide-react';
@@ -17,7 +16,6 @@ export default async function SelectAreaPage({
 }) {
   const sp = await searchParams;
   const ctx = await getAccessContext();
-  // D-11: 승인 대기·정지 업체 안내 (영역 수에는 들어가지 않는다)
   const inactive = await loadInactiveCompanies();
   const t = await getTranslations();
   const choices =
@@ -25,14 +23,12 @@ export default async function SelectAreaPage({
     (ctx.areas.includes('portal') ? 1 : 0) +
     (ctx.areas.includes('field') ? 1 : 0);
 
-  // 영역 1개면 바로 그 영역 첫 화면 (재설정 직후 안내가 있을 때는 머문다)
   if (choices === 1 && !sp.reset && !sp.stay) {
     const m = ctx.memberships[0];
     if (m) redirect(routes.app.home(m.slug));
     if (ctx.areas.includes('portal')) redirect(routes.portal.projects());
     if (ctx.areas.includes('field')) redirect(routes.field.photos());
   }
-  // PM 업체만 여러 개 + 마지막 사용 업체 쿠키 → 그 업체로 (02 문서 4장)
   const last = (await cookies()).get(LAST_COMPANY_COOKIE)?.value;
   if (!sp.stay && !sp.reset && choices === ctx.memberships.length && last) {
     const m = ctx.memberships.find((x) => x.slug === last);

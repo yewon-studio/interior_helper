@@ -1,5 +1,3 @@
-// ⑥ 알림 대상 해석기 — schedule_events (NOTIFICATION_TARGET_OWNERS.schedule_events = 'C')
-// schedule_changed → PM-18 / CL-18 / FW-04. 시공팀은 담당자가 일정 탭을 켠 현장만 (F11). 못 보면 null (POL-027)
 import 'server-only';
 import type { NotificationTargetResolver } from '@/shared/contracts/integration';
 import { routes } from '@/shared/contracts/routes';
@@ -13,7 +11,6 @@ export const notificationTargetResolver: NotificationTargetResolver = async (
 ) => {
   const supabase = await createServerSupabase();
   if (area === 'field') {
-    // 시공팀은 schedule_events 를 직접 못 읽는다 → 탭 판정까지 하는 field_schedule RPC
     const { data } = await supabase.rpc('field_schedule', { p_project: projectId });
     const event = data?.find((e) => e.id === objectId);
     return event
@@ -31,7 +28,7 @@ export const notificationTargetResolver: NotificationTargetResolver = async (
     .eq('project_id', projectId)
     .maybeSingle();
   if (!data) return null;
-  if (area === 'portal' && !data.is_public) return null; // D13 이중 검증
+  if (area === 'portal' && !data.is_public) return null;
   return area === 'app'
     ? {
         title: data.title,
@@ -47,5 +44,4 @@ export const notificationTargetResolver: NotificationTargetResolver = async (
 
 export default notificationTargetResolver;
 
-// CR-INT-01(잠정) 연동 이름 규약 — core 등록부(features/core/notifications/targets.ts)가 이 이름으로 import 한다
 export const notificationTarget = notificationTargetResolver;

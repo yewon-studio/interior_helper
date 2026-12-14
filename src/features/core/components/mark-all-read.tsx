@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/mark-all-read.tsx (A · TASK-010) — 모두 읽음으로 표시
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

@@ -1,6 +1,4 @@
 'use client';
-// PM-05 / PM-15 자재 등록·수정 Sheet (REQ-111) — 이미지 업로드, 확정 상태면 핵심 필드 변경 경고 (TASK-102)
-// 표준 FormSheet(base-ui Dialog: 포커스 가두기·스크롤 잠금·Esc) · FormField(aria-invalid·describedby·role=alert)
 import { useCallback, useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -91,7 +89,6 @@ export function MaterialFormSheet({
   );
 
   const openSheet = () => {
-    // 폼을 열 때 id 생성 (POL-038) · 수정은 현재 값으로 초기화
     if (mode === 'create') setId(crypto.randomUUID());
     setForm(toText(initial));
     setIsPublic(false);
@@ -281,7 +278,7 @@ export function MaterialFormSheet({
             <div className="flex flex-col gap-2">
               {form.imageFileId ? (
                 <div className="flex items-center gap-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302) */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={routes.file(form.imageFileId)}
                     alt=""

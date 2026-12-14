@@ -1,5 +1,4 @@
 'use client';
-// src/features/core/components/home-template-fields.tsx (A · REQ-014·052, CR-A-10) — 고객 페이지 구성 입력 (PM-63 기본 템플릿 · PM-03 고객 홈 편집 공용)
 import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp, Check } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -17,7 +16,6 @@ import {
   type CustomerTitleWeight,
 } from '../customer-style';
 
-/** 4영역 순서(위/아래)·표시 */
 export function HomeSectionsField({
   sections,
   onChange,
@@ -81,7 +79,6 @@ export function HomeSectionsField({
   );
 }
 
-/** 색상 테마 — 네이티브 라디오(방향키 이동) + 토큰 견본 */
 export function HomeThemeField({
   name,
   value,
@@ -135,7 +132,6 @@ export function HomeThemeField({
   );
 }
 
-/** 페이지 분위기(바탕색) — 네이티브 라디오 + 프리셋 견본 */
 export function PageToneField({
   name,
   value,
@@ -192,7 +188,6 @@ export function PageToneField({
   );
 }
 
-/** 고객 화면 제목 글꼴 · 굵기 — 견본 글자를 그 글꼴 · 굵기로 보여 준다 (공개 홈페이지와 같은 선택지) */
 export function TitleStyleField({
   font,
   weight,
@@ -211,7 +206,6 @@ export function TitleStyleField({
       checked && 'border-primary bg-accent',
     );
   return (
-    // 명조 견본은 --font-brand-serif 를 쓴다 — 이 칸을 감싸는 화면(개요)이 brandFontClass 를 건다
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">{t('home.titleFontLabel')}</legend>

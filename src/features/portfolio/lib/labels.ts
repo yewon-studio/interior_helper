@@ -1,6 +1,3 @@
-// 업체가 고치는 공개 페이지 작은 문구 (DB company_portfolios.page_labels, 20261108000900)
-//  값: 글자 = 직접 쓴 문구 / false = 숨김 / 없음 = 기본 문구(번역 파일)
-//  '시공 사례' 제목(worksTitle)은 숨길 수 없다 — 화면 읽기 프로그램이 이 구역을 찾는 제목이라서
 export const LABEL_KEYS = [
   'introKicker',
   'worksKicker',
@@ -20,7 +17,6 @@ export const LABEL_MAX: Record<LabelKey, number> = {
 };
 export const canHide = (k: LabelKey) => k !== 'worksTitle';
 
-/** DB·폼 값 정리: 모르는 칸·빈 글·너무 긴 글·숨길 수 없는 칸의 false 는 버린다 (= 기본 문구) */
 export function cleanLabels(raw: unknown): PageLabels {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: PageLabels = {};
@@ -35,7 +31,6 @@ export function cleanLabels(raw: unknown): PageLabels {
   return out;
 }
 
-/** 보여 줄 문구. null = 숨김 */
 export function labelText(
   labels: PageLabels | undefined,
   key: LabelKey,

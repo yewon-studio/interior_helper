@@ -1,4 +1,3 @@
-// 화면용 타입 (camelCase)
 import type { ConfirmState, MaterialSpace } from '@/shared/contracts/domain';
 import type { ConfirmationRecord } from '@/features/designs/types';
 

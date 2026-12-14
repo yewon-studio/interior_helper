@@ -1,5 +1,4 @@
 'use server';
-// src/features/core/server/client-actions.ts (A · TASK-013) — 고객 카드 등록·수정·프로젝트 연결·보관 (REQ-021)
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -17,7 +16,6 @@ import { findMembershipBySlug, findProjectAccess, loadAccessContext } from './ac
 
 async function staffOf(slug: string | undefined) {
   const ctx = await loadAccessContext();
-  // A-09: 대소문자가 달라도 같은 업체 — 이후 경로·revalidate 는 정규 주소명(m.slug)으로
   const m = ctx ? findMembershipBySlug(ctx.memberships, slug) : undefined;
   return ctx && m ? { ctx, m } : null;
 }
@@ -45,8 +43,6 @@ export async function createClient(
   if (error && error.code !== '23505')
     return dbFail('client.create.failed', error, { companyId: staff.m.companyId });
   if (error) {
-    // POL-038: 같은 id 재시도(23505)는 이미 만들어진 행을 성공으로 본다 —
-    // 단, 그 행이 이 업체의 것이고 내가 볼 수 있을 때만 (다른 업체 id 충돌을 성공으로 숨기지 않음, createProject 와 같음)
     const { data: existing, error: readError } = await supabase
       .from('clients')
       .select('id')
@@ -87,10 +83,6 @@ export async function updateClient(
   return ok({ version: data.version });
 }
 
-/**
- * 프로젝트 연결 — 편집 가능한 프로젝트만, 프로젝트당 유효 카드 1개 (부분 unique → CONFLICT)
- * A-11: 카드가 그 프로젝트와 같은 업체인지 앱에서 먼저 확인 (DB 트리거가 최종 차단)
- */
 export async function linkClientProject(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(clientLinkSchema, raw);
   if (!parsed.ok) return parsed.result;
@@ -106,7 +98,7 @@ export async function linkClientProject(raw: unknown): Promise<ActionResult<null
     .maybeSingle();
   if (readError) return dbFail('client.link.read_failed', readError, { objectId: v.clientId });
   if (!client) return fail('NOT_FOUND');
-  if (client.archived_at) return fail('CONFLICT'); // 보관된 카드에는 새로 연결하지 않는다
+  if (client.archived_at) return fail('CONFLICT');
   const { error } = await supabase.from('client_projects').insert({
     company_id: access.companyId,
     client_id: v.clientId,
@@ -117,10 +109,6 @@ export async function linkClientProject(raw: unknown): Promise<ActionResult<null
   return ok(null);
 }
 
-/**
- * DB-08: 프로젝트 연결 해제 = 유효 연결의 archived_at 설정 (삭제 없음, P-05). 그 프로젝트 편집자만.
- * 해제 뒤 같은 프로젝트를 다른 카드(또는 같은 카드)에 다시 연결할 수 있다.
- */
 export async function unlinkClientProject(raw: unknown): Promise<ActionResult<null>> {
   const parsed = parseInput(clientUnlinkSchema, raw);
   if (!parsed.ok) return parsed.result;

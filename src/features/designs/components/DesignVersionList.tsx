@@ -1,4 +1,3 @@
-// PM-14 버전 이력 (REQ-102·103) — 버전별 원본 다운로드. 고객은 RLS 로 현재 버전만 받는다
 import { getLocale, getTranslations } from 'next-intl/server';
 import { formatDateTime } from '@/shared/lib/dates';
 import { FileDownloadLink, sizeParts } from '@/features/files';

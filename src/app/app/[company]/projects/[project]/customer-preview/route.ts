@@ -1,5 +1,3 @@
-// 담당자 → 고객 화면 미리보기 시작 (A) — 편집 권한 확인 후 쿠키를 심고 고객 홈으로 보낸다
-// 권한이 없거나 다른 업체 경로면 404 (존재 숨김). 미리보기는 읽기 전용 (core/server/customer-preview.ts)
 import { NextResponse, type NextRequest } from 'next/server';
 import { findProjectAccess } from '@/features/core';
 import {

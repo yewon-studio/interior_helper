@@ -1,5 +1,3 @@
-// A-09: 정규 주소명 — `/app/X-Co/...` 처럼 대소문자가 달라도 같은 업체, 경로·숨은 필드는 DB 의 slug 로.
-//       createProject 23505(같은 id 재시도)는 그 행이 내 업체 것일 때만 성공으로 본다.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { called, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import { X, Y, accessResponder, authOf, chain, type Who } from './testing/access-fixture';
@@ -91,7 +89,6 @@ describe('A-09 requireCompanyStaff', () => {
 
 describe('A-09 createProject', () => {
   it('정상: `/app/X-Co` 에서 만든 폼(대문자 slug)도 생성되고 정규 경로로 이동', async () => {
-    // D-36 · CR-9: 담당자(PM)는 업체관리자가 준 생성 권한이 있을 때만 — RLS insert 정책과 같음
     const fake = setup(PM_X, (q) =>
       q.table === 'company_members' && called(q, 'select', 'can_create_projects')
         ? { data: { can_create_projects: true } }

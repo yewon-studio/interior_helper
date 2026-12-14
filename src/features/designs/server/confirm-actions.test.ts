@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-13: 확정·재확인 요청은 대상이 경로 프로젝트 소속인지 RPC 전에 확인한다 (canConfirm·revalidate 가 올바른 프로젝트 기준)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/files/testing/supabase-fake';
 

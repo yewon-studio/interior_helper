@@ -1,4 +1,3 @@
-// src/shared/ui/status-badge.tsx (A) — 상태 배지 7톤 (02 문서 7.2). 라벨+아이콘으로 의미 전달, 색만 쓰지 않는다
 import type { LucideIcon } from 'lucide-react';
 import {
   CalendarClock,
@@ -20,7 +19,6 @@ import { ToneBadge, type Tone } from '@/shared/ui/tone-badge';
 
 export type { Tone } from '@/shared/ui/tone-badge';
 
-/** 02 문서 7.2 표의 상태 → 톤·아이콘 */
 export const STATUS_STYLE = {
   public: { tone: 'brand', icon: Eye },
   private: { tone: 'neutral', icon: EyeOff },

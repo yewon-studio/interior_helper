@@ -1,5 +1,3 @@
-// D-36 · CA-07 프로젝트 생성 권한 — 요청(담당자) · 승인/거절 · 켜기/끄기(업체관리자)
-// 앱은 역할로 먼저 거르고, 최종 판정은 RPC(pgTAP a_p4_project_create_permission)가 한다
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { callOf, createFakeSupabase, type Responder } from './testing/fake-supabase';
 import { X, Y, accessResponder, authOf, chain, type Who } from './testing/access-fixture';

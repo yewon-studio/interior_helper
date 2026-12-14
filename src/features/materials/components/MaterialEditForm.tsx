@@ -1,6 +1,4 @@
 'use client';
-// PM-22 자재 수정 전용 페이지 폼 (수정1차) — 왼쪽 이미지(고정) · 오른쪽 카드 3개 · 아래 고정 저장 바
-// 등록은 MaterialFormSheet(시트) 그대로. 저장 규칙(낙관적 잠금·확정 재확인 경고)은 시트와 같다.
 import { useCallback, useId, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -213,7 +211,7 @@ export function MaterialEditForm({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex flex-col gap-3 lg:sticky lg:top-6">
           {form.imageFileId ? (
-            // eslint-disable-next-line @next/next/no-img-element -- 권한 재검사 라우트(302)
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={routes.file(form.imageFileId)}
               alt=""

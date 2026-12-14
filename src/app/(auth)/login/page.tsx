@@ -1,4 +1,3 @@
-// src/app/(auth)/login/page.tsx (A · REQ-002) — AUTH-01 로그인
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { LoginForm } from '@/features/core/components/auth-forms';

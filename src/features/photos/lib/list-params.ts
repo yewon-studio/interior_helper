@@ -1,4 +1,3 @@
-// 사진 목록 query 해석 — 공정·촬영일 범위·업로더 독립 필터 (REQ-210). 순수 함수.
 import {
   firstParam,
   isUuid,
@@ -24,7 +23,7 @@ export function parsePhotoListParams(sp: SearchParams, as: ProjectAccess['as']):
     from,
     to,
     uploader: isUuid(u) ? u : null,
-    archived: as === 'editor' && firstParam(sp, 'archived') === '1', // POL-020
+    archived: as === 'editor' && firstParam(sp, 'archived') === '1',
     size: parseListSize(firstParam(sp, 'size')),
   };
 }
@@ -32,7 +31,6 @@ export function parsePhotoListParams(sp: SearchParams, as: ProjectAccess['as']):
 export const hasPhotoFilter = (f: PhotoListFilters) =>
   f.phase !== null || f.from !== null || f.to !== null || f.uploader !== null;
 
-/** 현재 필터에 patch 를 덮어쓴 주소. extra 는 앞에 고정(시공팀 ?project=) */
 export function photoListHref(
   base: string,
   current: PhotoListFilters,

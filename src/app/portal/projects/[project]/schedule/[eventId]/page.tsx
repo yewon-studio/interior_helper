@@ -1,4 +1,3 @@
-// CL-18 고객 일정 상세 (D4) — 공개 일정만, 접근 가능한 관련 항목만 링크 (REQ-232, C-T09)
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -20,7 +19,6 @@ export default async function PortalScheduleDetailPage({ params }: Props) {
   const { project, eventId } = await params;
   const access = await requireProjectAccess(project, ['customer']);
   if (!isUuid(eventId)) notFound();
-  // RLS: 비공개·보관 일정은 null → 404 (직접 URL 차단, 존재 숨김)
   const event = await getScheduleEvent(project, eventId);
   if (!event || !event.isPublic || event.archived) notFound();
   const [period, link] = await Promise.all([

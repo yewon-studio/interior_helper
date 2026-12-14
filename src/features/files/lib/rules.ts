@@ -1,8 +1,6 @@
-// 파일 규격 판정 (서버·브라우저 공용 순수 함수) — POL-021, REQ-060·061
 import { FILE_RULES, type FileKind } from '@/shared/contracts/domain';
 
 export type UploadKind = Exclude<FileKind, 'photo_thumb'>;
-/** D-20: 인테리어 업계 도안 형식. 'ole' = MS 복합 문서(3ds Max .max · Revit .rvt), 'ps' = PostScript(구버전 .ai) */
 export type DetectedFormat =
   | 'pdf'
   | 'dwg'
@@ -22,10 +20,8 @@ export type DetectedFormat =
   | 'ps';
 export type RejectReason = 'type' | 'size' | 'corrupt' | 'pixels';
 
-/** 형식 헤더 판정에 필요한 앞부분 바이트 수 (OBJ·DXF 같은 텍스트 형식은 앞쪽 몇 줄을 본다) */
 export const SNIFF_BYTES = 512;
 
-/** 확장자 → 그 확장자로 인정하는 실제 형식들 (AI 는 PDF 호환 또는 PostScript) */
 const EXT_FORMATS: Record<string, readonly DetectedFormat[]> = {
   '.pdf': ['pdf'],
   '.dwg': ['dwg'],
@@ -49,7 +45,6 @@ const EXT_FORMATS: Record<string, readonly DetectedFormat[]> = {
   '.ai': ['pdf', 'ps'],
 };
 
-/** 서버가 다시 인코딩(메타데이터 제거)하는 이미지. 나머지는 원본 그대로 보관한다 */
 export const IMAGE_FORMATS: readonly DetectedFormat[] = ['png', 'jpeg', 'webp'];
 
 export const FORMAT_MIME: Record<DetectedFormat, string> = {
@@ -71,16 +66,13 @@ export const FORMAT_MIME: Record<DetectedFormat, string> = {
   ps: 'application/postscript',
 };
 
-/** 미리보기(브라우저에서 바로 보기)가 되는 형식 — 나머지는 다운로드만 (브라우저 CAD·3D 뷰어는 제외 범위) */
 export const PREVIEWABLE_FORMATS: readonly DetectedFormat[] = ['pdf', 'png', 'jpeg', 'webp'];
 
-/** 확장자 (소문자, 점 포함). 없으면 '' — REQ-101: 대소문자 무시 */
 export function extOf(fileName: string): string {
   const i = fileName.lastIndexOf('.');
   return i < 0 ? '' : fileName.slice(i).toLowerCase();
 }
 
-/** 1차 검사(확장자·크기). 통과하면 null */
 export function checkNameAndSize(
   kind: UploadKind,
   fileName: string,
@@ -106,20 +98,11 @@ function includesSeq(b: Uint8Array, seq: number[], limit: number): boolean {
 const HEIF_BRANDS = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'];
 
 function textHead(b: Uint8Array): string | null {
-  // 텍스트 형식(OBJ·ASCII DXF·ASCII FBX) 판정: NUL 바이트가 없어야 한다
   const n = Math.min(b.length, SNIFF_BYTES);
   for (let i = 0; i < n; i++) if (b[i] === 0) return null;
   return String.fromCharCode(...b.subarray(0, n)).replace(/^\uFEFF|^\xEF\xBB\xBF/, '');
 }
 
-/**
- * 실제 바이트로 형식 판정 (THR-006: 확장자 위장 거절).
- * - PDF `%PDF-` · PostScript `%!PS` · DWG `AC10xx`/`AC1.x`·`AC2.x` · DXF(ASCII `0 SECTION` / 바이너리 표식)
- * - SKP: 앞부분 UTF-16LE "SketchUp Model" — 신버전 헤더는 실제 파일로 확인 필요 (D-23)
- * - 3DS `MM` 청크 · MAX/RVT = MS 복합 문서(D0 CF 11 E0) · FBX(`Kaydara FBX Binary` / `; FBX`)
- * - 3DM `3D Geometry File Format` · OBJ = 텍스트이고 OBJ 문장(v·vt·vn·o·g·f·mtllib·usemtl·#)으로 시작
- * - PNG·JPEG·WebP·TIFF·HEIC(ftyp 브랜드)·PSD `8BPS`
- */
 export function sniffFormat(bytes: Uint8Array): DetectedFormat | null {
   if (startsWith(bytes, ascii('%PDF-'))) return 'pdf';
   if (startsWith(bytes, ascii('%!PS'))) return 'ps';
@@ -144,7 +127,6 @@ export function sniffFormat(bytes: Uint8Array): DetectedFormat | null {
   if (startsWith(bytes, ascii('3D Geometry File Format'))) return '3dm';
   if (startsWith(bytes, ascii('AutoCAD Binary DXF'))) return 'dxf';
   if (includesSeq(bytes, utf16le('SketchUp Model'), SNIFF_BYTES)) return 'skp';
-  // 3DS: 주 청크 0x4D4D(리틀 엔디언) + 청크 길이(4바이트) + 버전 청크 0x0002
   if (startsWith(bytes, [0x4d, 0x4d]) && startsWith(bytes, [0x02, 0x00], 6)) return '3ds';
   const text = textHead(bytes);
   if (text !== null) {
@@ -155,14 +137,12 @@ export function sniffFormat(bytes: Uint8Array): DetectedFormat | null {
   return null;
 }
 
-/** 실제 형식이 확장자·파일 종류와 맞는지 */
 export function formatMatches(kind: UploadKind, fileName: string, format: DetectedFormat | null) {
   if (!format) return false;
   const ext = extOf(fileName);
   return (EXT_FORMATS[ext] ?? []).includes(format) && FILE_RULES[kind].exts.includes(ext);
 }
 
-/** 'company/{companyId}/project/{projectId 또는 _}/{kind}/{fileId}{ext}' (03 문서 3.3) */
 export function storagePath(
   companyId: string,
   projectId: string | null,
@@ -173,14 +153,12 @@ export function storagePath(
   return `company/${companyId}/project/${projectId ?? '_'}/${kind}/${fileId}${ext}`;
 }
 
-/** 표시용 크기 → { unit, value } (문구는 files.size.kb|mb 키) */
 export function sizeParts(bytes: number): { unit: 'kb' | 'mb'; value: string } {
   if (bytes < 1024 * 1024)
     return { unit: 'kb', value: String(Math.max(1, Math.round(bytes / 1024))) };
   return { unit: 'mb', value: (bytes / 1024 / 1024).toFixed(1).replace(/\.0$/, '') };
 }
 
-/** EXIF 'YYYY:MM:DD HH:MM:SS' (카메라 벽시계, 시간대 없음) → 'YYYY-MM-DD'. 달력 값이므로 시간대 변환하지 않는다 */
 export function exifDateToYmd(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const m = /^(\d{4})[:-](\d{2})[:-](\d{2})/.exec(value.trim());

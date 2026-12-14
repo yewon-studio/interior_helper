@@ -1,5 +1,3 @@
-// src/features/core/components/notifications-view.tsx (A · TASK-010) — PM-50·CL-50·FW-50 공통 알림 목록 (REQ-040)
-// 알림 자체는 편집 화면이 아니다 — 클릭하면 읽음 + 정규 D4 로 이동. 볼 수 없으면 안내로 끝냄 (A-T07)
 import { getTranslations } from 'next-intl/server';
 import { BellDot, CircleSlash } from 'lucide-react';
 import { Button } from '@/shared/ui/button';

@@ -1,5 +1,4 @@
 'use server';
-// photos Server Actions — 03 문서 5.1 표준 형태. 파일 연결은 DB attach_file 이 검사 (THR-008)
 import { revalidatePath } from 'next/cache';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
 import { fail, ok, type ActionResult } from '@/shared/contracts/errors';
@@ -22,10 +21,6 @@ import {
 
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
 
-/**
- * 조건부 update 가 0행일 때 원인 구분 (C-04): 없음·볼 수 없음 → NOT_FOUND(존재 숨김),
- * 보관됨 → CONFLICT, 시공팀의 남의 사진 → FORBIDDEN, 그 밖 → VERSION_CONFLICT
- */
 async function zeroRowFailure(
   supabase: Supabase,
   projectId: string,
@@ -55,10 +50,6 @@ function revalidatePhotos(access: ProjectAccess, photoId?: string) {
   }
 }
 
-/**
- * REQ-211·REQ-221: finalize 된 파일을 사진 행에 연결. 행 id 는 클라이언트 생성(POL-038).
- * 업로더·역할·시공팀 비공개는 DB 트리거(photo_before_insert)가 강제하고 앱도 같은 값을 보낸다.
- */
 export async function createPhoto(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = photoCreateSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -76,7 +67,7 @@ export async function createPhoto(raw: unknown): Promise<ActionResult<{ id: stri
     phase: input.phase,
     captured_on: input.capturedOn,
     description: input.description,
-    is_public: isEditor && input.isPublic, // POL-017: 시공팀 업로드는 비공개
+    is_public: isEditor && input.isPublic,
     uploaded_by: ctx.userId,
     uploader_role: isEditor ? 'staff' : 'field',
   });
@@ -94,7 +85,6 @@ export async function createPhoto(raw: unknown): Promise<ActionResult<{ id: stri
   return ok({ id: input.id });
 }
 
-/** REQ-213 / REQ-222: 공정·촬영일·설명 수정. 시공팀은 본인 사진만 (POL-005) */
 export async function updatePhoto(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = photoUpdateSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -112,7 +102,7 @@ export async function updatePhoto(raw: unknown): Promise<ActionResult<{ version:
       .maybeSingle();
     if (!own) return fail('NOT_FOUND');
     if (own.uploaded_by !== fieldUserId) return fail('FORBIDDEN');
-    if (own.archived_at) return fail('CONFLICT'); // C-04
+    if (own.archived_at) return fail('CONFLICT');
   }
   let query = supabase
     .from('photos')
@@ -120,8 +110,7 @@ export async function updatePhoto(raw: unknown): Promise<ActionResult<{ version:
     .eq('id', photoId)
     .eq('project_id', projectId)
     .eq('version', baseVersion)
-    .is('archived_at', null); // C-04: 보관 사진은 수정 불가 (서버 강제)
-  // C-06: 확인과 갱신 사이 소유가 바뀌어도(TOCTOU) 본인 사진만 갱신되도록 update 자체에 조건
+    .is('archived_at', null);
   if (fieldUserId !== null) query = query.eq('uploaded_by', fieldUserId);
   const { data, error } = await query.select('version').maybeSingle();
   if (error) return dbFail('photo.update.failed', error, { projectId, objectId: photoId });
@@ -130,7 +119,6 @@ export async function updatePhoto(raw: unknown): Promise<ActionResult<{ version:
   return ok({ version: data.version });
 }
 
-/** REQ-213: 공개 전환은 편집자만 (POL-017). 업로드 ≠ 공개 승인 */
 export async function setPhotoPublic(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = photoVisibilitySchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -143,7 +131,7 @@ export async function setPhotoPublic(raw: unknown): Promise<ActionResult<{ versi
     .eq('id', photoId)
     .eq('project_id', projectId)
     .eq('version', baseVersion)
-    .is('archived_at', null) // C-04: 보관 사진은 공개 전환 불가 (복원 먼저)
+    .is('archived_at', null)
     .select('version')
     .maybeSingle();
   if (error) return dbFail('photo.visibility.failed', error, { projectId, objectId: photoId });
@@ -152,7 +140,6 @@ export async function setPhotoPublic(raw: unknown): Promise<ActionResult<{ versi
   return ok({ version: data.version });
 }
 
-/** POL-020: 보관·복원 (편집자) */
 export async function setPhotoArchived(raw: unknown): Promise<ActionResult<{ version: number }>> {
   const parsed = photoArchiveSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
@@ -173,24 +160,18 @@ export async function setPhotoArchived(raw: unknown): Promise<ActionResult<{ ver
   return ok({ version: data.version });
 }
 
-/**
- * D-34 · CU-07 사진 댓글. 고객 = 자기 대화에 댓글(공개 사진만), 편집자 = threadOwner 고객 대화에 답글.
- * 추가 전용. 볼 수 없는 사진 · 댓글 없는 고객에게 먼저 답글 → RLS 가 막는다 (FORBIDDEN)
- */
 export async function addPhotoComment(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = photoCommentSchema.safeParse(raw);
   if (!parsed.success) return validationFail(parsed.error);
   const { id, projectId, photoId, body, threadOwner } = parsed.data;
   const access = await requireProjectAccess(projectId, ['editor', 'customer']);
   const ctx = await getAccessContext();
-  // 고객은 자기 대화에만, 편집자는 답할 고객이 꼭 있어야 한다
   if (access.as === 'customer' && threadOwner && threadOwner !== ctx.userId)
     return fail('FORBIDDEN');
   if (access.as === 'editor' && (!threadOwner || threadOwner === ctx.userId)) {
     return fail('VALIDATION_FAILED', { fieldErrors: { threadOwner: ['field.invalid'] } });
   }
   const supabase = await createServerSupabase();
-  // 같은 프로젝트의 사진인지 먼저 (다른 프로젝트 id 바꿔치기 차단 · 존재 숨김)
   const { data: photo } = await supabase
     .from('photos')
     .select('id')
@@ -206,7 +187,7 @@ export async function addPhotoComment(raw: unknown): Promise<ActionResult<{ id: 
     body,
   });
   if (error) {
-    if (error.code === '23505') return ok({ id }); // POL-038 같은 id 재시도
+    if (error.code === '23505') return ok({ id });
     return dbFail('photo.comment.failed', error, { projectId, objectId: photoId });
   }
   revalidatePhotos(access, photoId);

@@ -1,4 +1,3 @@
-// src/shared/ui/section.tsx (A) — 페이지 안 구획: 머리(제목·설명·보조 정보·행동) + 본문. 서버·클라이언트 공용
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 
@@ -12,7 +11,6 @@ export function SectionHeader({
 }: {
   title: ReactNode;
   description?: ReactNode;
-  /** 오른쪽 작은 보조 정보 (예: 건수) */
   meta?: ReactNode;
   actions?: ReactNode;
   as?: 'h2' | 'h3';
@@ -56,9 +54,7 @@ export function Section({
   meta?: ReactNode;
   actions?: ReactNode;
   as?: 'h2' | 'h3';
-  /** 제목이 없거나 문자열이 아닐 때 구획 이름 (aria-label) */
   label?: string;
-  /** card: 카드 면(테두리·그림자 1단) */
   variant?: 'plain' | 'card';
   className?: string;
   children?: ReactNode;

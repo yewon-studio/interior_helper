@@ -1,4 +1,3 @@
-// schedule 조회 (CT07: PM-08·PM-30·홈 공통) — 원본은 schedule_events 하나. 권한은 RLS(row_visible_schedule_events)
 import 'server-only';
 import type { AccessContext } from '@/shared/contracts/integration';
 import { todayKst } from '@/shared/lib/dates';
@@ -28,7 +27,6 @@ interface EventRow {
   created_at: string;
 }
 
-/** DB time('HH:MM:SS') → 'HH:MM' */
 const hm = (v: string | null) => (v ? v.slice(0, 5) : null);
 
 function toEvent(r: EventRow): ScheduleEvent {
@@ -53,11 +51,9 @@ function toEvent(r: EventRow): ScheduleEvent {
 
 export interface EventQueryOptions {
   archived: boolean;
-  /** 고객 화면: 공개 일정만 (POL-004 이중 검증, RLS 와 같은 조건) */
   publicOnly: boolean;
 }
 
-/** 기간(from~to, 양 끝 포함)과 겹치는 일정 — 시작일·시작 시각 순 */
 export async function listEventsInRange(
   projectIds: string[],
   from: string,
@@ -71,7 +67,6 @@ export async function listEventsInRange(
     .select(COLUMNS)
     .in('project_id', projectIds)
     .lte('start_date', to)
-    // from·to 는 검증된 YYYY-MM-DD 값만 들어온다
     .or(`end_date.gte.${from},and(end_date.is.null,start_date.gte.${from})`);
   if (opts.publicOnly) query = query.eq('is_public', true);
   query = opts.archived ? query.not('archived_at', 'is', null) : query.is('archived_at', null);
@@ -83,7 +78,6 @@ export async function listEventsInRange(
   return ((data ?? []) as EventRow[]).map(toEvent);
 }
 
-/** 타임라인용 — 프로젝트 전체 일정, 시작일순 */
 export async function listProjectEvents(
   projectId: string,
   opts: EventQueryOptions,
@@ -100,7 +94,6 @@ export async function listProjectEvents(
   return ((data ?? []) as EventRow[]).map(toEvent);
 }
 
-/** PM-18 / CL-18 — 볼 수 없으면 null */
 export async function getScheduleEvent(
   projectId: string,
   eventId: string,
@@ -127,10 +120,6 @@ export async function getProjectPeriod(
   return data ? { name: data.name, startDate: data.start_date, endDate: data.end_date } : null;
 }
 
-/**
- * PM-30: 편집 가능한 프로젝트 (REQ-233). owner/manager = 업체의 보관 안 된 프로젝트 전체,
- * pm = 유효 pm 참여 프로젝트만 (POL-003). 조회는 사용자 권한(RLS)으로 한다.
- */
 export async function listEditableProjects(
   ctx: AccessContext,
   companyId: string,
@@ -154,10 +143,6 @@ export async function listEditableProjects(
   return (data ?? []).map((p) => ({ id: p.id, name: p.name }));
 }
 
-/**
- * PM-01 요약 '이번 주 일정' — 내가 편집할 수 있는 프로젝트의 이번 주(일~토, 한국 날짜 · 달력과 같은 주)
- * 일정 수. 보관 제외. 조회 실패면 null (화면은 '—')
- */
 export async function countEventsThisWeek(
   ctx: AccessContext,
   companyId: string,

@@ -1,4 +1,3 @@
-// D-12·D-14·D-15·D-16·D-17 디자이너가 만든 고객·시공팀 계정 — 생성·배정·메일·재발송·첫 로그인·업체 단위 회수
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRateLimits } from '@/shared/lib/rate-limit';
 import { createFakeSupabase, type Responder } from './testing/fake-supabase';
@@ -135,7 +134,6 @@ describe('D-12 createExternalAccount', () => {
       p_role: 'customer',
       p_can_confirm: true,
     });
-    // admin 클라이언트로 배정하지 않는다 (RLS·권한 검사를 디자이너 세션이 받는다)
     expect(adminFake.of('rpc:assign_external_participant')).toHaveLength(0);
   });
 

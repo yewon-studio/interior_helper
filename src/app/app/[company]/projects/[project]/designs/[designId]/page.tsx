@@ -1,4 +1,3 @@
-// PM-14 도안 상세 (D4) — REQ-102·103·104·105·106·121. 버전·비교·확정 상태는 화면 상태 (D5 없음)
 import { requireEditorIn } from '@/features/designs/server/access';
 import { getDesignDetail, listComparablePreviews } from '@/features/designs/server/queries';
 import { DesignDetailView } from '@/features/designs/components/DesignDetailView';

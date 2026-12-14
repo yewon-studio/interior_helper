@@ -1,4 +1,3 @@
-// src/app/admin/(console)/audit/page.tsx — ADM-07 관리 기록 (A8)
 import { getTranslations } from 'next-intl/server';
 import { AuditTable } from '@/features/admin/components/AuditTable';
 import { listAudit } from '@/features/admin/server/queries';

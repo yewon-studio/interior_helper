@@ -1,8 +1,3 @@
-// src/app/app/[company]/settings/portfolio/page.tsx (A · CR-PF-01) — PM-65 포트폴리오 관리
-// 권한 단계에 따라 (lib/access.ts · 설정 › 구성원에서 업체관리자가 정함)
-//  전체 관리(대표·관리자 포함): 세 탭 [메인 사진 | 페이지 설정 | 시공 사례] — 수정1차에서 한 화면이 너무 길어 나눴다
-//  사례 올리기: 자기 담당 프로젝트로 초안 사례 만들기·사진 정리 (공개는 전체 관리가)
-//  없음: 안내 + 권한 요청 버튼
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -143,7 +138,6 @@ export default async function PortfolioSettingsPage({
       ) : null}
       {tab === 'page' ? (
         <Panel title={t('manage.pageSection')}>
-          {/* 글꼴 견본이 실제 글꼴로 보이게 공개 페이지와 같은 글꼴 변수를 붙인다 */}
           <div className={brandFontClass}>
             <PortfolioSettingsForm
               companyId={staff.companyId}

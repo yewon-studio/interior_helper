@@ -1,4 +1,3 @@
-// src/app/field/notifications/page.tsx (A · TASK-010) — FW-50 알림 (화면 배치는 C 와 연결, 조회·읽음·이동 공통부는 A)
 import { NotificationsView } from '@/features/core/components/notifications-view';
 import { routes } from '@/shared/contracts/routes';
 

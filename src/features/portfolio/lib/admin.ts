@@ -1,4 +1,3 @@
-// 사이트 관리자 '공개 홈페이지' 칸 — RPC admin_company_portfolio 결과를 화면용으로
 export interface AdminPortfolio {
   slug: string;
   companyName: string;

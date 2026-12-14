@@ -1,6 +1,4 @@
 'use client';
-// PM-04 도안 업로드 Sheet (REQ-101·D-20·D-21): 원본 업로드(업계 형식 16종 50MB, 이중 검사) → 정보 입력 → create_design
-// D-21: 원본이 이미지(PNG·JPG·WebP)면 같은 이미지를 첫 비교 이미지로도 등록한다 — 이미지 1장만으로 도안을 시작
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -23,7 +21,6 @@ import { Textarea } from '@/shared/ui/textarea';
 import { NativeCheckbox } from '@/shared/ui/native-fields';
 import { DesignSpaceSelect, spaceValue } from '@/features/designs/components/DesignSpaceControls';
 
-/** D-21: 비교 이미지 규격(PNG·JPG·WebP, 20MB)에 맞는 이미지 원본인가 */
 function isPreviewableImage(f: File): boolean {
   const dot = f.name.lastIndexOf('.');
   const ext = dot >= 0 ? f.name.slice(dot).toLowerCase() : '';
@@ -96,7 +93,6 @@ function DesignCreateForm({
   companyId: string;
   companySlug: string;
   onDone: () => void;
-  /** 업로드·저장 중 → Sheet 닫힘 방지·저장 버튼 비활성 */
   onBusyChange: (busy: boolean) => void;
 }) {
   const t = useTranslations('designs');
@@ -141,7 +137,6 @@ function DesignCreateForm({
         return;
       }
       toast.success(t('toast.created'));
-      // D-21: 이미지 원본은 첫 비교 이미지로도 등록 (실패해도 도안은 이미 만들어졌다 — 상세에서 다시 추가)
       const src = file?.source;
       if (src && isPreviewableImage(src)) {
         const up = await uploadFile(src, { kind: 'design_preview', projectId, companyId });
@@ -167,7 +162,6 @@ function DesignCreateForm({
     const msg = formState.errors[name]?.message ?? firstFieldError(serverError, name);
     return msg ? fieldText(msg) : undefined;
   };
-  // 업로드·저장 중에는 Sheet 를 닫거나 다시 제출할 수 없다 (footer 버튼은 Sheet 가 그린다)
   useEffect(() => onBusyChange(pending || uploading), [pending, uploading, onBusyChange]);
 
   return (

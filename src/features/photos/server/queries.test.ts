@@ -1,4 +1,3 @@
-// C-02 · C-03 — 업로더 선택지·사진 상세의 이중 검증 (고객 공개분·보관 조건)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake } from '@/features/requests/testing';
 

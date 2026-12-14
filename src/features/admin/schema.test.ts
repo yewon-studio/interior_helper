@@ -39,7 +39,7 @@ describe('사이트 설정 입력 (A6)', () => {
     ).toBe(false);
   });
   it('업체 한도는 0.1GB 이상 또는 비움', () => {
-    const id = '6f1b2c3d-1111-4a2b-8c3d-9e8f7a6b5c4d'; // zod uuid 는 RFC 형식(버전 자리)을 검사한다
+    const id = '6f1b2c3d-1111-4a2b-8c3d-9e8f7a6b5c4d';
     expect(companyQuotaSchema.safeParse({ companyId: id, quotaGb: '0.05' }).success).toBe(false);
     expect(companyQuotaSchema.safeParse({ companyId: id, quotaGb: '2' }).success).toBe(true);
     expect(companyQuotaSchema.safeParse({ companyId: id, quotaGb: null }).success).toBe(true);

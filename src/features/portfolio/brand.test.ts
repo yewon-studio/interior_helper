@@ -1,4 +1,3 @@
-// 브랜드 색 대비를 계산으로 확인 (WCAG 2.1: 본문 4.5:1, 굵은 큰 글자 3:1)
 import { describe, expect, it } from 'vitest';
 import { BRAND, FOOTER_TONES, TONE_HEX, footerColors, normalizeFooterTone } from './brand';
 import type { PortfolioTone } from './brand';

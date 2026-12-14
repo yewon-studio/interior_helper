@@ -1,5 +1,3 @@
-// src/app/field/layout.tsx (A · TASK-003) — 시공팀 영역 셸 (02 문서 2.1: 로고·내 현장·현장 사진·알림·계정). 화면 내용(FW-00~06)은 C
-// CR-11(통합본 F1): 홈을 내 현장(FW-00)으로, 메뉴에 '내 현장' 추가
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

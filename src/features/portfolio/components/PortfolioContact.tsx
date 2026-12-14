@@ -1,5 +1,3 @@
-// 3) 상담 유도 — 상세 맨 아래 상담 띠 + 휴대폰 화면 아래 고정 버튼 (PUB-11, 목록 PUB-10 은 고정 버튼만)
-// 상담 수단은 업체가 넣은 전화·링크만 쓴다 (문의 접수함은 아직 없음: 자동 메일 제외 범위)
 import { useTranslations } from 'next-intl';
 import { MessageCircle, Phone } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
@@ -55,7 +53,6 @@ export function PortfolioContactButtons({
   );
 }
 
-/** 상세 맨 아래 상담 띠 */
 export function PortfolioContactBand({ company }: { company: Contact }) {
   const t = useTranslations('portfolio');
   if (!company.contactPhone && !company.contactUrl) return null;
@@ -79,7 +76,6 @@ export function PortfolioContactBand({ company }: { company: Contact }) {
   );
 }
 
-/** 휴대폰(<768px) 화면 아래 고정 상담 버튼 + 그 높이만큼 아래 여백 */
 export function PortfolioContactBar({ company }: { company: Contact }) {
   const t = useTranslations('portfolio');
   if (!company.contactPhone && !company.contactUrl) return null;

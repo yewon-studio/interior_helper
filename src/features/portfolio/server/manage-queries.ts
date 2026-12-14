@@ -1,4 +1,3 @@
-// 포트폴리오 관리 탭(PM-65) 조회 — 직원 권한(RLS is_company_staff). 대표·관리자만 화면을 연다(page 에서 확인)
 import 'server-only';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import {
@@ -26,7 +25,7 @@ import {
 } from '../brand';
 
 export interface ManageSettings {
-  version: number | null; // 아직 저장한 적 없으면 null
+  version: number | null;
   isPublic: boolean;
   intro: string;
   contactPhone: string | null;
@@ -36,39 +35,29 @@ export interface ManageSettings {
   businessName: string;
   representative: string;
   businessRegNo: string | null;
-  /** 사이트 관리자가 대표자·사업자등록번호를 잠갔는지 (잠기면 읽기 전용) */
   businessLocked: boolean;
   address: string;
   csHours: string;
-  // 바닥 칸
   footerSlogan: string;
   contactEmail: string | null;
   mailOrderNo: string | null;
   snsLinks: string[];
   footerTone: FooterTone;
-  // 시공 사례 배열
   worksLayout: WorksLayout;
   galleryFilter: boolean;
   carouselPer: 3 | 4;
-  // 글꼴 · 휴대폰 따로
   titleFont: TitleFont;
   bodyFont: BodyFont;
   titleWeight: TitleWeight;
   mobileWorksLayout: WorksLayout | null;
   mobileGalleryCols: 1 | 2;
-  // 홈페이지 이름(사이트 관리자만 바꿈 — 여기서는 보기만) · 작은 문구 · 로고
   siteName: string | null;
   companyName: string;
   labels: PageLabels;
-  /** 홈페이지 전용 로고 (공개 버킷 경로) */
   customLogoPath: string | null;
-  /** 회사 정보 로고 사본 (전용 로고가 없을 때 보임) */
   companyLogoPath: string | null;
-  /** 로고 숨기기 (이름만) */
   logoHidden: boolean;
-  /** 이름 대신 로고만 크게 */
   logoOnly: boolean;
-  /** 큰 제목(슬라이드 위 업체 이름)을 로고로 */
   titleLogo: boolean;
 }
 
@@ -90,7 +79,6 @@ export interface ManageProject {
   endDate: string | null;
 }
 
-/** editableOf: 사례마다 '고칠 수 있나' (권한 단계·담당 프로젝트·상태로 page 가 정해 넘긴다) */
 export async function getPortfolioManage(
   companyId: string,
   editableOf: (w: { status: 'draft' | 'published'; projectId: string | null }) => boolean = () =>

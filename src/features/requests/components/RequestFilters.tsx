@@ -1,4 +1,3 @@
-// 요청 목록 필터바 — 진행/보관함(분할 탭) + 검색·상태 (GET 폼: 새로고침·뒤로가기에서 유지, JS 없이 동작)
 import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { REQUEST_STATUSES } from '@/shared/contracts/domain';

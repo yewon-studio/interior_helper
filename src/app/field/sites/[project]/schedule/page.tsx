@@ -1,4 +1,3 @@
-// src/app/field/sites/[project]/schedule/page.tsx — FW-04 현장 일정 (통합본 7장 F2, 보기만). 담당자가 끄면 404
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { FieldScheduleList } from '@/features/field/components/FieldScheduleList';

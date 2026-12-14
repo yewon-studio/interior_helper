@@ -1,4 +1,3 @@
-// src/app/auth/confirm/route.ts (A · REQ-005) — 재설정 링크 확인 (GET 만, 1회용 토큰 — 헌법 9.5, 03 문서 3.2)
 import type { NextRequest } from 'next/server';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { routes, safeNext } from '@/shared/contracts/routes';

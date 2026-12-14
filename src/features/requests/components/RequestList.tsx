@@ -1,5 +1,3 @@
-// 요청 목록 PM-06 / CL-06 — 제목·작성자·처리 상태·답변 여부·최근 활동 (REQ-200)
-// 카드 면 위 행 목록. 행 전체가 상세 링크(제목 링크가 행을 덮는다), 키보드 포커스는 제목 링크
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Archive, Link2, MessageSquareReply, MessageSquareDashed } from 'lucide-react';
@@ -15,7 +13,6 @@ export function RequestList({
 }: {
   items: RequestListItem[];
   detailHref: (id: string) => string;
-  /** 고객 화면은 본인 요청뿐이므로 작성자 열을 생략 */
   showAuthor: boolean;
 }) {
   const t = useTranslations('requests');
@@ -39,7 +36,6 @@ export function RequestList({
             </Link>
             <p className="text-muted-foreground text-meta mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
               {showAuthor ? <span>{r.authorName ?? t('author.unknown')}</span> : null}
-              {/* D-33: 항목에 연결된 메모는 "도안: 거실" 처럼 */}
               {r.target ? (
                 <span className="inline-flex items-center gap-1" data-ui-key="request-target">
                   <Link2 aria-hidden className="size-3" />

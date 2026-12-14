@@ -1,5 +1,4 @@
 // @vitest-environment node
-// B-06 보관 대상 수정 거부, B-08 0행 update 원인 구분(NOT_FOUND / VERSION_CONFLICT / CONFLICT), B-13 소속 확인
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseFake, NotFoundSignal } from '@/features/files/testing/supabase-fake';
 
@@ -151,7 +150,6 @@ describe('addDesignVersion (B-06)', () => {
     expect(fake.hasOp('design_versions', 'eq', ['id', 'v2'])).toBe(true);
     expect(fake.hasOp('confirmations', 'eq', ['target_revision', 1])).toBe(true);
     expect(fake.hasOp('confirmations', 'eq', ['invalidated_reason', 'new_version'])).toBe(true);
-    // 미리 읽은 confirm_state 로 판정하지 않는다
     expect(fake.argOf('designs', 'select')).toEqual(['archived_at']);
   });
   it('B-09: 무효화된 기록이 없으면(그 사이 재확인 요청·미확정) reconfirm=false', async () => {

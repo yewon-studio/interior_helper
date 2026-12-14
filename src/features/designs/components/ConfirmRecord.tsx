@@ -1,4 +1,3 @@
-// 확정 기록 (REQ-112: 누가·언제·어느 리비전, 무효화 사유) — 서버 컴포넌트
 import { getLocale, getTranslations } from 'next-intl/server';
 import { formatDateTime } from '@/shared/lib/dates';
 import type { ConfirmationRecord } from '@/features/designs/types';
@@ -8,7 +7,6 @@ export async function ConfirmRecord({
   showHistory,
 }: {
   records: ConfirmationRecord[];
-  /** 편집자만 무효화된 과거 기록까지 본다 */
   showHistory: boolean;
 }) {
   const t = await getTranslations('designs');
@@ -42,7 +40,6 @@ export async function ConfirmRecord({
   );
 }
 
-/** 현재 유효한 확정 기록 한 줄 — "○○님이 2026-10-06 14:20 확정(리비전 2)" (ConfirmButton confirmed 상태, 02 문서 6.5) */
 export async function confirmedLine(records: ConfirmationRecord[]): Promise<string | null> {
   const valid = records.find((r) => !r.invalidatedAt);
   if (!valid) return null;

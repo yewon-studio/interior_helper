@@ -1,4 +1,3 @@
-// B-12: 충돌 후 '최신 내용 불러오기'(router.refresh)로 props 가 바뀌어도 입력이 유지되고 충돌 안내가 사라진다
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -45,7 +44,6 @@ async function flush() {
 }
 
 beforeAll(() => {
-  // jsdom 의 <dialog> 는 showModal/close 가 없을 수 있다
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };
@@ -71,7 +69,6 @@ describe('DesignEditButton (B-12)', () => {
 
     fireEvent.click(screen.getByText(messages.common.action.loadLatest));
     expect(refresh).toHaveBeenCalled();
-    // 서버가 다른 사람이 바꾼 내용으로 다시 그린다
     view.rerender(ui({ baseVersion: 2, title: '다른 사람이 바꾼 제목' }));
     await flush();
     expect(screen.getByDisplayValue('내가 고친 제목')).toBeInTheDocument();

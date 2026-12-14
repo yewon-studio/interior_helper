@@ -1,4 +1,3 @@
-// P3 UI 표준 — ToneBadge 7톤 · StatusBadge(ToneBadge 기반) · Notice
 import { render, screen } from '@testing-library/react';
 import { CircleDot } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
