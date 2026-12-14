@@ -1,0 +1,288 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false
+  },
+  "formatter": {
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 100,
+    "attributePosition": "auto",
+    "bracketSameLine": false,
+    "bracketSpacing": true,
+    "expand": "auto",
+    "useEditorconfig": true,
+    "includes": [
+      "**",
+      "!**/node_modules/",
+      "!**/.next/",
+      "!**/docs/",
+      "!**/supabase/",
+      "!**/*.md",
+      "!**/package-lock.json",
+      "!src/shared/contracts/database.types.ts",
+      "!**/playwright-report/",
+      "!**/test-results/"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "complexity": {
+        "noBannedTypes": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": {
+          "level": "error",
+          "options": {
+            "ignoreRestSiblings": false,
+            "ignoreUsingDeclarations": false
+          }
+        },
+        "useJsxKeyInIterable": "error"
+      },
+      "style": {
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error"
+      },
+      "suspicious": {
+        "noDuplicateEnumValues": "error",
+        "noExplicitAny": "error",
+        "noExtraNonNullAssertion": "error",
+        "noMisleadingInstantiator": "error",
+        "noNonNullAssertedOptionalChain": "error",
+        "noTsIgnore": "error",
+        "noUnsafeDeclarationMerging": "error",
+        "useNamespaceKeyword": "error"
+      }
+    },
+    "includes": [
+      "**",
+      "!.next/**",
+      "!out/**",
+      "!build/**",
+      "!node_modules/**",
+      "!next-env.d.ts",
+      "!supabase/**",
+      "!docs/**",
+      "!scripts/**",
+      "!src/shared/contracts/database.types.ts"
+    ]
+  },
+  "javascript": {
+    "formatter": {
+      "jsxQuoteStyle": "double",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "all",
+      "semicolons": "always",
+      "arrowParentheses": "always",
+      "bracketSameLine": false,
+      "quoteStyle": "single",
+      "attributePosition": "auto",
+      "bracketSpacing": true
+    }
+  },
+  "markdown": {
+    "parser": {
+      "frontmatter": true
+    }
+  },
+  "html": {
+    "formatter": {
+      "indentScriptAndStyle": false,
+      "selfCloseVoidElements": "always"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noAriaUnsupportedElements": "warn",
+            "useAltText": "warn",
+            "useAriaPropsForRole": "warn",
+            "useAriaPropsSupportedByRole": "warn",
+            "useValidAriaProps": "warn",
+            "useValidAriaValues": "warn"
+          },
+          "correctness": {
+            "noChildrenProp": "error",
+            "noRenderReturnValue": "error"
+          },
+          "security": {
+            "noDangerouslySetInnerHtmlWithChildren": "error"
+          },
+          "suspicious": {
+            "noCommentText": "error",
+            "noDuplicateJsxProps": "error",
+            "noReactStringRefs": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noArguments": "error"
+          },
+          "style": {
+            "useConst": "error",
+            "useSpreadOverApply": "error"
+          },
+          "suspicious": {
+            "noVar": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noGlobalEval": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@supabase/auth-helpers-nextjs": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "axios": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "moment": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "dayjs": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@prisma/client": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "drizzle-orm": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "redux": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@reduxjs/toolkit": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "zustand": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "jotai": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@tanstack/react-query": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "swr": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "styled-components": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@emotion/react": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@emotion/styled": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@mui/material": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@chakra-ui/react": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "antd": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "next-auth": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "firebase": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@trpc/server": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@trpc/client": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "express": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "next/router": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@/shared/lib/supabase/admin": "service_role 클라이언트는 허용 파일(core/server/auth-actions.ts, files/server/*, admin/server/auth-admin.ts, portfolio/server/public-copy.ts)에서만 씁니다."
+                },
+                "patterns": [
+                  {
+                    "group": ["../../**"],
+                    "message": "상대 경로 대신 @/ 별칭을 쓰세요."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/shared/lib/supabase/admin.ts",
+        "src/features/core/server/auth-actions.ts",
+        "src/features/files/server/**/*.ts",
+        "src/features/admin/server/auth-admin.ts",
+        "src/features/portfolio/server/public-copy.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@supabase/auth-helpers-nextjs": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "axios": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "moment": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "dayjs": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@prisma/client": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "drizzle-orm": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "redux": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@reduxjs/toolkit": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "zustand": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "jotai": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@tanstack/react-query": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "swr": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "styled-components": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@emotion/react": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@emotion/styled": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@mui/material": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@chakra-ui/react": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "antd": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "next-auth": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "firebase": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@trpc/server": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "@trpc/client": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "express": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요.",
+                  "next/router": "금지 패키지입니다(SPEC.md). 꼭 필요하면 biome.json 의 허용 목록을 고치세요."
+                },
+                "patterns": [
+                  {
+                    "group": ["../../**"],
+                    "message": "상대 경로 대신 @/ 별칭을 쓰세요."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/app/\\[company\\]/settings/members/page.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useJsxKeyInIterable": "off"
+          }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    },
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  }
+}

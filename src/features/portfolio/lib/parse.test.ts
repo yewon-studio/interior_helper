@@ -71,7 +71,7 @@ describe('parsePortfolio (get_public_portfolio)', () => {
     });
     expect(r?.company.pageTone).toBe('default');
     expect(r?.works).toHaveLength(1);
-    expect(r?.works[0]!.spaces).toEqual(['living']);
+    expect(r!.works[0]!.spaces).toEqual(['living']);
   });
 });
 
@@ -119,7 +119,7 @@ describe('parseWork (get_public_portfolio_work)', () => {
       ],
     });
     expect(w?.images).toHaveLength(1);
-    expect(w?.images[0]!.spaceLabel).toBe('침실A');
+    expect(w!.images[0]!.spaceLabel).toBe('침실A');
     expect(w?.company.name).toBe('킹왕짱인테리어');
   });
   it('null 이면 null', () => expect(parseWork(null)).toBeNull());

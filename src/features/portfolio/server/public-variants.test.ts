@@ -5,8 +5,9 @@ import sharp from 'sharp';
 
 vi.mock('server-only', () => ({}));
 
-const { buildPublicVariants, publicPaths, PUBLIC_LONG_EDGE, PUBLIC_THUMB_EDGE } =
-  await import('./public-variants');
+const { buildPublicVariants, publicPaths, PUBLIC_LONG_EDGE, PUBLIC_THUMB_EDGE } = await import(
+  './public-variants'
+);
 
 async function jpegWithExif(width: number, height: number, orientation = 1) {
   return sharp({

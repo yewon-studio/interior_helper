@@ -16,7 +16,9 @@ export function customerPreviewTarget(
 ): string | null {
   if (!cookieValue || !UUID.test(cookieValue) || isAction || !pathname) return null;
   const prefix = `/portal/projects/${cookieValue}`;
-  return pathname === prefix || pathname.startsWith(`${prefix}/`) || pathname.startsWith(`${prefix}?`)
+  return pathname === prefix ||
+    pathname.startsWith(`${prefix}/`) ||
+    pathname.startsWith(`${prefix}?`)
     ? cookieValue
     : null;
 }
