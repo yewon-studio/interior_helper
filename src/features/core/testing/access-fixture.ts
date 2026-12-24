@@ -16,6 +16,7 @@ export interface Who {
     company_id: string;
     role: 'pm' | 'customer' | 'field';
     can_confirm?: boolean;
+    valid_until?: string;
   }[];
 }
 
@@ -61,7 +62,7 @@ export function accessResponder(who: Who): (q: Query) => FakeResult | undefined 
             role: p.role,
             can_confirm: p.can_confirm ?? false,
             valid_from: null,
-            valid_until: null,
+            valid_until: p.valid_until ?? null,
           })),
       };
     }
