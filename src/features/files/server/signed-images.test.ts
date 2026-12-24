@@ -12,7 +12,7 @@ vi.mock('@/shared/lib/logger', () => ({
 import { createAdminSupabase } from '@/shared/lib/supabase/admin';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { SIGNED_URL_TTL_SECONDS } from './download';
-import { signImages } from './signed-images';
+import { SIGN_DEADLINE_MS, signImages } from './signed-images';
 
 const row = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -80,6 +80,19 @@ describe('signImages', () => {
     const thrown = setup({ data: [row('a')] });
     thrown.admin.createSignedUrls.mockRejectedValueOnce(new Error('timeout'));
     expect(await signImages(['a'], 'thumb')).toEqual({});
+  });
+
+  it('저장소가 느리면 제한 시간 뒤 빈 결과로 화면을 먼저 보여 준다', async () => {
+    vi.useFakeTimers();
+    try {
+      const { admin } = setup({ data: [row('a')] });
+      admin.createSignedUrls.mockReturnValueOnce(new Promise(() => {}));
+      const pending = signImages(['a'], 'thumb');
+      await vi.advanceTimersByTimeAsync(SIGN_DEADLINE_MS);
+      expect(await pending).toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('이미지가 없으면 DB 를 조회하지 않고, 많으면 50개씩 나눠 조회한다', async () => {

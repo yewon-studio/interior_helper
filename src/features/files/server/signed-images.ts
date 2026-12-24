@@ -10,11 +10,12 @@ import { createServerSupabase } from '@/shared/lib/supabase/server';
 export type SignedImages = Record<string, string>;
 
 const LOOKUP_CHUNK = 50;
+export const SIGN_DEADLINE_MS = 1_500;
 const IMAGE_MIMES = IMAGE_FORMATS.map((f) => FORMAT_MIME[f]);
 
 /**
  * 목록 이미지의 서명 URL 을 한 번에 만든다. 사용자 권한으로 조회되는 파일만 서명하고,
- * 빠지거나 실패한 이미지는 FileImage 가 /api/files 로 받는다.
+ * 빠지거나 실패하거나 제한 시간을 넘긴 이미지는 FileImage 가 /api/files 로 받는다.
  */
 export async function signImages(
   fileIds: readonly (string | null)[],
@@ -22,6 +23,17 @@ export async function signImages(
 ): Promise<SignedImages> {
   const ids = [...new Set(fileIds.filter((id): id is string => !!id))];
   if (!ids.length) return {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<SignedImages>((resolve) => {
+    timer = setTimeout(() => {
+      logger.warn('file.sign_images.timeout', { durationMs: SIGN_DEADLINE_MS });
+      resolve({});
+    }, SIGN_DEADLINE_MS);
+  });
+  return Promise.race([signAll(ids, size), deadline]).finally(() => clearTimeout(timer));
+}
+
+async function signAll(ids: string[], size: FileImageSize): Promise<SignedImages> {
   try {
     const supabase = await createServerSupabase();
     const chunks = Array.from({ length: Math.ceil(ids.length / LOOKUP_CHUNK) }, (_, i) =>

@@ -2,6 +2,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { routes } from '@/shared/contracts/routes';
+import { isBrokenImage } from '@/features/files/lib/broken-image';
 import {
   clipForPosition,
   compareDisabledReason,
@@ -165,7 +166,7 @@ export function CompareSlider({
     fetch(compareSrc(img), { redirect: 'manual', credentials: 'same-origin' })
       .then((res) => {
         if (res.status === 404 || res.status === 403)
-          setLoad((prev) => ({ ...prev, [img.id]: 'denied' }));
+          setLoad((prev) => (prev[img.id] === 'failed' ? { ...prev, [img.id]: 'denied' } : prev));
       })
       .catch(() => undefined);
   };
@@ -226,6 +227,9 @@ export function CompareSlider({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`${imgB.id}:${attempt[imgB.id] ?? 0}`}
+            ref={(el) => {
+              if (isBrokenImage(el)) onImgError(imgB);
+            }}
             src={compareSrc(imgB)}
             alt={imgB.label}
             draggable={false}
@@ -239,6 +243,9 @@ export function CompareSlider({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`${imgA.id}:${attempt[imgA.id] ?? 0}`}
+            ref={(el) => {
+              if (isBrokenImage(el)) onImgError(imgA);
+            }}
             src={compareSrc(imgA)}
             alt={imgA.label}
             draggable={false}

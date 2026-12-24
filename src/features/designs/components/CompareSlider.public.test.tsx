@@ -127,9 +127,33 @@ describe('CompareSlider — 비공개 도안', () => {
     fetchSpy.mockResolvedValue({ status: 500 });
     renderPublic({ images });
     fireEvent.error(screen.getByTestId('compare-a'));
-    expect(await screen.findByText(ko.compare.disabled.loadFailed)).toBeInTheDocument();
+    await settle();
+    await settle();
+    expect(screen.getByRole('status')).toHaveTextContent(ko.compare.disabled.loadFailed);
     fireEvent.click(screen.getByRole('button', { name: ko.compare.retry }));
     expect(screen.getByTestId('compare-a')).toBeInTheDocument();
+  });
+
+  it('다시 시도로 불러온 뒤 늦게 온 404 는 무시한다', async () => {
+    let answer: (res: { status: number }) => void = () => {};
+    fetchSpy.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderPublic({ images });
+    fireEvent.error(screen.getByTestId('compare-a'));
+    fireEvent.click(screen.getByRole('button', { name: ko.compare.retry }));
+    fireEvent.load(screen.getByTestId('compare-a'));
+    answer({ status: 404 });
+    await settle();
+    await settle();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('slider')).toBeInTheDocument();
+  });
+
+  it('화면이 준비되기 전에 이미 깨진 이미지도 실패로 처리한다', async () => {
+    fetchSpy.mockResolvedValue({ status: 404 });
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    renderPublic({ images });
+    expect(await screen.findByText(ko.compare.disabled.denied)).toBeInTheDocument();
+    complete.mockRestore();
   });
 });
 

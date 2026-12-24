@@ -73,6 +73,16 @@ describe('respondWithFile (B-01, TC-903)', () => {
     expect(invalid.status).toBe(valid.status);
   });
 
+  it('로그인 확인을 기다리지 않고 파일 조회를 함께 시작한다', async () => {
+    const { user } = setup({ file: readyRow });
+    let answer: (v: { data: { user: { id: string } }; error: null }) => void = () => {};
+    user.auth.getUser.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const res = respondWithFile(fileId, false);
+    await vi.waitFor(() => expect(user.callsOf('files')).toHaveLength(1));
+    answer({ data: { user: { id: 'u1' } }, error: null });
+    expect((await res).status).toBe(302);
+  });
+
   it('RLS 로 보이지 않는 파일(행 없음)은 404 + no-store', async () => {
     const { admin } = setup({ file: null });
     expect404NoStore(await respondWithFile(fileId, false));
