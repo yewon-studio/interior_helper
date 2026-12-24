@@ -82,7 +82,8 @@ export function PortfolioAccessSelect({
               choose(next);
               (
                 e.currentTarget.parentElement?.children[PORTFOLIO_LEVELS.indexOf(next)] as
-                  HTMLElement | undefined
+                  | HTMLElement
+                  | undefined
               )?.focus();
             }}
             className={cn(

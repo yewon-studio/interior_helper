@@ -32,7 +32,7 @@
 |---|---|
 | 런타임 | Node 24, npm 11, ESM |
 | 프레임워크 | Next.js 16 (App Router, `src/proxy.ts`), React 19 |
-| 언어 | TypeScript strict (`noUncheckedIndexedAccess`), 경로 별칭 `@/*` |
+| 언어 | TypeScript 7.1 strict (`noUncheckedIndexedAccess`), 경로 별칭 `@/*` |
 | 백엔드 | Supabase — Postgres·Auth·Storage, `@supabase/ssr` 쿠키 세션 |
 | 검증·폼 | zod 4, react-hook-form |
 | UI | Tailwind CSS 4, shadcn(Base UI), lucide 아이콘, sonner 토스트, Pretendard 자체 호스팅(subset) |
@@ -41,10 +41,10 @@
 | 파일 처리 | sharp(서버 이미지 재인코딩·썸네일), exifr(촬영일), pdf.js(브라우저 PDF→PNG·미리보기) |
 | 메일(선택) | Resend HTTP API — 키가 있을 때만 계정 안내 메일 |
 | 테스트 | Vitest(jsdom, 소스 옆 `*.test.ts(x)`), Playwright E2E(`tests/e2e`), pgTAP(`supabase/tests`) |
-| 정적 검사 | ESLint 9(next 규칙 + 구조 규칙), Prettier, `check:messages` |
+| 정적 검사 | oxlint(React·Next.js·접근성·TypeScript 규칙 + 구조 규칙, `oxlint.config.ts`), oxfmt(`.oxfmtrc.json`), `check:messages` |
 | 배포 | Vercel(GitHub main 자동 배포) + Supabase 클라우드 |
 
-ESLint 가 강제하는 구조 규칙(`eslint.config.mjs`): 금지 패키지(상태관리·ORM·데이터 패칭·CSS-in-JS·다른 UI 키트·`next/router`·next-auth·axios·moment 등), `any`·`eval` 금지, `../../` 상대 import 금지, service_role 클라이언트 import 는 허용 목록 파일만.
+oxlint 가 강제하는 구조 규칙(`oxlint.config.ts`): 금지 패키지(상태관리·ORM·데이터 패칭·CSS-in-JS·다른 UI 키트·`next/router`·next-auth·axios·moment 등), `any`·`eval` 금지, `../../` 상대 import 금지, service_role 클라이언트 import 는 허용 목록 파일만.
 
 ## 3. 코드 구조
 
@@ -151,7 +151,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 | 팩토리 | 키 | 용도 |
 |---|---|---|
 | `createServerSupabase()` | anon + 사용자 쿠키 | 모든 조회·쓰기의 기본. 요청 타임아웃 10초 |
-| `createAdminSupabase()` | service_role | 계정 생성·관리자 Auth 작업, 파일 완료 처리, 다운로드 서명 URL, 포트폴리오 공개 사본, 초대 토큰 조회 — ESLint 허용 목록 파일만 |
+| `createAdminSupabase()` | service_role | 계정 생성·관리자 Auth 작업, 파일 완료 처리, 다운로드 서명 URL, 포트폴리오 공개 사본, 초대 토큰 조회 — oxlint 허용 목록 파일만 |
 | `createBrowserSupabase()` | anon | 서명 URL 업로드만 |
 
 ### 6.4 고객 화면 미리보기

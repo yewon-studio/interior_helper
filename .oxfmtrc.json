@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "sortPackageJson": false,
+  "sortTailwindcss": {},
+  "ignorePatterns": [
+    "node_modules/",
+    ".next/",
+    "docs/",
+    "supabase/",
+    "**/*.md",
+    "package-lock.json",
+    "src/shared/contracts/database.types.ts",
+    "playwright-report/",
+    "test-results/"
+  ]
+}

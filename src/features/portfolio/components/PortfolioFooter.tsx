@@ -54,6 +54,7 @@ export function PortfolioFooter({ company }: { company: PortfolioCompany }) {
   const slogan = (company.footerSlogan ?? '').trim();
   const email = company.contactEmail?.trim() || null;
   const hasContact = !!(company.contactPhone || company.contactUrl || company.csHours || email);
+  // eslint-disable-next-line react-hooks/purity -- 저작권 연도는 해가 바뀔 때만 달라진다
   const year = new Date().getFullYear();
   const follow = labelText(company.labels, 'followUs', 'FOLLOW US');
   const contactLabel = labelText(company.labels, 'contact', 'CONTACT');
