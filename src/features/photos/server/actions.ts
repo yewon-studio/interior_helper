@@ -75,13 +75,12 @@ export async function createPhoto(raw: unknown): Promise<ActionResult<{ id: stri
     if (error.code === '23505') {
       const { data } = await supabase.from('photos').select('id').eq('id', input.id).maybeSingle();
       if (data) {
-        revalidatePhotos(access);
         return ok({ id: input.id });
       }
     }
     return dbFail('photo.create.failed', error, { projectId: input.projectId, objectId: input.id });
   }
-  revalidatePhotos(access);
+  // 여러 장을 올릴 때 장마다 화면을 다시 그리지 않도록, 새로고침은 올리기가 끝난 뒤 화면이 한 번만 한다
   return ok({ id: input.id });
 }
 

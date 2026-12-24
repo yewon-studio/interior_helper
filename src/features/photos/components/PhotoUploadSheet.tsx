@@ -210,7 +210,6 @@ export function PhotoUploadSheet({
         const file = files.current.get(key);
         if (file) {
           await runUploadItemWithRetry(key, file, input, deps, dispatch, getItem);
-          if (getItem(key)?.stage === 'done') router.refresh();
         }
         running.current.delete(key);
       }
@@ -222,6 +221,7 @@ export function PhotoUploadSheet({
     pumpingRef.current = false;
     setPumping(false);
     const s = summarizeQueue(itemsRef.current);
+    if (s.done > 0) router.refresh();
     if (s.failed > 0) {
       toast.error(t('files.queue.partial', { total: s.total, failed: s.failed }));
     } else if (s.done > 0) {
@@ -230,7 +230,6 @@ export function PhotoUploadSheet({
       files.current.clear();
       setPreviews(new Map());
       setParam(null);
-      router.refresh();
     }
   }, [common, dispatch, router, setParam, t]);
 
