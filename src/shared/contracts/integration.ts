@@ -1,5 +1,5 @@
 import type { ActionResult } from './errors';
-import type { FileKind, MemberRole, ParticipantRole } from './domain';
+import type { DerivedFileKind, FileKind, MemberRole, ParticipantRole } from './domain';
 import type { ScreenId } from './screens';
 
 export interface AccessContext {
@@ -86,7 +86,7 @@ export const NOTIFICATION_TARGET_OWNERS = {
 } as const;
 
 export interface UploadIntentInput {
-  kind: Exclude<FileKind, 'photo_thumb'>;
+  kind: Exclude<FileKind, DerivedFileKind>;
   projectId: string | null;
   companyId: string;
   fileName: string;

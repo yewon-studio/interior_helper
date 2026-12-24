@@ -1,6 +1,6 @@
-import { FILE_RULES, type FileKind } from '@/shared/contracts/domain';
+import { FILE_RULES, type DerivedFileKind, type FileKind } from '@/shared/contracts/domain';
 
-export type UploadKind = Exclude<FileKind, 'photo_thumb'>;
+export type UploadKind = Exclude<FileKind, DerivedFileKind>;
 export type DetectedFormat =
   | 'pdf'
   | 'dwg'

@@ -2552,7 +2552,7 @@ export type Database = {
     }
     Enums: {
       confirm_state: "none" | "confirmed" | "needs_reconfirm"
-      file_kind: "design_original" | "design_preview" | "material_image" | "estimate_pdf" | "photo_original" | "photo_thumb" | "company_logo"
+      file_kind: "design_original" | "design_preview" | "material_image" | "estimate_pdf" | "photo_original" | "photo_thumb" | "company_logo" | "image_thumb" | "image_view"
       file_status: "pending" | "ready" | "rejected"
       material_space: "living" | "kitchen" | "bathroom" | "bedroom" | "entrance" | "balcony" | "utility" | "common" | "other" | "bedroom_a" | "bedroom_b" | "bedroom_c" | "bedroom_d" | "bathroom_a" | "bathroom_b" | "bathroom_c" | "dressing" | "all_bedrooms" | "all"
       member_role: "owner" | "manager" | "pm"
@@ -2581,7 +2581,7 @@ export const Constants = {
   public: {
     Enums: {
       confirm_state: ["none", "confirmed", "needs_reconfirm"],
-      file_kind: ["design_original", "design_preview", "material_image", "estimate_pdf", "photo_original", "photo_thumb", "company_logo"],
+      file_kind: ["design_original", "design_preview", "material_image", "estimate_pdf", "photo_original", "photo_thumb", "company_logo", "image_thumb", "image_view"],
       file_status: ["pending", "ready", "rejected"],
       material_space: ["living", "kitchen", "bathroom", "bedroom", "entrance", "balcony", "utility", "common", "other", "bedroom_a", "bedroom_b", "bedroom_c", "bedroom_d", "bathroom_a", "bathroom_b", "bathroom_c", "dressing", "all_bedrooms", "all"],
       member_role: ["owner", "manager", "pm"],

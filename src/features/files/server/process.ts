@@ -2,11 +2,19 @@ import 'server-only';
 import exifr from 'exifr';
 import sharp from 'sharp';
 import {
+  DERIVED_FILE_KINDS,
   FILE_RULES,
   IMAGE_MAX_PIXELS,
   THUMB_WIDTH,
+  type DerivedFileKind,
   type FileKind,
 } from '@/shared/contracts/domain';
+import {
+  buildThumb,
+  buildView,
+  isSmaller,
+  type ImageVariant,
+} from '@/features/files/server/image-variants';
 import {
   exifDateToYmd,
   FORMAT_MIME,
@@ -28,15 +36,19 @@ export type InspectResult =
       width?: number;
       height?: number;
       capturedOn?: string;
-      thumb?: { bytes: Buffer; width: number; height: number };
+      thumb?: ImageVariant;
+      view?: ImageVariant;
     };
+
+const isDerived = (kind: FileKind): kind is DerivedFileKind =>
+  (DERIVED_FILE_KINDS as readonly string[]).includes(kind);
 
 export async function inspectAndNormalize(
   kind: FileKind,
   fileName: string,
   original: Buffer,
 ): Promise<InspectResult> {
-  if (kind === 'photo_thumb') return { status: 'rejected', reason: 'type' };
+  if (isDerived(kind)) return { status: 'rejected', reason: 'type' };
   const uploadKind: UploadKind = kind;
   if (original.length === 0 || original.length > FILE_RULES[uploadKind].maxBytes) {
     return { status: 'rejected', reason: 'size' };
@@ -81,13 +93,16 @@ export async function inspectAndNormalize(
           : pipeline.jpeg({ quality: 90, mozjpeg: true });
     const { data, info } = await encoded.toBuffer({ resolveWithObject: true });
 
-    let thumb: { bytes: Buffer; width: number; height: number } | undefined;
-    if (kind === 'photo_original') {
-      const t = await sharp(data)
-        .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer({ resolveWithObject: true });
-      thumb = { bytes: t.data, width: t.info.width, height: t.info.height };
+    let thumb: ImageVariant | undefined;
+    let view: ImageVariant | undefined;
+    if (kind !== 'company_logo') {
+      const optional = (v: Promise<ImageVariant>) =>
+        v.then((r) => (isSmaller(r, data) ? r : undefined)).catch(() => undefined);
+      const small = buildThumb(data, THUMB_WIDTH);
+      [thumb, view] = await Promise.all([
+        kind === 'photo_original' ? small : optional(small),
+        optional(buildView(data)),
+      ]);
     }
     return {
       status: 'ready',
@@ -98,6 +113,7 @@ export async function inspectAndNormalize(
       height: info.height,
       capturedOn,
       thumb,
+      view,
     };
   } catch {
     return { status: 'rejected', reason: 'corrupt' };

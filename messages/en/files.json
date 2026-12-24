@@ -6,7 +6,9 @@
     "estimate_pdf": "Estimate PDF",
     "photo_original": "Site photo",
     "photo_thumb": "Photo thumbnail",
-    "company_logo": "Company logo"
+    "company_logo": "Company logo",
+    "image_thumb": "List image",
+    "image_view": "Display image"
   },
   "status": {
     "pending": "Checking",

@@ -2,7 +2,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
-import { FILE_KINDS } from '@/shared/contracts/domain';
+import { DERIVED_FILE_KINDS, FILE_KINDS, type DerivedFileKind } from '@/shared/contracts/domain';
 import { fail, mapDbError, ok, type ActionResult } from '@/shared/contracts/errors';
 import type {
   FinalizedFile,
@@ -13,6 +13,7 @@ import { logger, newRef } from '@/shared/lib/logger';
 import { createAdminSupabase } from '@/shared/lib/supabase/admin';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { checkNameAndSize, extOf, storagePath } from '@/features/files/lib/rules';
+import type { ImageVariant } from '@/features/files/server/image-variants';
 import { inspectAndNormalize } from '@/features/files/server/process';
 
 const BUCKET = 'project-files' as const;
@@ -20,7 +21,7 @@ const LOGO_ROLES: readonly string[] = ['owner', 'manager'];
 const FINALIZE_CLAIM_STALE_MS = 5 * 60_000;
 
 const uploadIntentSchema = z.object({
-  kind: z.enum(FILE_KINDS).exclude(['photo_thumb']),
+  kind: z.enum(FILE_KINDS).exclude(DERIVED_FILE_KINDS),
   projectId: z.uuid().nullable(),
   companyId: z.uuid(),
   fileName: z.string().trim().min(1).max(255),
@@ -128,7 +129,11 @@ export async function finalizeUpload(fileId: string): Promise<ActionResult<Final
     logger.warn('file.finalize.select_failed', { ref, dbCode: error.code, objectId: fileId });
     return fail(mapDbError(error), { ref });
   }
-  if (!row || row.uploaded_by !== ctx.userId || row.kind === 'photo_thumb')
+  if (
+    !row ||
+    row.uploaded_by !== ctx.userId ||
+    (DERIVED_FILE_KINDS as readonly string[]).includes(row.kind)
+  )
     return fail('NOT_FOUND');
 
   const admin = createAdminSupabase();
@@ -276,6 +281,13 @@ async function processClaimed(
     }
   }
 
+  await Promise.all([
+    row.kind !== 'photo_original' && result.thumb
+      ? saveVariant(admin, row, 'image_thumb', result.thumb)
+      : null,
+    result.view ? saveVariant(admin, row, 'image_view', result.view) : null,
+  ]);
+
   const { data: ready, error: readyError } = await admin
     .from('files')
     .update({
@@ -306,6 +318,56 @@ async function processClaimed(
     thumbFileId,
     capturedOn: result.capturedOn,
   });
+}
+
+async function saveVariant(
+  admin: Admin,
+  row: FileRow,
+  kind: Exclude<DerivedFileKind, 'photo_thumb'>,
+  variant: ImageVariant,
+): Promise<void> {
+  const id = randomUUID();
+  const path = storagePath(row.company_id, row.project_id, kind, id, '.webp');
+  const warn = (step: string, dbCode?: string) =>
+    logger.warn('file.variant.save_failed', { objectId: row.id, action: step, dbCode });
+  try {
+    const { data: existing, error: findError } = await admin
+      .from('files')
+      .select('id')
+      .eq('derived_from', row.id)
+      .eq('kind', kind)
+      .limit(1);
+    if (findError) return warn('find', findError.code);
+    if (existing?.length) return;
+    const { error: upError } = await admin.storage
+      .from(row.bucket)
+      .upload(path, variant.bytes, { contentType: 'image/webp', upsert: false });
+    if (upError) return warn('upload');
+    const { error } = await admin.from('files').insert({
+      id,
+      company_id: row.company_id,
+      project_id: row.project_id,
+      kind,
+      bucket: row.bucket,
+      path,
+      original_name: row.original_name.replace(/\.[^.]+$/, '') + '.webp',
+      mime: 'image/webp',
+      size_bytes: variant.bytes.length,
+      sha256: sha256(variant.bytes),
+      status: 'ready',
+      width: variant.width,
+      height: variant.height,
+      derived_from: row.id,
+      uploaded_by: row.uploaded_by,
+      finalized_at: new Date().toISOString(),
+    });
+    if (error) {
+      await admin.storage.from(row.bucket).remove([path]);
+      warn('insert', error.code);
+    }
+  } catch (e) {
+    warn(e instanceof Error ? e.name : 'unknown');
+  }
 }
 
 async function findThumb(admin: Admin, fileId: string): Promise<{ id?: string; error?: true }> {
