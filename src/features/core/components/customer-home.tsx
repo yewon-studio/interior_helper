@@ -222,7 +222,7 @@ export async function CustomerHome({
                         {d.thumbnailFileId ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={routes.file(d.thumbnailFileId)}
+                            src={routes.file(d.thumbnailFileId, { size: 'thumb' })}
                             alt=""
                             loading="lazy"
                             className="h-full w-full object-contain p-2 transition-opacity group-hover:opacity-90"

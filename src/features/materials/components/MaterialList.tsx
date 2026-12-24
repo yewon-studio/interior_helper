@@ -40,7 +40,7 @@ export async function MaterialList({
                 {m.imageFileId ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={routes.file(m.imageFileId)}
+                    src={routes.file(m.imageFileId, { size: 'thumb' })}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover"

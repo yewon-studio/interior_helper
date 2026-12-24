@@ -213,7 +213,7 @@ export function MaterialEditForm({
           {form.imageFileId ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={routes.file(form.imageFileId)}
+              src={routes.file(form.imageFileId, { size: 'thumb' })}
               alt=""
               className="aspect-[4/3] w-full rounded-lg border object-cover"
             />

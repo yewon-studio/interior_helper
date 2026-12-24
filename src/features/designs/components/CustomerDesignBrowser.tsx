@@ -48,7 +48,7 @@ export async function CustomerDesignBrowser({
           <div className="bg-muted flex max-h-[70svh] items-center justify-center overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={routes.file(hero.previewFileId!)}
+              src={routes.file(hero.previewFileId!, { size: 'view' })}
               alt={hero.title}
               className="max-h-[70svh] w-full object-contain"
             />

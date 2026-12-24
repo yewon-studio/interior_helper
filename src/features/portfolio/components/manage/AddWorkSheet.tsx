@@ -546,7 +546,7 @@ export function AddWorkSheet({
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={routes.file(o.previewFileId)}
+                          src={routes.file(o.previewFileId, { size: 'thumb' })}
                           alt=""
                           loading="lazy"
                           className="bg-muted aspect-[4/3] w-full object-cover"
@@ -579,7 +579,7 @@ export function AddWorkSheet({
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={o ? routes.file(o.previewFileId) : ''}
+                        src={o ? routes.file(o.previewFileId, { size: 'thumb' }) : ''}
                         alt=""
                         className="bg-muted h-9 w-12 rounded object-cover"
                       />

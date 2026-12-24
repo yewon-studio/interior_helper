@@ -101,11 +101,16 @@ export const FILE_KINDS = [
   'photo_original',
   'photo_thumb',
   'company_logo',
+  'image_thumb',
+  'image_view',
 ] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 
+export const DERIVED_FILE_KINDS = ['photo_thumb', 'image_thumb', 'image_view'] as const;
+export type DerivedFileKind = (typeof DERIVED_FILE_KINDS)[number];
+
 export const FILE_RULES: Record<
-  Exclude<FileKind, 'photo_thumb'>,
+  Exclude<FileKind, DerivedFileKind>,
   { exts: string[]; mimes: string[]; maxBytes: number }
 > = {
   design_original: {
@@ -178,6 +183,8 @@ export const FILE_RULES: Record<
 export const IMAGE_MAX_PIXELS = 40_000_000;
 export const PHOTO_BATCH_MAX = 20;
 export const THUMB_WIDTH = 640;
+export const FILE_IMAGE_SIZES = ['thumb', 'view'] as const;
+export type FileImageSize = (typeof FILE_IMAGE_SIZES)[number];
 export const PDF_PREVIEW_MAX_EDGE = 2400;
 
 export const INVITE_TTL_HOURS = 72;

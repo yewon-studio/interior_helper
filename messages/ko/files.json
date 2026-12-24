@@ -6,7 +6,9 @@
     "estimate_pdf": "견적 PDF",
     "photo_original": "현장 사진",
     "photo_thumb": "사진 썸네일",
-    "company_logo": "업체 로고"
+    "company_logo": "업체 로고",
+    "image_thumb": "목록용 이미지",
+    "image_view": "화면용 이미지"
   },
   "status": {
     "pending": "확인 중",

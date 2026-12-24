@@ -88,7 +88,7 @@ export async function DesignList({
                       {d.previewFileId ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={routes.file(d.previewFileId)}
+                          src={routes.file(d.previewFileId, { size: 'thumb' })}
                           alt=""
                           loading="lazy"
                           className="h-full w-full object-contain"

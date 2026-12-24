@@ -16,7 +16,7 @@ vi.mock('@/features/core', () => ({
 
 import { createAdminSupabase } from '@/shared/lib/supabase/admin';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
-import { respondWithFile, SIGNED_URL_TTL_SECONDS } from './download';
+import { parseImageSize, respondWithFile, SIGNED_URL_TTL_SECONDS } from './download';
 
 const fileId = '00000000-0000-4000-8000-0000000000aa';
 const readyRow = {
@@ -31,10 +31,15 @@ const readyRow = {
 function setup(opts: {
   user?: { id: string } | null;
   file?: unknown;
+  files?: unknown[];
   fileError?: { code: string } | null;
 }) {
   const user = createSupabaseFake(
-    { files: [{ data: opts.file ?? null, error: opts.fileError ?? null }] },
+    {
+      files: [
+        { data: opts.files ?? (opts.file ? [opts.file] : []), error: opts.fileError ?? null },
+      ],
+    },
     { user: opts.user === undefined ? { id: 'u1' } : opts.user },
   );
   const admin = createSupabaseFake({});
@@ -122,6 +127,58 @@ describe('respondWithFile (B-01, TC-903)', () => {
     await respondWithFile(fileId, true);
     expect(admin.storageApi.createSignedUrl).toHaveBeenCalledWith(readyRow.path, 60, {
       download: '평면도.pdf',
+    });
+  });
+
+  describe('크기별 변환본', () => {
+    const image = { ...readyRow, path: 'c/o.png', mime: 'image/png', kind: 'material_image' };
+    const derived = (kind: string, status = 'ready') => ({
+      ...image,
+      id: `id-${kind}`,
+      kind,
+      status,
+      path: `c/${kind}.webp`,
+      mime: 'image/webp',
+      derived_from: fileId,
+    });
+    const signedPath = (admin: ReturnType<typeof setup>['admin']) =>
+      admin.storageApi.createSignedUrl.mock.calls[0]?.[0];
+
+    it('요청한 크기의 변환본을 준다', async () => {
+      const files = [derived('image_view'), image, derived('image_thumb')];
+      const a = setup({ files });
+      await respondWithFile(fileId, false, 'thumb');
+      expect(signedPath(a.admin)).toBe('c/image_thumb.webp');
+      const b = setup({ files });
+      await respondWithFile(fileId, false, 'view');
+      expect(signedPath(b.admin)).toBe('c/image_view.webp');
+    });
+
+    it('변환본이 없거나 준비 전이면 원본을 준다', async () => {
+      for (const files of [[image], [image, derived('image_view', 'pending')]]) {
+        const { admin } = setup({ files });
+        expect((await respondWithFile(fileId, false, 'view')).status).toBe(302);
+        expect(signedPath(admin)).toBe('c/o.png');
+      }
+    });
+
+    it('원본이 보이지 않으면 변환본만 보여도 404', async () => {
+      const { admin } = setup({ files: [derived('image_view')] });
+      expect404NoStore(await respondWithFile(fileId, false, 'view'));
+      expect(admin.storageApi.createSignedUrl).not.toHaveBeenCalled();
+    });
+
+    it('내려받기는 크기를 무시하고 원본을 준다', async () => {
+      const { user, admin } = setup({ files: [image] });
+      await respondWithFile(fileId, true, 'thumb');
+      expect(user.hasOp('files', 'eq', ['id', fileId])).toBe(true);
+      expect(signedPath(admin)).toBe('c/o.png');
+    });
+
+    it('모르는 크기 값은 무시한다', () => {
+      expect(parseImageSize('view')).toBe('view');
+      expect(parseImageSize('huge')).toBeNull();
+      expect(parseImageSize(null)).toBeNull();
     });
   });
 

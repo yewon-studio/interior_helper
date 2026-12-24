@@ -280,7 +280,7 @@ export function MaterialFormSheet({
                 <div className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={routes.file(form.imageFileId)}
+                    src={routes.file(form.imageFileId, { size: 'thumb' })}
                     alt=""
                     className="h-16 w-16 rounded-sm border object-cover"
                   />

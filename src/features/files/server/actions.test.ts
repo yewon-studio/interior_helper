@@ -229,6 +229,33 @@ describe('finalizeUpload (B-02)', () => {
     expect(table.rows[0]!.status).toBe('pending');
   });
 
+  it('자재 이미지는 목록용·화면용 변환본을 원본에 연결해 저장한다', async () => {
+    const { table } = setup({ ...pendingPhoto, kind: 'material_image' });
+    vi.mocked(inspectAndNormalize).mockResolvedValue({ ...readyImage, view: readyImage.thumb });
+    expect(await finalizeUpload(fileId)).toMatchObject({ ok: true, data: { status: 'ready' } });
+    const derived = table.rows.filter((r) => r.derived_from === fileId);
+    expect(derived.map((r) => r.kind).sort()).toEqual(['image_thumb', 'image_view']);
+    expect(derived.every((r) => r.status === 'ready' && r.uploaded_by === 'u1')).toBe(true);
+  });
+
+  it('변환본 저장이 실패해도 업로드는 성공하고 올린 객체를 지운다', async () => {
+    const { table } = setup({ ...pendingPhoto, kind: 'design_preview' });
+    vi.mocked(inspectAndNormalize).mockResolvedValue({ ...readyImage, view: readyImage.thumb });
+    const adminFake = createSupabaseFake({
+      files: (call) =>
+        call.ops.some((o) => o.op === 'insert')
+          ? { error: { code: '22P02', message: 'enum' } }
+          : table.handler(call),
+    });
+    adminFake.storageApi.download.mockResolvedValue({
+      data: new Blob([Buffer.from('original')]),
+      error: null,
+    });
+    vi.mocked(createAdminSupabase).mockReturnValue(adminFake.client as never);
+    expect(await finalizeUpload(fileId)).toMatchObject({ ok: true, data: { status: 'ready' } });
+    expect(adminFake.storageApi.remove).toHaveBeenCalledTimes(2);
+  });
+
   it('객체가 아직 없으면 FILE_NOT_READY 이고 선점을 푼다', async () => {
     const { table, admin } = setup();
     admin.storageApi.download.mockResolvedValue({ data: null, error: { message: 'not found' } });

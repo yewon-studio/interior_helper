@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { respondWithFile } from '@/features/files/server/download';
+import { parseImageSize, respondWithFile } from '@/features/files/server/download';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,5 +8,6 @@ export async function GET(
   { params }: { params: Promise<{ fileId: string }> },
 ) {
   const { fileId } = await params;
-  return respondWithFile(fileId, request.nextUrl.searchParams.get('download') === '1');
+  const query = request.nextUrl.searchParams;
+  return respondWithFile(fileId, query.get('download') === '1', parseImageSize(query.get('size')));
 }
