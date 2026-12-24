@@ -65,10 +65,10 @@ describe('respondWithFile (B-01, TC-903)', () => {
   });
 
   it('비로그인은 로그인 리다이렉트(307) 대신 404 + no-store — 유효 id 와 무효 id 가 같은 응답', async () => {
-    const { user } = setup({ user: null, file: readyRow });
+    const { admin } = setup({ user: null, file: readyRow });
     const valid = await respondWithFile(fileId, false);
     expect404NoStore(valid);
-    expect(user.calls).toHaveLength(0);
+    expect(admin.storageApi.createSignedUrl).not.toHaveBeenCalled();
     const invalid = await respondWithFile('zzz', false);
     expect(invalid.status).toBe(valid.status);
   });
