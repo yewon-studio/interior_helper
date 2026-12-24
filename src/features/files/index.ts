@@ -1,4 +1,5 @@
-export { createUploadIntent, finalizeUpload } from '@/features/files/server/actions';
+export { createUploadIntent } from '@/features/files/server/actions';
+export { finalizeUpload } from '@/features/files/lib/finalize';
 export { FileDropzone } from '@/features/files/components/FileDropzone';
 export { UploadQueue, type UploadedFile } from '@/features/files/components/UploadQueue';
 export { UploadField } from '@/features/files/components/UploadField';

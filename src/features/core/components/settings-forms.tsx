@@ -127,7 +127,8 @@ function useCompanyImageUpload(companyId: string) {
         .storage.from(intent.data.bucket)
         .uploadToSignedUrl(intent.data.path, intent.data.token, file);
       if (up.error) return void toast.error(t('files.queue.interrupted'));
-      const fin = await finalizeUpload(intent.data.fileId);
+      const fin = await finalizeUpload(intent.data.fileId).catch(() => null);
+      if (!fin) return void toast.error(t('files.queue.interrupted'));
       if (!fin.ok || fin.data.status !== 'ready') return void toast.error(t('errors.FILE_CORRUPT'));
       await onReady(intent.data.fileId);
     });

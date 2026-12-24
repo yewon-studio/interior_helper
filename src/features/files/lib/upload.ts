@@ -1,4 +1,5 @@
-import { createUploadIntent, finalizeUpload } from '@/features/files/server/actions';
+import { createUploadIntent } from '@/features/files/server/actions';
+import { finalizeUpload } from '@/features/files/lib/finalize';
 import {
   checkNameAndSize,
   extOf,
@@ -66,7 +67,8 @@ export async function uploadFile(
   if (error) return { ok: false, interrupted: true };
 
   onPhase?.('processing');
-  const fin = await finalizeUpload(intent.data.fileId);
+  const fin = await finalizeUpload(intent.data.fileId).catch(() => null);
+  if (!fin) return { ok: false, interrupted: true };
   if (!fin.ok) return { ok: false, code: fin.error.code, ref: fin.error.ref };
   if (fin.data.status === 'rejected') {
     return { ok: false, rejectReason: fin.data.rejectReason ?? 'type' };
