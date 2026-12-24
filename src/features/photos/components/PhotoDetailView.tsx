@@ -65,6 +65,7 @@ export function PhotoDetailView({
             fileId={photo.fileId}
             alt={t('detail.imageAlt', { phase })}
             eager
+            size="view"
             className="max-h-[70svh] w-full rounded-md object-contain"
           />
           {!photo.thumbFileId ? (

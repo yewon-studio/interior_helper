@@ -22,7 +22,7 @@ function MaterialRow({ material: m }: { material: FieldMaterial }) {
       {m.imageFileId ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={routes.file(m.imageFileId)}
+          src={routes.file(m.imageFileId, { size: 'thumb' })}
           alt=""
           loading="lazy"
           className="bg-muted size-16 shrink-0 rounded-md border object-cover"

@@ -25,7 +25,8 @@ export interface CompareImage {
 
 type LoadState = 'loading' | 'ok' | 'failed' | 'denied';
 
-export const compareSrc = (img: CompareImage) => img.src ?? routes.file(img.fileId ?? '');
+export const compareSrc = (img: CompareImage) =>
+  img.src ?? routes.file(img.fileId ?? '', { size: 'view' });
 
 const resetFailed = (prev: Record<string, LoadState>, ids: (string | null | undefined)[]) => {
   const next = { ...prev };

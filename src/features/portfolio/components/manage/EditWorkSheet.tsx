@@ -655,7 +655,7 @@ export function EditWorkSheet({
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={routes.file(o.previewFileId)}
+                                src={routes.file(o.previewFileId, { size: 'thumb' })}
                                 alt=""
                                 loading="lazy"
                                 className="bg-muted aspect-square w-full object-cover"

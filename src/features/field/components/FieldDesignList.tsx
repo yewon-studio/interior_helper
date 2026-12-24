@@ -51,7 +51,7 @@ function DesignCard({ design }: { design: FieldDesign }) {
                 <a href={routes.file(p.fileId)} target="_blank" rel="noopener">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={routes.file(p.fileId)}
+                    src={routes.file(p.fileId, { size: 'thumb' })}
                     alt={p.label ?? design.title}
                     loading="lazy"
                     className="bg-muted aspect-[4/3] w-full rounded-md border object-contain"

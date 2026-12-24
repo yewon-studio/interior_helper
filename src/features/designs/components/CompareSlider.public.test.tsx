@@ -101,7 +101,7 @@ describe('compareSrc', () => {
     expect(compareSrc({ ...pair[0]! })).toBe(pair[0]!.src);
     expect(
       compareSrc({ ...pair[0]!, src: undefined, fileId: '00000000-0000-4000-8000-000000000001' }),
-    ).toBe('/api/files/00000000-0000-4000-8000-000000000001');
+    ).toBe('/api/files/00000000-0000-4000-8000-000000000001?size=view');
   });
 });
 

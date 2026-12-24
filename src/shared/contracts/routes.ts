@@ -1,3 +1,4 @@
+import type { FileImageSize } from './domain';
 import type { FieldTab, PortalTab, ProjectTab } from './screens';
 
 const enc = encodeURIComponent;
@@ -114,8 +115,8 @@ export const routes = {
   },
   withdraw: () => '/account/withdraw',
 
-  file: (fileId: string, opts?: { download?: boolean }) =>
-    `/api/files/${enc(fileId)}${opts?.download ? '?download=1' : ''}`,
+  file: (fileId: string, opts?: { download?: boolean; size?: FileImageSize }) =>
+    `/api/files/${enc(fileId)}${opts?.download ? '?download=1' : opts?.size ? `?size=${opts.size}` : ''}`,
 } as const;
 
 export function safeNext(next: string | null | undefined, fallback = '/select-area'): string {

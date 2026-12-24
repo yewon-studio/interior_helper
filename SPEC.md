@@ -209,12 +209,13 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 ② 업로드 의도 액션 : 권한·규격 확인 → files 행(pending) + 서명 업로드 URL
 ③ 브라우저 → Storage 직접 업로드
 ④ 완료 액션 (service_role) : 실제 바이트로 형식 판별, 이미지 sharp 재인코딩(EXIF 제거·촬영일 추출),
-                             사진 썸네일, 위장 파일은 rejected. 동시·재시도 안전
+                             변환본(목록용 640px·화면용 1600px WebP) 생성, 위장 파일은 rejected. 동시·재시도 안전
 ⑤ 업무 행 insert(또는 create RPC) : DB 트리거가 파일을 연결하며 ready 상태·미연결·같은 프로젝트·
                                    종류·업로더 본인을 검사 (private.attach_file)
 ⑥ 다운로드 /api/files/{id} : 사용자 권한으로 재조회 → 60초 서명 URL 302, 권한·상태 실패는 모두 404(서명 실패만 500)
 ```
 
+- 변환본은 `derived_from` 으로 원본을 가리키는 `files` 행이다(`photo_thumb`·`image_thumb`·`image_view`). 화면은 `routes.file(id, { size: 'thumb' | 'view' })` 로 요청하고, 변환본이 없으면 원본을 준다. 크게 보기·내려받기는 원본이다. 기존 이미지는 `scripts/backfill-image-variants.mjs` 로 채운다.
 - 규격은 `FILE_RULES`·관련 상수(`src/shared/contracts/domain.ts`).
 - PDF 는 서버에서 처리하지 않는다. 비교 이미지 추출과 견적 미리보기는 브라우저 pdf.js 가 한다.
 - 파일의 열람 권한은 소유 행을 따른다: `private.can_view_owner` 가 `private.row_visible_<테이블>` 함수를 동적으로 찾아 호출한다.

@@ -180,7 +180,7 @@ export async function DesignDetailView({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={routes.file(heroFileId)}
+                src={routes.file(heroFileId, { size: 'view' })}
                 alt={design.title}
                 className="mx-auto max-h-[70svh] w-full object-contain"
               />
