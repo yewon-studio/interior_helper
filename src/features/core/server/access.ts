@@ -115,6 +115,13 @@ export async function getAccessContext(): Promise<AccessContext> {
   redirect(routes.login(h.get('x-pathname') ?? undefined));
 }
 
+/** 화면 이동(redirect)이 맞지 않는 Route Handler 용. 로그인·첫 비밀번호 변경이 끝난 사용자만 */
+export async function getReadyUserId(): Promise<string | null> {
+  const userId = await getSessionUserId();
+  if (!userId || (await loadFirstLoginState(userId)) !== 'ready') return null;
+  return userId;
+}
+
 type ProjectRow = {
   id: string;
   company_id: string;

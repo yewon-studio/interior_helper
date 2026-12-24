@@ -21,7 +21,7 @@
 
 핵심 결정:
 - **권한의 원본은 DB다.** 앱은 화면·액션 입구에서 1차로 막고(존재 숨김 404), 실제 보호는 RLS·트리거·SECURITY DEFINER RPC 가 한다.
-- **별도 API 서버가 없다.** 조회는 서버 컴포넌트, 쓰기는 서버 액션. 외부용 REST 는 만들지 않는다.
+- **별도 API 서버가 없다.** 조회는 서버 컴포넌트, 쓰기는 서버 액션. 외부용 REST 는 만들지 않는다. 예외로 업로드 완료 처리는 Route Handler 다(서버 액션은 브라우저가 한 번에 하나씩만 보내 여러 장을 동시에 처리하지 못한다).
 - **클라이언트 상태 관리가 없다.** 전역 스토어·클라이언트 데이터 패칭 라이브러리를 금지하고, 상태는 URL 검색 파라미터와 서버 재렌더로 다룬다(예: `requests/lib/list-params.ts`, `schedule/lib/view-params.ts`).
 - **브라우저는 DB 에 직접 접근하지 않는다.** 브라우저용 Supabase 클라이언트는 서명 URL 업로드 전용.
 - **삭제하지 않는다.** 업무 테이블에 DELETE 권한이 없고 `archived_at` 으로 보관한다.
@@ -85,7 +85,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 
 - 모든 화면은 쿠키를 읽는 **동적 렌더링**이다. 데이터 캐시(`'use cache'`, `unstable_cache`)는 쓰지 않는다.
 - React `cache()` 는 한 요청 안의 중복 조회(접근 컨텍스트 등)를 없애는 데만 쓴다.
-- 쓰기가 성공하면 액션이 `routes.ts` 로 만든 경로를 `revalidatePath` 하고(업체·고객 양쪽), 클라이언트는 필요 시 `router.refresh()`.
+- 쓰기가 성공하면 액션이 `routes.ts` 로 만든 경로를 `revalidatePath` 하고(업체·고객 양쪽), 클라이언트는 필요 시 `router.refresh()`. 여러 장을 잇달아 저장하는 `createPhoto` 는 예외로, 올리기가 모두 끝난 뒤 화면이 `router.refresh()` 를 한 번 부른다.
 
 ### 4.2 읽기와 쓰기
 
@@ -123,7 +123,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 | 기타 | `/account/withdraw`, `/portfolio-preview/[company]/…` | 로그인 사용자, 업체 구성원 |
 
 - 프로젝트 탭 — 업체: 개요·도안·자재·메모·사진·일정·견적·설정 / 고객: 홈·도안·자재·메모·사진·일정·견적 / 시공팀: 담당자가 켠 일정·도안·자재.
-- Route handler: `/api/health`, `/api/files/[fileId]`, `/auth/confirm`, `/c/[slug]/my`, 고객 화면 미리보기 시작·종료.
+- Route handler: `/api/health`, `/api/files/[fileId]`, `/api/files/[fileId]/finalize`(업로드 완료 처리), `/auth/confirm`, `/c/[slug]/my`, 고객 화면 미리보기 시작·종료.
 - URL 은 `src/shared/contracts/routes.ts` 로만 만든다. 화면 ID·부모·깊이·영역은 `src/shared/contracts/screens.ts` 가 원본이다.
 
 ## 6. 인증과 접근 제어
@@ -208,7 +208,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 ① 브라우저 사전 검사 (확장자·크기)
 ② 업로드 의도 액션 : 권한·규격 확인 → files 행(pending) + 서명 업로드 URL
 ③ 브라우저 → Storage 직접 업로드
-④ 완료 액션 (service_role) : 실제 바이트로 형식 판별, 이미지 sharp 재인코딩(EXIF 제거·촬영일 추출),
+④ 완료 처리 POST /api/files/{id}/finalize (service_role) : 실제 바이트로 형식 판별, 이미지 sharp 재인코딩(EXIF 제거·촬영일 추출),
                              변환본(목록용 640px·화면용 1600px WebP) 생성, 위장 파일은 rejected. 동시·재시도 안전
 ⑤ 업무 행 insert(또는 create RPC) : DB 트리거가 파일을 연결하며 ready 상태·미연결·같은 프로젝트·
                                    종류·업로더 본인을 검사 (private.attach_file)
