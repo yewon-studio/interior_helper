@@ -135,14 +135,11 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
     await settle();
     fireEvent.error(screen.getByTestId('compare-a'));
     expect(screen.queryByTestId('compare-a')).toBeNull();
-    const fetchMock = vi.mocked(fetch);
-    const probesBefore = fetchMock.mock.calls.length;
 
     fireEvent.click(screen.getByRole('button', { name: ko.compare.retry }));
     await settle();
     const again = screen.getByTestId('compare-a');
     expect(again).toBeInTheDocument();
-    expect(fetchMock.mock.calls.length).toBeGreaterThan(probesBefore);
     expect(screen.queryByRole('status')).toBeNull();
     fireEvent.load(again);
     fireEvent.load(screen.getByTestId('compare-b'));
@@ -161,13 +158,14 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
     expect(screen.getByRole('slider')).toBeInTheDocument();
   });
 
-  it('접근 확인이 네트워크 오류면 실패 → 재시도에서 확인 성공 시 회복한다 (B-03)', async () => {
+  it('접근 확인도 네트워크 오류면 로딩 실패 → 재시도로 회복한다 (B-03)', async () => {
     const fetchMock = vi
       .fn()
       .mockRejectedValueOnce(new TypeError('network'))
       .mockResolvedValue({ ok: false, status: 0, type: 'opaqueredirect' } as Response);
     vi.stubGlobal('fetch', fetchMock);
     renderSlider();
+    fireEvent.error(screen.getByTestId('compare-a'));
     await settle();
     await settle();
     expect(screen.getByRole('status')).toHaveTextContent(ko.compare.disabled.loadFailed);
@@ -185,6 +183,7 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
       vi.fn(async () => ({ ok: false, status: 404, type: 'basic' }) as Response),
     );
     renderSlider();
+    fireEvent.error(screen.getByTestId('compare-a'));
     await settle();
     await settle();
     expect(screen.getByRole('status')).toHaveTextContent(ko.compare.disabled.denied);
@@ -198,6 +197,7 @@ describe('TC-105 CompareSlider (B-T03·B-T04)', () => {
       vi.fn(async () => ({ ok: false, status: 404, type: 'basic' }) as Response),
     );
     renderSlider();
+    fireEvent.error(screen.getByTestId('compare-a'));
     await settle();
     await settle();
     expect(screen.queryByRole('slider')).toBeNull();

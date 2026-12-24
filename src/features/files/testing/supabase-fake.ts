@@ -92,7 +92,17 @@ export function createSupabaseFake(
       (path: string, ttl: number, o?: unknown) => Promise<{ data: unknown; error: FakeError }>
     >(async () => ({ data: { signedUrl: 'https://storage.test/signed' }, error: null })),
   };
-  const storage = { from: vi.fn(() => storageApi) };
+  const createSignedUrls = vi.fn<
+    (paths: string[], ttl: number) => Promise<{ data: unknown; error: FakeError }>
+  >(async (paths) => ({
+    data: paths.map((path) => ({
+      path,
+      error: null,
+      signedUrl: `https://storage.test/signed/${path}`,
+    })),
+    error: null,
+  }));
+  const storage = { from: vi.fn(() => ({ ...storageApi, createSignedUrls })) };
   const client = { from: vi.fn(from), rpc: vi.fn(rpc), auth, storage };
 
   const callsOf = (table: string) => calls.filter((c) => c.table === table);
@@ -101,7 +111,7 @@ export function createSupabaseFake(
     opsOf(table, index).find((o) => o.op === op)?.args;
   const hasOp = (table: string, op: string, args: unknown[], index = 0) =>
     opsOf(table, index).some((o) => o.op === op && JSON.stringify(o.args) === JSON.stringify(args));
-  return { client, calls, callsOf, opsOf, argOf, hasOp, storageApi, auth };
+  return { client, calls, callsOf, opsOf, argOf, hasOp, storageApi, createSignedUrls, auth };
 }
 
 export class NotFoundSignal extends Error {

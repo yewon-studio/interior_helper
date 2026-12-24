@@ -17,6 +17,8 @@ import {
   DesignSpaceMoveButtons,
 } from '@/features/designs/components/DesignSpaceControls';
 import { groupBySpace } from '@/features/designs/lib/order';
+import { FileImage } from '@/features/files/components/FileImage';
+import { signImages } from '@/features/files/server/signed-images';
 import type { DesignListItem } from '@/features/designs/types';
 
 export { groupBySpace };
@@ -42,6 +44,10 @@ export async function DesignList({
     );
   }
   const tm = await getTranslations('materials');
+  const signed = await signImages(
+    items.map((d) => d.previewFileId),
+    'thumb',
+  );
   const groups = groupBySpace(items);
   const canMove = editor && items.every((d) => !d.archivedAt);
   return (
@@ -86,11 +92,11 @@ export async function DesignList({
                   >
                     <div className="bg-muted aspect-[16/10] overflow-hidden rounded-sm">
                       {d.previewFileId ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={routes.file(d.previewFileId, { size: 'thumb' })}
+                        <FileImage
+                          fileId={d.previewFileId}
+                          size="thumb"
+                          signedSrc={signed[d.previewFileId]}
                           alt=""
-                          loading="lazy"
                           className="h-full w-full object-contain"
                         />
                       ) : (
