@@ -85,6 +85,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 
 - 모든 화면은 쿠키를 읽는 **동적 렌더링**이다. 데이터 캐시(`'use cache'`, `unstable_cache`)는 쓰지 않는다.
 - React `cache()` 는 한 요청 안의 중복 조회(접근 컨텍스트 등)를 없애는 데만 쓴다.
+- 업체 화면 메뉴의 숫자와 진행 중 프로젝트 목록은 기다리지 않는다. 레이아웃이 Promise 로 넘기고 `Suspense` 안에서 채운다. 접근 검사는 항상 기다린다.
 - 쓰기가 성공하면 액션이 `routes.ts` 로 만든 경로를 `revalidatePath` 하고(업체·고객 양쪽), 클라이언트는 필요 시 `router.refresh()`. 여러 장을 잇달아 저장하는 `createPhoto` 는 예외로, 올리기가 모두 끝난 뒤 화면이 `router.refresh()` 를 한 번 부른다.
 
 ### 4.2 읽기와 쓰기

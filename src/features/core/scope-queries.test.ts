@@ -79,6 +79,31 @@ describe('A-05 listProjects', () => {
     expect(fake.of('projects')).toHaveLength(0);
   });
 
+  it('권한 거부: 같은 업체의 고객 참여·다른 업체 배정·기간이 지난 배정은 담당자 범위에 넣지 않는다', async () => {
+    const pm = (project_id: string, over = {}) => ({
+      project_id,
+      company_id: X,
+      role: 'pm' as const,
+      ...over,
+    });
+    const fake = setup(
+      {
+        members: [{ company_id: X, slug: 'x-co', role: 'pm' }],
+        parts: [
+          pm(P1),
+          { ...pm(P2), role: 'customer' },
+          pm('other-company', { company_id: Y }),
+          pm('expired', { valid_until: '2020-01-01' }),
+        ],
+      },
+      projectsList,
+    );
+    await listProjects(X, {});
+    expect(called(fake.of('projects')[0]!, 'in', 'id', [P1])).toBe(true);
+    expect(called(fake.of('company_members')[0]!, 'is', 'removed_at', null)).toBe(true);
+    expect(called(fake.of('project_participants')[0]!, 'is', 'revoked_at', null)).toBe(true);
+  });
+
   it('예외: 쿼리 오류는 error=true', async () => {
     setup(OWNER_X, (q) => (q.table === 'projects' ? { error: { code: '500' } } : undefined));
     expect(await listProjects(X, {})).toMatchObject({ items: [], error: true });

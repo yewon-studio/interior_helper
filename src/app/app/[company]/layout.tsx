@@ -4,13 +4,25 @@ import { getAccessContext, requireCompanyStaff } from '@/features/core';
 import { CompanyShell } from '@/features/core/components/company-shell';
 import { getCreatePermission } from '@/features/core/server/create-permission-queries';
 import { unreadCount } from '@/features/core/server/notification-queries';
-import { getCompanyBasics, listProjects } from '@/features/core/server/project-queries';
+import { listProjects } from '@/features/core/server/project-queries';
 import { portfolioRoutes } from '@/features/portfolio/routes';
 import { getPortfolioPublicState } from '@/features/portfolio/server/preview-queries';
 import { countUnansweredRequests } from '@/features/requests/server/summary';
+import type { MemberRole } from '@/shared/contracts/domain';
 import { routes } from '@/shared/contracts/routes';
 
 const SIDEBAR_PROJECTS = 8;
+
+async function loadProjectNav(companyId: string, role: MemberRole, userId: string) {
+  const [active, permission] = await Promise.all([
+    listProjects(companyId, { status: 'active' }),
+    getCreatePermission(companyId, role, userId),
+  ]);
+  return {
+    projects: active.items.slice(0, SIDEBAR_PROJECTS).map((p) => ({ id: p.id, name: p.name })),
+    canCreate: permission.allowed,
+  };
+}
 
 export default async function PmLayout({
   children,
@@ -22,32 +34,28 @@ export default async function PmLayout({
   const { company } = await params;
   const staff = await requireCompanyStaff(company);
   const ctx = await getAccessContext();
-  const [basics, unread, t, tp, portfolioPublic, unanswered, active, permission] =
-    await Promise.all([
-      getCompanyBasics(staff.companyId),
-      unreadCount('app', staff.companyId),
-      getTranslations('common.nav'),
-      getTranslations('portfolio.nav'),
-      getPortfolioPublicState(staff.companyId),
-      countUnansweredRequests(staff.companyId),
-      listProjects(staff.companyId, { status: 'active' }),
-      getCreatePermission(staff.companyId, staff.role, ctx.userId),
-    ]);
-  const slug = basics?.slug ?? decodeURIComponent(company);
+  const { companyId, slug } = staff;
+  const name = ctx.memberships.find((m) => m.companyId === companyId)?.name ?? slug;
+  // 메뉴의 숫자와 프로젝트 목록은 기다리지 않고 화면 틀을 먼저 보낸다
+  const unread = unreadCount('app', companyId);
+  const unanswered = countUnansweredRequests(companyId);
+  const projectNav = loadProjectNav(companyId, staff.role, ctx.userId);
+  const [t, tp, portfolioPublic] = await Promise.all([
+    getTranslations('common.nav'),
+    getTranslations('portfolio.nav'),
+    getPortfolioPublicState(companyId),
+  ]);
   const homepageHref = portfolioPublic ? portfolioRoutes.home(slug) : portfolioRoutes.preview(slug);
   return (
     <CompanyShell
       sidebar={{
         slug,
-        brand: basics?.name ?? slug,
+        brand: name,
         displayName: ctx.displayName,
         canSwitchArea: ctx.areas.length > 1 || ctx.memberships.length > 1,
         unread,
         unanswered,
-        activeProjects: active.items
-          .slice(0, SIDEBAR_PROJECTS)
-          .map((p) => ({ id: p.id, name: p.name })),
-        canCreate: permission.allowed,
+        projectNav,
         homepage: { href: homepageHref, isPublic: portfolioPublic },
       }}
       tabItems={[

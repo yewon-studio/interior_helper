@@ -16,6 +16,7 @@ export interface Who {
     company_id: string;
     role: 'pm' | 'customer' | 'field';
     can_confirm?: boolean;
+    valid_until?: string;
   }[];
 }
 
@@ -41,7 +42,12 @@ export function accessResponder(who: Who): (q: Query) => FakeResult | undefined 
         const m = members.find((x) => x.company_id === eqArg(q, 'company_id'));
         return { data: m ? { role: m.role } : null };
       }
-      return { data: members.map((m) => ({ company_id: m.company_id, role: m.role })) };
+      return {
+        data: members.map((m) => ({
+          role: m.role,
+          companies: { id: m.company_id, slug: m.slug, name: m.slug },
+        })),
+      };
     }
     if (q.table === 'project_participants' && !single(q)) {
       const role = eqArg(q, 'role');
@@ -56,7 +62,7 @@ export function accessResponder(who: Who): (q: Query) => FakeResult | undefined 
             role: p.role,
             can_confirm: p.can_confirm ?? false,
             valid_from: null,
-            valid_until: null,
+            valid_until: p.valid_until ?? null,
           })),
       };
     }
