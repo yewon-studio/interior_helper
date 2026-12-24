@@ -37,7 +37,7 @@ const ADMIN = {
     'service_role 클라이언트는 허용 파일(core/server/auth-actions.ts, files/server/*, admin/server/auth-admin.ts, portfolio/server/public-copy.ts)에서만 씁니다.',
 };
 
-const PATTERNS = [{ group: ['../../*'], message: '상대 경로 대신 @/ 별칭을 쓰세요.' }];
+const PATTERNS = [{ group: ['../../**'], message: '상대 경로 대신 @/ 별칭을 쓰세요.' }];
 
 export default defineConfig({
   plugins: ['eslint', 'typescript', 'react', 'nextjs', 'jsx-a11y', 'import'],

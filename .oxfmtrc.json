@@ -7,7 +7,7 @@
   "arrowParens": "always",
   "endOfLine": "lf",
   "sortPackageJson": false,
-  "sortTailwindcss": {},
+  "sortTailwindcss": { "functions": ["cn", "clsx"] },
   "ignorePatterns": [
     "node_modules/",
     ".next/",
