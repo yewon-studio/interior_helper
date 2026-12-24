@@ -1,4 +1,5 @@
 'use client';
+import { Suspense, use } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -46,7 +47,7 @@ export interface NavItem {
   label: string;
   href: string;
   icon: NavIcon;
-  badge?: number;
+  badge?: number | Promise<number>;
   exact?: boolean;
   children?: { key: string; label: string; href: string; external?: boolean }[];
 }
@@ -82,6 +83,15 @@ export function TopNav({ items, label }: { items: NavItem[]; label: string }) {
       </ul>
     </nav>
   );
+}
+
+function TabBadge({ count }: { count: number | Promise<number> }) {
+  const n = typeof count === 'number' ? count : use(count);
+  return n ? (
+    <span className="bg-destructive text-destructive-foreground absolute -top-1.5 -right-2.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 tabular-nums">
+      {n > 99 ? '99+' : n}
+    </span>
+  ) : null;
 }
 
 export function BottomTabs({ items, label }: { items: NavItem[]; label: string }) {
@@ -151,11 +161,11 @@ export function BottomTabs({ items, label }: { items: NavItem[]; label: string }
               >
                 <span className="relative">
                   <Icon aria-hidden className="size-5" />
-                  {it.badge ? (
-                    <span className="bg-destructive text-destructive-foreground absolute -top-1.5 -right-2.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 tabular-nums">
-                      {it.badge > 99 ? '99+' : it.badge}
-                    </span>
-                  ) : null}
+                  {it.badge === undefined ? null : (
+                    <Suspense fallback={null}>
+                      <TabBadge count={it.badge} />
+                    </Suspense>
+                  )}
                 </span>
                 {it.label}
               </Link>
