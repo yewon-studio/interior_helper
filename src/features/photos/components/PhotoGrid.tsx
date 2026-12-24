@@ -4,9 +4,10 @@ import { Archive, MessageSquare } from 'lucide-react';
 import { formatCalendarDate, type DateLocale } from '@/shared/lib/dates';
 import { Section } from '@/shared/ui/section';
 import { ToneBadge } from '@/shared/ui/tone-badge';
-import { groupPhotosByDate } from '../lib/group';
+import { gridFileId, groupPhotosByDate } from '../lib/group';
 import { uploaderLabel } from '../lib/uploader-label';
 import type { PhotoItem } from '../types';
+import type { SignedImages } from '@/features/files/server/signed-images';
 import { PhotoImage } from './PhotoImage';
 import { PhotoVisibilityBadge } from './PhotoVisibilityBadge';
 
@@ -16,12 +17,14 @@ export function PhotoGrid({
   showVisibility,
   showUploader,
   commentCounts,
+  signed,
 }: {
   items: PhotoItem[];
   detailHref: (photo: PhotoItem) => string;
   showVisibility: boolean;
   showUploader: boolean;
   commentCounts?: Record<string, number>;
+  signed: SignedImages;
 }) {
   const t = useTranslations('photos');
   const tc = useTranslations('common');
@@ -58,7 +61,9 @@ export function PhotoGrid({
                     data-ui-key="photo-card-open"
                   >
                     <PhotoImage
-                      fileId={p.thumbFileId ?? p.fileId}
+                      fileId={gridFileId(p)}
+                      size="thumb"
+                      signedSrc={signed[gridFileId(p)]}
                       alt={t('detail.imageAlt', { phase: t(`phase.${p.phase}`) })}
                       className="aspect-[4/3] w-full"
                     />

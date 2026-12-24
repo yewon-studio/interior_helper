@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
 import { PhotoFilters } from '@/features/photos/components/PhotoFilters';
+import { signImages } from '@/features/files/server/signed-images';
+import { gridFileId } from '@/features/photos/lib/group';
 import { PhotoGrid } from '@/features/photos/components/PhotoGrid';
 import { PhotoUploadSheet } from '@/features/photos/components/PhotoUploadSheet';
 import {
@@ -42,11 +44,14 @@ export default async function PmPhotoListPage({ params, searchParams }: Props) {
     listPhotoUploaders(project, access, { archived: filters.archived }),
     getAccessContext(),
   ]);
-  const commentCounts = await countPhotoComments(
-    items.map((p) => p.id),
-    access,
-    ctx.userId,
-  );
+  const [commentCounts, signed] = await Promise.all([
+    countPhotoComments(
+      items.map((p) => p.id),
+      access,
+      ctx.userId,
+    ),
+    signImages(items.map(gridFileId), 'thumb'),
+  ]);
   const t = await getTranslations();
   const base = routes.app.project(company, project, 'photos');
 
@@ -84,6 +89,7 @@ export default async function PmPhotoListPage({ params, searchParams }: Props) {
       ) : (
         <PhotoGrid
           items={items}
+          signed={signed}
           showVisibility
           showUploader
           commentCounts={commentCounts}

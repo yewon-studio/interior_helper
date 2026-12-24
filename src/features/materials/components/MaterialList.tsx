@@ -7,6 +7,8 @@ import {
   ConfirmStateBadge,
   VisibilityBadge,
 } from '@/features/designs/components/StateBadges';
+import { FileImage } from '@/features/files/components/FileImage';
+import { signImages } from '@/features/files/server/signed-images';
 import type { MaterialListItem } from '@/features/materials/types';
 
 export async function MaterialList({
@@ -19,6 +21,10 @@ export async function MaterialList({
   const t = await getTranslations('materials');
   const tc = await getTranslations('common');
   const editor = viewer.as === 'editor';
+  const signed = await signImages(
+    items.map((m) => m.imageFileId),
+    'thumb',
+  );
   return (
     <ul className="flex flex-col gap-2">
       {items.map((m) => {
@@ -38,11 +44,11 @@ export async function MaterialList({
             >
               <div className="bg-muted h-16 w-16 shrink-0 overflow-hidden rounded-sm">
                 {m.imageFileId ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={routes.file(m.imageFileId, { size: 'thumb' })}
+                  <FileImage
+                    fileId={m.imageFileId}
+                    size="thumb"
+                    signedSrc={signed[m.imageFileId]}
                     alt=""
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 ) : null}
