@@ -13,7 +13,12 @@ export function portfolioLevel(role: MemberRole, memberAccess: unknown): Portfol
 }
 
 export type PortfolioAction =
-  'settings' | 'publish' | 'feature' | 'reorder' | 'createWork' | 'editWork';
+  | 'settings'
+  | 'publish'
+  | 'feature'
+  | 'reorder'
+  | 'createWork'
+  | 'editWork';
 
 export function canDo(level: PortfolioLevel, action: PortfolioAction): boolean {
   if (level === 'full') return true;

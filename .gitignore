@@ -21,7 +21,6 @@ Thumbs.db
 npm-debug.log*
 
 # 도구 캐시
-.eslintcache
 .turbo/
 .vercel/
 __pycache__/

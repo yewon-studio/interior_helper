@@ -17,6 +17,7 @@ describe('NoDrag', () => {
         <NoDrag />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" src="data:," />
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 링크 끌기 검사용 */}
         <a href="/x">링크</a>
         <p>글자</p>
       </div>,
