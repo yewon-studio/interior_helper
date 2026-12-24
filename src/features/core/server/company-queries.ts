@@ -38,6 +38,9 @@ export async function getCompanySettings(companyId: string) {
   };
 }
 
+const STORAGE_SCAN_PAGE = 1000;
+type StorageRow = { id: string; kind: FileKind; size_bytes: number };
+
 export const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024;
 
 export async function getStorageUsage(
@@ -49,12 +52,21 @@ export async function getStorageUsage(
     logger.warn('storage.usage.failed', { companyId, dbCode: error.code });
     return null;
   }
-  const { data: files } = await supabase
-    .from('files')
-    .select('kind, size_bytes')
-    .eq('company_id', companyId)
-    .eq('status', 'ready');
   const byKind: Partial<Record<FileKind, number>> = {};
-  for (const f of files ?? []) byKind[f.kind] = (byKind[f.kind] ?? 0) + f.size_bytes;
+  let after: string | null = null;
+  for (;;) {
+    let query = supabase
+      .from('files')
+      .select('id, kind, size_bytes')
+      .eq('company_id', companyId)
+      .eq('status', 'ready')
+      .order('id')
+      .limit(STORAGE_SCAN_PAGE);
+    if (after) query = query.gt('id', after);
+    const { data: files }: { data: StorageRow[] | null } = await query;
+    for (const f of files ?? []) byKind[f.kind] = (byKind[f.kind] ?? 0) + f.size_bytes;
+    if (!files?.length) break;
+    after = files[files.length - 1]!.id;
+  }
   return { used: Number(data ?? 0), byKind };
 }
