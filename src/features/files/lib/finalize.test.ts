@@ -15,11 +15,13 @@ describe('finalizeUpload (브라우저)', () => {
     });
   });
 
-  it('JSON 이 아닌 응답(시간 초과 등)은 예외로 알려 네트워크 실패로 다시 시도하게 한다', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('<html>', { status: 504 })),
-    );
-    await expect(finalizeUpload('f1')).rejects.toThrow();
+  it('이 경로의 답이 아닌 응답(시간 초과 등)은 예외로 알려 네트워크 실패로 다시 시도하게 한다', async () => {
+    for (const body of ['<html>', '{"error":{"code":"504"}}', 'null']) {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(body, { status: 504 })),
+      );
+      await expect(finalizeUpload('f1')).rejects.toThrow();
+    }
   });
 });

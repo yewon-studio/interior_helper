@@ -8,5 +8,8 @@ export async function finalizeUpload(fileId: string): Promise<ActionResult<Final
     method: 'POST',
     credentials: 'same-origin',
   });
-  return (await res.json()) as ActionResult<FinalizedFile>;
+  const body: unknown = await res.json();
+  if (typeof (body as { ok?: unknown } | null)?.ok !== 'boolean')
+    throw new Error(`finalize:${res.status}`);
+  return body as ActionResult<FinalizedFile>;
 }

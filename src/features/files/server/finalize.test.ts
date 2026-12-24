@@ -256,6 +256,20 @@ describe('finalizeFile (B-02)', () => {
     expect(table.rows[0]!.finalized_at).toBeNull();
   });
 
+  it('원본 저장을 기다리지 않고 썸네일도 함께 저장한다', async () => {
+    const { table, admin } = setup();
+    let finish: () => void = () => {};
+    admin.storageApi.upload.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ data: {}, error: null }))),
+    );
+    const pending = finalizeFile(fileId);
+    await vi.waitFor(() => expect(table.thumbs()).toHaveLength(1));
+    expect(table.rows[0]!.status).toBe('pending');
+    finish();
+    expect((await pending).ok).toBe(true);
+    expect(table.rows[0]!.status).toBe('ready');
+  });
+
   it('원본 덮어쓰기에 실패하면 ready 로 바꾸지 않고, 재시도는 같은 썸네일을 쓴다', async () => {
     const { table, admin } = setup();
     admin.storageApi.upload.mockImplementationOnce(async () => ({
