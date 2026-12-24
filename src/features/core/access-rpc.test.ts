@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-import { findProjectAccess, loadProjectBrief } from './server/access';
+import { findProjectAccess, loadProjectBrief, requireProjectAccess } from './server/access';
 import { participantTarget } from './notifications/participant-target';
 
 const brief = (over: Partial<Record<string, unknown>> = {}) => ({
@@ -64,6 +64,47 @@ describe('DB-05 loadProjectBrief / findProjectAccess', () => {
     expect(await findProjectAccess(P1, ['editor'])).toBeNull();
   });
 
+  it('프로젝트 확인은 구성원·참여 조회를 기다리지 않고 함께 시작한다', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const fake = setup(FIELD, (q) =>
+      q.table === 'rpc:project_brief' ? { data: [brief()] } : undefined,
+    );
+    const from = fake.client.from;
+    fake.client.from = ((table: string) => {
+      const q = from(table) as unknown as PromiseLike<unknown>;
+      if (table !== 'company_members') return q;
+      return new Proxy(q as object, {
+        get(target, prop) {
+          if (prop === 'then')
+            return (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) =>
+              gate.then(() => q).then(ok, bad);
+          const value = Reflect.get(target, prop) as unknown;
+          if (typeof value !== 'function') return value;
+          return (...args: unknown[]) => {
+            (value as (...a: unknown[]) => unknown).apply(target, args);
+            return new Proxy(target, this);
+          };
+        },
+      });
+    }) as unknown as typeof from;
+    const pending = findProjectAccess(P1, ['field']);
+    await vi.waitFor(() => expect(fake.of('rpc:project_brief')).toHaveLength(1));
+    release();
+    expect(await pending).toMatchObject({ as: 'field' });
+  });
+
+  it('첫 비밀번호 변경 전이면 접근 권한이 있어도 비밀번호 화면으로 보낸다', async () => {
+    setup(FIELD, (q) =>
+      q.table === 'rpc:project_brief'
+        ? { data: [brief()] }
+        : q.table === 'profiles'
+          ? { data: { display_name: 'U', locale: 'ko', must_change_password: true } }
+          : undefined,
+    );
+    await expect(requireProjectAccess(P1, ['field'])).rejects.toThrow('REDIRECT:/change-password');
+  });
+
   it('예외: RPC 오류는 null (접근 거부로 처리), uuid 가 아니면 RPC 를 부르지 않는다', async () => {
     const fake = setup(FIELD, (q) =>
       q.table === 'rpc:project_brief' ? { error: { code: '42501' } } : undefined,
@@ -107,11 +148,12 @@ describe('DB-05 participantTarget (assignment_changed)', () => {
   });
 
   it('미로그인이면 null', async () => {
-    setup(
+    const fake = setup(
       null,
       chain(partRow, (q) => (q.table === 'rpc:project_brief' ? { data: [brief()] } : undefined)),
     );
     expect(await findProjectAccess(P1, ['field'])).toBeNull();
+    expect(fake.of('rpc:project_brief')).toHaveLength(0);
     void U;
   });
 });

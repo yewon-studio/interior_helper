@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, use, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -37,10 +37,10 @@ export interface SidebarProps {
   brand: string;
   displayName: string;
   canSwitchArea: boolean;
-  unread: number;
-  unanswered: number | null;
-  activeProjects: { id: string; name: string }[];
-  canCreate: boolean;
+  /** 화면 틀을 먼저 보내고 나중에 채우는 값은 Promise 로 받는다 */
+  unread: Promise<number>;
+  unanswered: Promise<number | null>;
+  projectNav: Promise<{ projects: { id: string; name: string }[]; canCreate: boolean }>;
   homepage: { href: string; isPublic: boolean };
 }
 
@@ -105,14 +105,116 @@ function Item({
   );
 }
 
+function UnreadBadge({ count }: { count: Promise<number> }) {
+  const n = use(count);
+  return n > 0 ? (
+    <span className="bg-destructive text-destructive-foreground min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-semibold tabular-nums">
+      {n > 99 ? '99+' : n}
+    </span>
+  ) : null;
+}
+
+function UnansweredCount({ count }: { count: Promise<number | null> }) {
+  const n = use(count);
+  return n ? <span className="text-muted-foreground text-xs tabular-nums">{n}</span> : null;
+}
+
+function ProjectNav({ slug, nav }: { slug: string; nav: SidebarProps['projectNav'] }) {
+  const { projects, canCreate } = use(nav);
+  const pathname = usePathname();
+  const t = useTranslations();
+  const projectsBase = routes.app.projects(slug);
+  const current = projects.find((x) => under(pathname, `${projectsBase}/${x.id}`))?.id;
+  const [opened, setOpened] = useState<string | null>(null);
+  const openId = opened ?? current ?? null;
+  if (!projects.length && !canCreate) return null;
+
+  return (
+    <nav aria-label={t('common.nav.activeProjects')} className="mt-3 border-t pt-3">
+      <div className="flex items-center justify-between px-2.5 pb-1.5">
+        <p className="text-muted-foreground text-[11px] font-medium">
+          {t('common.nav.activeProjects')}
+        </p>
+        {canCreate ? (
+          <Link
+            href={withQuery(projectsBase, { mode: 'new' })}
+            aria-label={t('common.nav.newProject')}
+            title={t('common.nav.newProject')}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-6 place-items-center rounded"
+            data-ui-key="nav-new-project-link"
+          >
+            <Plus aria-hidden className="size-3.5" />
+          </Link>
+        ) : null}
+      </div>
+      <ul className="flex flex-col gap-0.5">
+        {projects.map((x) => {
+          const open = openId === x.id;
+          return (
+            <li key={x.id}>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-label={t('common.nav.toggleProject', { name: x.name })}
+                  onClick={() => setOpened(open ? '' : x.id)}
+                  className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-7 shrink-0 place-items-center rounded"
+                  data-ui-key="nav-project-toggle"
+                >
+                  <ChevronRight
+                    aria-hidden
+                    className={cn('size-3.5 transition-transform', open && 'rotate-90')}
+                  />
+                </button>
+                <Link
+                  href={routes.app.project(slug, x.id)}
+                  className={cn(
+                    'hover:bg-muted min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[13.5px]',
+                    current === x.id ? 'text-foreground font-medium' : 'text-foreground/85',
+                  )}
+                  data-ui-key="nav-project-link"
+                >
+                  {x.name}
+                </Link>
+              </div>
+              {open ? (
+                <ul className="flex flex-col pb-1">
+                  {SHORTCUT_TABS.map((tab) => {
+                    const href = routes.app.project(slug, x.id, tab);
+                    const active = under(pathname, href);
+                    return (
+                      <li key={tab}>
+                        <Link
+                          href={href}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'flex h-8 items-center rounded-md pl-9 text-[13px]',
+                            active
+                              ? 'text-foreground font-medium'
+                              : 'text-muted-foreground hover:text-foreground',
+                          )}
+                          data-ui-key={`nav-project-${tab}-link`}
+                        >
+                          {t(`projects.tab.${tab}`)}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export function CompanySidebar(p: SidebarProps) {
   const pathname = usePathname();
   const t = useTranslations();
   const home = routes.app.home(p.slug);
   const projectsBase = routes.app.projects(p.slug);
-  const current = p.activeProjects.find((x) => under(pathname, `${projectsBase}/${x.id}`))?.id;
-  const [opened, setOpened] = useState<string | null>(null);
-  const openId = opened ?? current ?? null;
 
   return (
     <aside
@@ -136,11 +238,9 @@ export function CompanySidebar(p: SidebarProps) {
             active={under(pathname, routes.app.notifications(p.slug))}
             uiKey="nav-notifications-link"
             extra={
-              p.unread > 0 ? (
-                <span className="bg-destructive text-destructive-foreground min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-semibold tabular-nums">
-                  {p.unread > 99 ? '99+' : p.unread}
-                </span>
-              ) : null
+              <Suspense fallback={null}>
+                <UnreadBadge count={p.unread} />
+              </Suspense>
             }
           />
           <Item
@@ -149,9 +249,9 @@ export function CompanySidebar(p: SidebarProps) {
             label={t('common.nav.unanswered')}
             uiKey="nav-unanswered-link"
             extra={
-              p.unanswered ? (
-                <span className="text-muted-foreground text-xs tabular-nums">{p.unanswered}</span>
-              ) : null
+              <Suspense fallback={null}>
+                <UnansweredCount count={p.unanswered} />
+              </Suspense>
             }
           />
         </ul>
@@ -195,85 +295,9 @@ export function CompanySidebar(p: SidebarProps) {
         </ul>
       </nav>
 
-      {p.activeProjects.length > 0 || p.canCreate ? (
-        <nav aria-label={t('common.nav.activeProjects')} className="mt-3 border-t pt-3">
-          <div className="flex items-center justify-between px-2.5 pb-1.5">
-            <p className="text-muted-foreground text-[11px] font-medium">
-              {t('common.nav.activeProjects')}
-            </p>
-            {p.canCreate ? (
-              <Link
-                href={withQuery(projectsBase, { mode: 'new' })}
-                aria-label={t('common.nav.newProject')}
-                title={t('common.nav.newProject')}
-                className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-6 place-items-center rounded"
-                data-ui-key="nav-new-project-link"
-              >
-                <Plus aria-hidden className="size-3.5" />
-              </Link>
-            ) : null}
-          </div>
-          <ul className="flex flex-col gap-0.5">
-            {p.activeProjects.map((x) => {
-              const open = openId === x.id;
-              return (
-                <li key={x.id}>
-                  <div className="flex items-center">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-label={t('common.nav.toggleProject', { name: x.name })}
-                      onClick={() => setOpened(open ? '' : x.id)}
-                      className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-7 shrink-0 place-items-center rounded"
-                      data-ui-key="nav-project-toggle"
-                    >
-                      <ChevronRight
-                        aria-hidden
-                        className={cn('size-3.5 transition-transform', open && 'rotate-90')}
-                      />
-                    </button>
-                    <Link
-                      href={routes.app.project(p.slug, x.id)}
-                      className={cn(
-                        'hover:bg-muted min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[13.5px]',
-                        current === x.id ? 'text-foreground font-medium' : 'text-foreground/85',
-                      )}
-                      data-ui-key="nav-project-link"
-                    >
-                      {x.name}
-                    </Link>
-                  </div>
-                  {open ? (
-                    <ul className="flex flex-col pb-1">
-                      {SHORTCUT_TABS.map((tab) => {
-                        const href = routes.app.project(p.slug, x.id, tab);
-                        const active = under(pathname, href);
-                        return (
-                          <li key={tab}>
-                            <Link
-                              href={href}
-                              aria-current={active ? 'page' : undefined}
-                              className={cn(
-                                'flex h-8 items-center rounded-md pl-9 text-[13px]',
-                                active
-                                  ? 'text-foreground font-medium'
-                                  : 'text-muted-foreground hover:text-foreground',
-                              )}
-                              data-ui-key={`nav-project-${tab}-link`}
-                            >
-                              {t(`projects.tab.${tab}`)}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
+      <Suspense fallback={null}>
+        <ProjectNav slug={p.slug} nav={p.projectNav} />
+      </Suspense>
 
       <div className="mt-auto border-t pt-3">
         <ul className="flex flex-col gap-0.5">

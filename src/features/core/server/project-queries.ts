@@ -4,11 +4,11 @@ import { createServerSupabase } from '@/shared/lib/supabase/server';
 import { PAGE_SIZE, type ProjectStatus } from '@/shared/contracts/domain';
 import type { ProjectHeaderData } from '@/shared/contracts/integration';
 import { logger } from '@/shared/lib/logger';
-import { isWithin, todayKst } from '@/shared/lib/dates';
 import { normalizeHomeSections } from '../home-sections';
 import { normalizeHomeTheme } from '../home-theme';
 import { normalizePageImages, normalizePageTone } from '../page-theme';
 import { normalizeTitleFont, normalizeTitleWeight } from '../customer-style';
+import { isManagerRole, loadAccessContext } from './access';
 import { decodeCursor, encodeCursor, sanitizeSearch } from './list-utils';
 import type { ProjectDetail, ProjectListItem } from '../types';
 
@@ -118,32 +118,15 @@ export async function listProjects(
 export type EditableScope = { kind: 'all' } | { kind: 'ids'; ids: string[] } | { kind: 'none' };
 
 export const editableScope = cache(async (companyId: string): Promise<EditableScope> => {
-  const supabase = await createServerSupabase();
-  const { data: auth } = await supabase.auth.getUser();
-  const uid = auth.user?.id;
-  if (!uid) return { kind: 'none' };
-  const { data: member } = await supabase
-    .from('company_members')
-    .select('role')
-    .eq('company_id', companyId)
-    .eq('user_id', uid)
-    .is('removed_at', null)
-    .maybeSingle();
-  if (!member) return { kind: 'none' };
-  if (member.role === 'owner' || member.role === 'manager') return { kind: 'all' };
-  const { data: parts } = await supabase
-    .from('project_participants')
-    .select('project_id, valid_from, valid_until')
-    .eq('user_id', uid)
-    .eq('role', 'pm')
-    .eq('company_id', companyId)
-    .is('revoked_at', null);
-  const today = todayKst();
+  const ctx = await loadAccessContext();
+  const member = ctx?.memberships.find((m) => m.companyId === companyId);
+  if (!ctx || !member) return { kind: 'none' };
+  if (isManagerRole(member.role)) return { kind: 'all' };
   const ids = [
     ...new Set(
-      (parts ?? [])
-        .filter((p) => isWithin(today, p.valid_from, p.valid_until))
-        .map((p) => p.project_id),
+      ctx.participations
+        .filter((p) => p.role === 'pm' && p.companyId === companyId)
+        .map((p) => p.projectId),
     ),
   ];
   return ids.length ? { kind: 'ids', ids } : { kind: 'none' };

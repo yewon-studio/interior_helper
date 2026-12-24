@@ -15,10 +15,19 @@ const viewer = {
   as: 'editor' as const,
   canConfirm: false,
 };
-const row = (id: string, current = 2) => ({
+const version = (version_no: number, file_id: string, mime: string | null) => ({
+  version_no,
+  file_id,
+  files: mime ? { mime } : null,
+});
+const row = (
+  id: string,
+  design_previews: { file_id: string }[] = [],
+  design_versions: ReturnType<typeof version>[] = [],
+) => ({
   id,
   title: id,
-  current_version: current,
+  current_version: 2,
   is_public: true,
   confirm_state: 'none',
   updated_at: '2026-10-28T00:00:00Z',
@@ -26,29 +35,22 @@ const row = (id: string, current = 2) => ({
   space: null,
   is_main: false,
   sort_order: 0,
+  design_previews,
+  design_versions,
 });
 
 beforeEach(() => vi.clearAllMocks());
 
 describe('도안 목록 이미지', () => {
-  it('비교 이미지가 있으면 그 이미지, 없으면 현재 버전 원본 이미지, CAD 원본은 없음', async () => {
+  it('비교 이미지가 있으면 첫 이미지, 없으면 현재 버전 원본 이미지, CAD·볼 수 없는 파일은 없음', async () => {
     const fake = createSupabaseFake({
-      designs: [{ data: [row('d1'), row('d2'), row('d3')] }],
-      design_previews: [{ data: [{ design_id: 'd1', file_id: 'p1', created_at: 'x' }] }],
-      design_versions: [
+      designs: [
         {
           data: [
-            { design_id: 'd2', version_no: 1, file_id: 'old' },
-            { design_id: 'd2', version_no: 2, file_id: 'png' },
-            { design_id: 'd3', version_no: 2, file_id: 'dwg' },
-          ],
-        },
-      ],
-      files: [
-        {
-          data: [
-            { id: 'png', mime: 'image/png' },
-            { id: 'dwg', mime: 'application/acad' },
+            row('d1', [{ file_id: 'p1' }, { file_id: 'p2' }], [version(2, 'png', 'image/png')]),
+            row('d2', [], [version(1, 'old', 'image/png'), version(2, 'png', 'image/png')]),
+            row('d3', [], [version(2, 'dwg', 'application/acad')]),
+            row('d4', [], [version(2, 'hidden', null)]),
           ],
         },
       ],
@@ -59,26 +61,21 @@ describe('도안 목록 이미지', () => {
       ['d1', 'p1'],
       ['d2', 'png'],
       ['d3', null],
+      ['d4', null],
     ]);
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.hasOp('designs', 'is', ['design_previews.archived_at', null])).toBe(true);
+    expect(
+      fake.hasOp('designs', 'order', [
+        'created_at',
+        { referencedTable: 'design_previews', ascending: true },
+      ]),
+    ).toBe(true);
   });
 
-  it('모두 비교 이미지가 있으면 버전·파일을 다시 조회하지 않는다', async () => {
-    const fake = createSupabaseFake({
-      designs: [{ data: [row('d1')] }],
-      design_previews: [{ data: [{ design_id: 'd1', file_id: 'p1', created_at: 'x' }] }],
-    });
+  it('조회가 실패하면 빈 목록으로 삼키지 않고 오류를 낸다', async () => {
+    const fake = createSupabaseFake({ designs: [{ error: { code: '42501' } }] });
     vi.mocked(createServerSupabase).mockResolvedValue(fake.client as never);
-    const { items } = await listDesigns(projectId, viewer);
-    expect(items[0]!.previewFileId).toBe('p1');
-  });
-
-  it('원본 조회가 실패하면 빈 이미지로 삼키지 않고 오류를 낸다', async () => {
-    const fake = createSupabaseFake({
-      designs: [{ data: [row('d1')] }],
-      design_previews: [{ data: [] }],
-      design_versions: [{ error: { code: '42501' } }],
-    });
-    vi.mocked(createServerSupabase).mockResolvedValue(fake.client as never);
-    await expect(listDesigns(projectId, viewer)).rejects.toThrow('designs.list.versions:42501');
+    await expect(listDesigns(projectId, viewer)).rejects.toThrow('designs.list:42501');
   });
 });

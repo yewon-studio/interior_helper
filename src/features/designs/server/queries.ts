@@ -13,6 +13,20 @@ import type {
 
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+interface ListImageRow {
+  current_version: number;
+  design_previews: { file_id: string }[];
+  design_versions: { version_no: number; file_id: string; files: { mime: string } | null }[];
+}
+
+/** 가장 먼저 올린 비교 이미지, 없으면 현재 버전 파일(이미지일 때만) */
+function listImageOf(d: ListImageRow): string | null {
+  const [first] = d.design_previews;
+  if (first) return first.file_id;
+  const current = d.design_versions.find((v) => v.version_no === d.current_version);
+  return current?.files && IMAGE_MIMES.has(current.files.mime) ? current.file_id : null;
+}
+
 export async function listDesigns(
   projectId: string,
   viewer: ProjectAccess,
@@ -23,9 +37,11 @@ export async function listDesigns(
   let q = supabase
     .from('designs')
     .select(
-      'id, title, current_version, is_public, confirm_state, updated_at, archived_at, space, is_main, sort_order',
+      'id, title, current_version, is_public, confirm_state, updated_at, archived_at, space, is_main, sort_order, design_previews(file_id), design_versions(version_no, file_id, files(mime))',
     )
     .eq('project_id', projectId)
+    .is('design_previews.archived_at', null)
+    .order('created_at', { referencedTable: 'design_previews', ascending: true })
     .order('sort_order', { ascending: true })
     .order('updated_at', { ascending: false })
     .order('id', { ascending: false })
@@ -38,52 +54,6 @@ export async function listDesigns(
   if (error) throw new Error(`designs.list:${error.code}`);
   const rows = (data ?? []).slice(0, limit);
 
-  const previewByDesign = new Map<string, string>();
-  if (rows.length) {
-    const { data: previews, error: previewError } = await supabase
-      .from('design_previews')
-      .select('design_id, file_id, created_at')
-      .in(
-        'design_id',
-        rows.map((r) => r.id),
-      )
-      .is('archived_at', null)
-      .order('created_at', { ascending: true });
-    if (previewError) throw new Error(`designs.list.previews:${previewError.code}`);
-    for (const p of previews ?? []) {
-      if (!previewByDesign.has(p.design_id)) previewByDesign.set(p.design_id, p.file_id);
-    }
-    const missing = rows.filter((r) => !previewByDesign.has(r.id));
-    if (missing.length) {
-      const { data: versions, error: versionError } = await supabase
-        .from('design_versions')
-        .select('design_id, version_no, file_id')
-        .in(
-          'design_id',
-          missing.map((r) => r.id),
-        );
-      if (versionError) throw new Error(`designs.list.versions:${versionError.code}`);
-      const currentNo = new Map(missing.map((r) => [r.id, r.current_version]));
-      const currentFile = new Map(
-        (versions ?? [])
-          .filter((v) => currentNo.get(v.design_id) === v.version_no)
-          .map((v) => [v.design_id, v.file_id]),
-      );
-      if (currentFile.size) {
-        const { data: files, error: fileError } = await supabase
-          .from('files')
-          .select('id, mime')
-          .in('id', [...currentFile.values()]);
-        if (fileError) throw new Error(`designs.list.files:${fileError.code}`);
-        const images = new Set(
-          (files ?? []).filter((f) => IMAGE_MIMES.has(f.mime)).map((f) => f.id),
-        );
-        for (const [designId, fileId] of currentFile) {
-          if (images.has(fileId)) previewByDesign.set(designId, fileId);
-        }
-      }
-    }
-  }
   return {
     items: rows.map((r) => ({
       id: r.id,
@@ -93,7 +63,7 @@ export async function listDesigns(
       confirmState: r.confirm_state,
       updatedAt: r.updated_at,
       archivedAt: r.archived_at,
-      previewFileId: previewByDesign.get(r.id) ?? null,
+      previewFileId: listImageOf(r),
       space: r.space,
       isMain: r.is_main,
       sortOrder: r.sort_order,
