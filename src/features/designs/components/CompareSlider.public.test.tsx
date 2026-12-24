@@ -96,6 +96,43 @@ describe('CompareSlider — 공개용 사본', () => {
   });
 });
 
+describe('CompareSlider — 비공개 도안', () => {
+  const ids = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'];
+  const images = pair.map((p, i) => ({ ...p, src: undefined, fileId: ids[i]! }));
+  const fetchSpy = vi.fn();
+  beforeEach(() => vi.stubGlobal('fetch', fetchSpy));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    fetchSpy.mockReset();
+  });
+
+  it('이미지를 정상으로 받으면 확인 요청을 따로 보내지 않는다', async () => {
+    renderPublic({ images });
+    fireEvent.load(screen.getByTestId('compare-a'));
+    fireEvent.load(screen.getByTestId('compare-b'));
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('실패하면 한 번 확인해 접근 불가와 로딩 실패를 구분한다', async () => {
+    fetchSpy.mockResolvedValue({ status: 404 });
+    renderPublic({ images });
+    fireEvent.error(screen.getByTestId('compare-a'));
+    expect(await screen.findByText(ko.compare.disabled.denied)).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    fetchSpy.mockResolvedValue({ status: 500 });
+    renderPublic({ images });
+    fireEvent.error(screen.getByTestId('compare-a'));
+    expect(await screen.findByText(ko.compare.disabled.loadFailed)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: ko.compare.retry }));
+    expect(screen.getByTestId('compare-a')).toBeInTheDocument();
+  });
+});
+
 describe('compareSrc', () => {
   it('src 우선, 없으면 권한 재검사 파일 라우트', () => {
     expect(compareSrc({ ...pair[0]! })).toBe(pair[0]!.src);

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { routes } from '@/shared/contracts/routes';
 import {
@@ -83,34 +83,6 @@ export function CompareSlider({
     setRatios((prev) => (prev[id] === r ? prev : { ...prev, [id]: r }));
   };
 
-  useEffect(() => {
-    const targets = [imgA, imgB].filter((x): x is CompareImage => !!x);
-    let cancelled = false;
-    for (const img of targets) {
-      if (load[img.id] === 'ok') continue;
-      if (img.src) continue;
-      fetch(routes.file(img.fileId ?? ''), { redirect: 'manual', credentials: 'same-origin' })
-        .then((res) => {
-          if (cancelled) return;
-          if (res.type === 'opaqueredirect' || res.ok) {
-            setLoad((prev) => resetFailed(prev, [img.id]));
-            return;
-          }
-          setLoad((prev) => ({
-            ...prev,
-            [img.id]: res.status === 404 || res.status === 403 ? 'denied' : 'failed',
-          }));
-        })
-        .catch(() => {
-          if (!cancelled) setLoad((prev) => ({ ...prev, [img.id]: 'failed' }));
-        });
-    }
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imgA?.id, imgB?.id, attempt[imgA?.id ?? ''], attempt[imgB?.id ?? '']]);
-
   const stateOf = (img: CompareImage | null) => (img ? (load[img.id] ?? 'loading') : 'loading');
   const failedA = stateOf(imgA) === 'failed';
   const failedB = stateOf(imgB) === 'failed';
@@ -187,8 +159,16 @@ export function CompareSlider({
 
   const onImgLoad = (id: string) =>
     setLoad((prev) => (prev[id] === 'denied' ? prev : { ...prev, [id]: 'ok' }));
-  const onImgError = (id: string) =>
-    setLoad((prev) => (prev[id] === 'denied' ? prev : { ...prev, [id]: 'failed' }));
+  const onImgError = (img: CompareImage) => {
+    setLoad((prev) => (prev[img.id] === 'denied' ? prev : { ...prev, [img.id]: 'failed' }));
+    if (img.src) return;
+    fetch(compareSrc(img), { redirect: 'manual', credentials: 'same-origin' })
+      .then((res) => {
+        if (res.status === 404 || res.status === 403)
+          setLoad((prev) => ({ ...prev, [img.id]: 'denied' }));
+      })
+      .catch(() => undefined);
+  };
 
   const aPct = Math.round(pos);
   const valueText = sideLabels
@@ -250,7 +230,7 @@ export function CompareSlider({
             alt={imgB.label}
             draggable={false}
             onLoad={() => onImgLoad(imgB.id)}
-            onError={() => onImgError(imgB.id)}
+            onError={() => onImgError(imgB)}
             className={`absolute inset-0 h-full w-full ${fitMode === 'cover' ? 'object-cover' : 'object-contain'}`}
             data-testid="compare-b"
           />
@@ -266,7 +246,7 @@ export function CompareSlider({
               onImgLoad(imgA.id);
               noteRatio(imgA.id, e.currentTarget);
             }}
-            onError={() => onImgError(imgA.id)}
+            onError={() => onImgError(imgA)}
             style={{ clipPath: clipForPosition(pos) }}
             className={`bg-muted absolute inset-0 h-full w-full ${fitMode === 'cover' ? 'object-cover' : 'object-contain'}`}
             data-testid="compare-a"
