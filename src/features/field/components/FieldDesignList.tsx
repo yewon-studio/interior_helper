@@ -1,22 +1,30 @@
 import { useTranslations } from 'next-intl';
 import { Download } from 'lucide-react';
 import { routes } from '@/shared/contracts/routes';
+import { FileImage } from '@/features/files/components/FileImage';
+import type { SignedImages } from '@/features/files/server/signed-images';
 import { ButtonLink } from '@/shared/ui/button-link';
 import type { FieldDesign } from '../types';
 
-export function FieldDesignList({ designs }: { designs: FieldDesign[] }) {
+export function FieldDesignList({
+  designs,
+  signed,
+}: {
+  designs: FieldDesign[];
+  signed: SignedImages;
+}) {
   return (
     <ul className="flex flex-col gap-4">
       {designs.map((d) => (
         <li key={d.id} data-key={d.id}>
-          <DesignCard design={d} />
+          <DesignCard design={d} signed={signed} />
         </li>
       ))}
     </ul>
   );
 }
 
-function DesignCard({ design }: { design: FieldDesign }) {
+function DesignCard({ design, signed }: { design: FieldDesign; signed: SignedImages }) {
   const t = useTranslations('field.design');
   return (
     <article className="bg-card flex flex-col gap-3 rounded-lg border p-4">
@@ -49,11 +57,11 @@ function DesignCard({ design }: { design: FieldDesign }) {
             <li key={p.fileId}>
               <figure className="flex flex-col gap-1">
                 <a href={routes.file(p.fileId)} target="_blank" rel="noopener">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={routes.file(p.fileId, { size: 'thumb' })}
+                  <FileImage
+                    fileId={p.fileId}
+                    size="thumb"
+                    signedSrc={signed[p.fileId]}
                     alt={p.label ?? design.title}
-                    loading="lazy"
                     className="bg-muted aspect-[4/3] w-full rounded-md border object-contain"
                   />
                 </a>

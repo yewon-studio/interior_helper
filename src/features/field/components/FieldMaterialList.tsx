@@ -1,30 +1,37 @@
 import { useTranslations } from 'next-intl';
-import { routes } from '@/shared/contracts/routes';
+import { FileImage } from '@/features/files/components/FileImage';
+import type { SignedImages } from '@/features/files/server/signed-images';
 import type { FieldMaterial } from '../types';
 
-export function FieldMaterialList({ materials }: { materials: FieldMaterial[] }) {
+export function FieldMaterialList({
+  materials,
+  signed,
+}: {
+  materials: FieldMaterial[];
+  signed: SignedImages;
+}) {
   return (
     <ul className="bg-card divide-y rounded-lg border">
       {materials.map((m) => (
         <li key={m.id} data-key={m.id}>
-          <MaterialRow material={m} />
+          <MaterialRow material={m} signed={signed} />
         </li>
       ))}
     </ul>
   );
 }
 
-function MaterialRow({ material: m }: { material: FieldMaterial }) {
+function MaterialRow({ material: m, signed }: { material: FieldMaterial; signed: SignedImages }) {
   const t = useTranslations();
   const qty = m.quantity !== null ? `${m.quantity}${m.unit ? ` ${m.unit}` : ''}` : null;
   return (
     <div className="flex gap-3 px-4 py-3">
       {m.imageFileId ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={routes.file(m.imageFileId, { size: 'thumb' })}
+        <FileImage
+          fileId={m.imageFileId}
+          size="thumb"
+          signedSrc={signed[m.imageFileId]}
           alt=""
-          loading="lazy"
           className="bg-muted size-16 shrink-0 rounded-md border object-cover"
         />
       ) : (

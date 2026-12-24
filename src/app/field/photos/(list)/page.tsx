@@ -5,6 +5,8 @@ import { MapPin } from 'lucide-react';
 import { getAccessContext, requireProjectAccess } from '@/features/core';
 import { getFieldSite } from '@/features/field/server/queries';
 import { PhotoFilters } from '@/features/photos/components/PhotoFilters';
+import { signImages } from '@/features/files/server/signed-images';
+import { gridFileId } from '@/features/photos/lib/group';
 import { PhotoGrid } from '@/features/photos/components/PhotoGrid';
 import { PhotoUploadSheet } from '@/features/photos/components/PhotoUploadSheet';
 import { SiteSelector } from '@/features/photos/components/SiteSelector';
@@ -72,6 +74,7 @@ export default async function FieldPhotosPage({ searchParams }: Props) {
     listPhotoUploaders(site.projectId, access, { archived: filters.archived }),
     getFieldSite(site.projectId),
   ]);
+  const signed = await signImages(items.map(gridFileId), 'thumb');
   const autoPublic = detail?.photoAutoPublic === true;
   const base = routes.field.photos();
   const extra = { project: site.projectId };
@@ -123,6 +126,7 @@ export default async function FieldPhotosPage({ searchParams }: Props) {
       ) : (
         <PhotoGrid
           items={items}
+          signed={signed}
           showVisibility
           showUploader
           detailHref={(p) => routes.field.photo(p.id, site.projectId)}

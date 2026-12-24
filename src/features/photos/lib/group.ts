@@ -17,3 +17,5 @@ export function groupPhotosByDate(
   }
   return [...groups.filter((g) => g.date !== null), ...groups.filter((g) => g.date === null)];
 }
+
+export const gridFileId = (p: PhotoItem) => p.thumbFileId ?? p.fileId;

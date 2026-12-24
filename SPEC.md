@@ -215,7 +215,7 @@ scripts/               env 초기화, DB 타입 생성, 메시지 키 검사
 ⑥ 다운로드 /api/files/{id} : 사용자 권한으로 재조회 → 60초 서명 URL 302, 권한·상태 실패는 모두 404(서명 실패만 500)
 ```
 
-- 변환본은 `derived_from` 으로 원본을 가리키는 `files` 행이다(`photo_thumb`·`image_thumb`·`image_view`). 화면은 `routes.file(id, { size: 'thumb' | 'view' })` 로 요청하고, 변환본이 없으면 원본을 준다. 크게 보기·내려받기는 원본이다. 기존 이미지는 `scripts/backfill-image-variants.mjs` 로 채운다.
+- 변환본은 `derived_from` 으로 원본을 가리키는 `files` 행이다(`photo_thumb`·`image_thumb`·`image_view`). 화면은 `routes.file(id, { size: 'thumb' | 'view' })` 로 요청하고, 변환본이 없으면 원본을 준다. 크게 보기·내려받기는 원본이다. 도안·자재·사진 목록은 서버가 `signImages` 로 60초 서명 URL 을 한 번에 만들어 `FileImage` 에 넘기고(사용자 권한으로 조회되는 파일만), 만료·실패하면 `/api/files` 로 다시 받는다. 기존 이미지는 `scripts/backfill-image-variants.mjs` 로 채운다.
 - 규격은 `FILE_RULES`·관련 상수(`src/shared/contracts/domain.ts`).
 - PDF 는 서버에서 처리하지 않는다. 비교 이미지 추출과 견적 미리보기는 브라우저 pdf.js 가 한다.
 - 파일의 열람 권한은 소유 행을 따른다: `private.can_view_owner` 가 `private.row_visible_<테이블>` 함수를 동적으로 찾아 호출한다.

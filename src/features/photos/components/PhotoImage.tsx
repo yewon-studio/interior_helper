@@ -1,5 +1,5 @@
 import type { FileImageSize } from '@/shared/contracts/domain';
-import { routes } from '@/shared/contracts/routes';
+import { FileImage } from '@/features/files/components/FileImage';
 import { cn } from '@/shared/lib/utils';
 
 export function PhotoImage({
@@ -8,20 +8,22 @@ export function PhotoImage({
   className,
   eager = false,
   size,
+  signedSrc,
 }: {
   fileId: string;
   alt: string;
   className?: string;
   eager?: boolean;
   size?: FileImageSize;
+  signedSrc?: string;
 }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={routes.file(fileId, { size })}
+    <FileImage
+      fileId={fileId}
+      size={size}
+      signedSrc={signedSrc}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
       className={cn('bg-muted object-cover', className)}
     />
   );
