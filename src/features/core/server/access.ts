@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { createServerSupabase } from '@/shared/lib/supabase/server';
@@ -14,23 +15,38 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = (v: string) => UUID.test(v);
 
-export const getSessionUserId = cache(async (): Promise<string | null> => {
+const loadSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  return data.user;
 });
 
-export const loadAccessContext = cache(async (): Promise<AccessContext | null> => {
-  const supabase = await createServerSupabase();
-  const { data: auth } = await supabase.auth.getUser();
-  const user = auth.user;
-  if (!user) return null;
+export async function getSessionUserId(): Promise<string | null> {
+  return (await loadSessionUser())?.id ?? null;
+}
 
-  const [profileRes, memberRes, partRes] = await Promise.all([
-    supabase.from('profiles').select('display_name, locale').eq('id', user.id).maybeSingle(),
+const loadProfile = cache(async (userId: string) => {
+  const supabase = await createServerSupabase();
+  const { data } = await supabase
+    .from('profiles')
+    .select('display_name, locale, must_change_password, temp_password_expires_at')
+    .eq('id', userId)
+    .maybeSingle();
+  return data;
+});
+
+export async function loadAccessContext(): Promise<AccessContext | null> {
+  const user = await loadSessionUser();
+  return user ? accessContextOf(user) : null;
+}
+
+const accessContextOf = cache(async (user: User): Promise<AccessContext> => {
+  const supabase = await createServerSupabase();
+  const [profile, memberRes, partRes] = await Promise.all([
+    loadProfile(user.id),
     supabase
       .from('company_members')
-      .select('company_id, role')
+      .select('role, companies(id, slug, name)')
       .eq('user_id', user.id)
       .is('removed_at', null),
     supabase
@@ -40,17 +56,9 @@ export const loadAccessContext = cache(async (): Promise<AccessContext | null> =
       .is('revoked_at', null),
   ]);
 
-  const members = memberRes.data ?? [];
-  const companyIds = [...new Set(members.map((m) => m.company_id))];
-  const companiesRes = companyIds.length
-    ? await supabase.from('companies').select('id, slug, name').in('id', companyIds)
-    : { data: [] as { id: string; slug: string; name: string }[] };
-  const companyById = new Map((companiesRes.data ?? []).map((c) => [c.id, c]));
-
-  const memberships = members.flatMap((m) => {
-    const c = companyById.get(m.company_id);
-    return c ? [{ companyId: c.id, slug: c.slug, name: c.name, role: m.role as MemberRole }] : [];
-  });
+  const memberships = (memberRes.data ?? []).flatMap(({ companies: c, role }) =>
+    c ? [{ companyId: c.id, slug: c.slug, name: c.name, role: role as MemberRole }] : [],
+  );
 
   const today = todayKst();
   const participations = (partRes.data ?? [])
@@ -69,25 +77,19 @@ export const loadAccessContext = cache(async (): Promise<AccessContext | null> =
 
   return {
     userId: user.id,
-    displayName: profileRes.data?.display_name ?? user.email ?? '',
-    locale: profileRes.data?.locale === 'en' ? 'en' : 'ko',
+    displayName: profile?.display_name ?? user.email ?? '',
+    locale: profile?.locale === 'en' ? 'en' : 'ko',
     memberships,
     participations,
     areas,
   };
 });
 
-export const loadFirstLoginState = cache(
-  async (userId: string): Promise<'ready' | 'must_change' | 'expired'> => {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from('profiles')
-      .select('must_change_password, temp_password_expires_at')
-      .eq('id', userId)
-      .maybeSingle();
-    return firstLoginState(data ?? null);
-  },
-);
+export async function loadFirstLoginState(
+  userId: string,
+): Promise<'ready' | 'must_change' | 'expired'> {
+  return firstLoginState(await loadProfile(userId));
+}
 
 export const loadInactiveCompanies = cache(
   async (): Promise<{ id: string; name: string; status: 'pending' | 'suspended' }[]> => {
@@ -190,9 +192,9 @@ export async function findProjectAccess(
   projectId: string,
   allowed: ProjectAccess['as'][],
 ): Promise<ProjectAccess | null> {
-  const ctx = await loadAccessContext();
-  if (!ctx) return null;
-  const project = await loadProjectBrief(projectId);
+  const user = await loadSessionUser();
+  if (!user) return null;
+  const [ctx, project] = await Promise.all([accessContextOf(user), loadProjectBrief(projectId)]);
   if (!project) return null;
   const decided = decideProjectAccess(ctx, project, allowed);
   if (!decided) return null;
@@ -213,8 +215,7 @@ export async function requireProjectAccess(
   projectId: string,
   allowed: ProjectAccess['as'][],
 ): Promise<ProjectAccess> {
-  await getAccessContext();
-  const access = await findProjectAccess(projectId, allowed);
+  const [, access] = await Promise.all([getAccessContext(), findProjectAccess(projectId, allowed)]);
   if (access) return access;
   if (allowed.includes('customer')) {
     const { findCustomerPreview } = await import('./customer-preview');
